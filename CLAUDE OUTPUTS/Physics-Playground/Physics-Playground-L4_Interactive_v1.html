@@ -1,0 +1,592 @@
+<title>Physics Playground Level 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a lab bench with a goal. Sticky lesson strip; each lesson is picture + big idea, then one panel: scene left, a graph of your tries against the goal right (stacked on a phone), then three steps: the goal, the Level 3 rules you need, and one number to set before you run. */
+:root{
+  --bg:#f1f4ef; --panel:#ffffff; --panel2:#e9eee9; --ink:#172529; --muted:#55666b; --line:#d2dbd6;
+  --teal:#0e7c73; --amber:#d99a2b; --coral:#dd5f44; --sky:#bfe0e8;
+  --s1:#0a8f80; --s2:#bf6f00; --s1-soft:rgba(10,143,128,.16);
+  --good:#2a8a4a; --bad:#c2452c;
+  --display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --body:"Nunito","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:62ch}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:-18px 0 0 -2px var(--amber),-34px 0 0 -4px var(--teal);margin-left:34px}
+.brand em{font-style:normal;color:var(--muted);font-weight:600;font-size:.9rem}
+.count{font-size:.85rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.lessons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lessons::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.chip b{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.chip.done b{background:var(--good);color:#fff}
+.chip[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-current="true"] b{background:rgba(255,255,255,.25);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.lesson{display:grid;gap:18px}
+.hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:1.1fr 1fr}}
+.hero img{width:100%;max-width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover;background:var(--panel2);display:block}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.big{font-size:1.15rem;color:var(--muted);font-weight:600}
+.hero .txt{display:grid;gap:10px}
+.intro{grid-template-columns:1fr;gap:14px;padding:0;overflow:hidden}
+.intro img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.intro>div{padding:4px 18px 18px;display:grid;gap:8px}
+@media(min-width:700px){.intro{grid-template-columns:1fr 1fr;align-items:center}.intro img{aspect-ratio:4/3;height:100%}.intro>div{padding:18px}}
+
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.panes{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.panes{grid-template-columns:1.25fr 1fr}.panes .gwrap{border-left:1px solid var(--line)}}
+.panes canvas{display:block;width:100%;height:auto;touch-action:none;background:var(--panel2)}
+.stage{cursor:grab}.stage.grabbing{cursor:grabbing}
+.gwrap{display:grid;grid-template-rows:auto 1fr;background:var(--panel)}
+.gwrap .gtitle{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 12px 0}
+.graph{background:var(--panel)!important}
+.caption{padding:8px 14px;font-size:.9rem;color:var(--muted);font-weight:600;border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl .lab,.seg .lab,.data .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ctl input[type=range]{width:min(220px,60vw);accent-color:var(--teal)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+.seg{display:grid;gap:4px}
+.seg .row{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:.92rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.tog[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.hold:active,.btn.hold[data-down="1"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.data{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.data .tw{overflow-x:auto}
+.data table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.data th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.data td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+.data td:first-child{color:var(--muted)}
+.data .empty{color:var(--muted);font-size:.9rem;font-weight:600}
+
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 span{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.card ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.saw{font-size:1rem}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;line-height:1.35}
+.opt[data-state="right"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.opt[data-state="wrong"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.why{font-size:.95rem;color:var(--muted);font-weight:600;min-height:1.4em}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:.85rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+/* formula bench */
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.k.line{width:16px;height:3px;border-radius:2px;background:var(--s2)}
+.k.ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--s2)}
+.bench{display:grid;border-top:1px solid var(--line)}
+.bench .step{padding:12px 14px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+.bench .step:last-child{border-bottom:0}
+.bench .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.words{font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.4vw,1.5rem);font-weight:700;background:var(--panel2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--ink);border-bottom:3px solid var(--s2);padding:0 3px}
+.short{font-size:.88rem;color:var(--muted);font-weight:600}
+#fit{width:100%;max-width:440px;accent-color:var(--s2)}
+.fitmsg{font-size:.92rem;font-weight:800;color:var(--muted)}
+.fitmsg[data-state="good"]{color:var(--good)}
+.predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.predrow input{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.unit{font-weight:800;color:var(--muted);margin-right:6px}
+.work{font-family:var(--mono);font-size:.95rem;min-height:1.3em}
+.result{font-weight:700;min-height:1.4em}
+.result[data-state="right"]{color:var(--good)}
+.result[data-state="wrong"]{color:var(--bad)}
+/* narration */
+.listen{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--panel2);color:var(--teal);padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;justify-self:start;white-space:nowrap;flex:0 0 auto}
+.listen svg{flex:0 0 auto}
+.listen[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sayhint{font-size:.8rem;color:var(--muted);font-weight:600}
+/* level 4: goal, rules, steps, setting */
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:8px 12px;min-width:0}
+.rule .from{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rule code{font-family:var(--mono);font-weight:700;font-size:.95rem;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-family:var(--mono);font-size:.9rem}
+.steps li{padding-left:.2em;overflow-wrap:anywhere}
+.steps .v{color:var(--teal)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.setrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:6.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
+.goaltext{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="top">
+      <div class="brand"><i></i>Physics Playground <em>Level 4</em></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
+  </div>
+  <section class="lesson" id="lesson" aria-live="polite"></section>
+  <footer>
+    <p><strong>Physics Playground, Level 4</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six goals that put the Level 3 rules to work. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a> and <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>.</p>
+    <p>Your progress is saved only on this device.</p>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k));}return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+let TOK={};function readTokens(){const cs=getComputedStyle(document.documentElement);TOK={};for(const k of['bg','panel','panel2','ink','muted','line','teal','amber','coral','sky','s1','s2','s1-soft','good','bad'])TOK[k.replace('-soft','Soft')]=cs.getPropertyValue('--'+k).trim();}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- controls ----
+function slider(parent,{id,label,lo,hi,min=0,max=1,step=0.01,value,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value});
+  parent.append(el('div',{class:'ctl'},el('label',{class:'lab',for:id},label),inp,el('div',{class:'ends'},el('span',{},lo),el('span',{},hi))));
+  inp.addEventListener('input',()=>onInput(+inp.value));return inp;
+}
+function seg(parent,{id,label,options,value,onChange}){
+  const row=el('div',{class:'row',role:'group','aria-label':label});
+  const btns=options.map(o=>{const b=el('button',{type:'button',id:id+'-'+o.v,'aria-pressed':String(o.v===value)},o.l);b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onChange(o.v);});return b;});
+  row.append(...btns);parent.append(el('div',{class:'seg'},el('span',{class:'lab'},label),row));
+  return {set(v){btns.forEach(x=>x.setAttribute('aria-pressed',String(x.id===id+'-'+v)));}};
+}
+function button(parent,label,onClick,{primary=false,id}={}){const b=el('button',{type:'button',class:'btn'+(primary?' primary':''),id:id||('b-'+label.replace(/\W+/g,'-').toLowerCase())},label);b.addEventListener('click',onClick);parent.append(b);return b;}
+function toggle(parent,{id,label,checked=false,onChange}){const b=el('button',{type:'button',class:'btn tog',id,'aria-pressed':String(checked)},label);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));onChange(on);});parent.append(b);return b;}
+function holdButton(parent,{id,label,onChange}){const b=el('button',{type:'button',class:'btn hold',id},label);let down=false;const set=v=>{if(down===v)return;down=v;b.dataset.down=v?'1':'';onChange(v);};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>set(false)));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true);}});b.addEventListener('keyup',()=>set(false));b.addEventListener('blur',()=>set(false));parent.append(b);return b;}
+function dataTable(host,cols,{label='Measurements',empty='Nothing measured yet.'}={}){
+  const tw=el('div',{class:'tw'});host.append(el('span',{class:'lab'},label),tw);const rows=[];
+  function render(){tw.innerHTML='';if(!rows.length){tw.append(el('p',{class:'empty'},empty));return;}
+    const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(v=>el('td',{},String(v)))))));tw.append(t);}
+  render();return{rows,add(r){rows.push(r);if(rows.length>10)rows.shift();render();},clear(){rows.length=0;render();}};
+}
+
+// ---- drawing ----
+function circle(ctx,x,y,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function label(ctx,text,x,y,{size=14,color,align='center',weight=800,mono=false,base='middle'}={}){ctx.font=`${weight} ${size}px ${mono?'"JetBrains Mono", Menlo, monospace':'Nunito, sans-serif'}`;ctx.fillStyle=color||TOK.ink;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(text,x,y);}
+function stopwatch(ctx,x,y,t,running){ // a readout, right-aligned at x
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=running?TOK.coral:TOK.line;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-108,y-16,108,32,8);ctx.fill();ctx.stroke();
+  label(ctx,fmt(t,2)+' s',x-10,y,{align:'right',size:16,mono:true,color:TOK.ink});circle(ctx,x-94,y,5,running?TOK.coral:TOK.muted);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function graph(ctx,w,h,o){
+  const ml=o.ml||48,mr=12,mt=12,mb=34;const pw=w-ml-mr,ph=h-mt-mb;
+  const px=x=>ml+(x-o.xmin)/(o.xmax-o.xmin)*pw,py=y=>mt+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=TOK.panel;ctx.fillRect(0,0,w,h);
+  const xs=o.xstep||niceStep(o.xmax-o.xmin,5),ys=o.ystep||niceStep(o.ymax-o.ymin,4);
+  ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+  for(let x=o.xmin;x<=o.xmax+1e-9;x+=xs){const X=px(x);ctx.beginPath();ctx.moveTo(X,mt);ctx.lineTo(X,mt+ph);ctx.stroke();label(ctx,String(+x.toFixed(2)),X,mt+ph+10,{size:11,color:TOK.muted,weight:700,mono:true});}
+  for(let y=o.ymin;y<=o.ymax+1e-9;y+=ys){const Y=py(y);ctx.beginPath();ctx.moveTo(ml,Y);ctx.lineTo(ml+pw,Y);ctx.stroke();label(ctx,String(+y.toFixed(2)),ml-6,Y,{size:11,color:TOK.muted,weight:700,align:'right',mono:true});}
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  label(ctx,o.xl,ml+pw/2,h-6,{size:12,color:TOK.muted,weight:800});
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);label(ctx,o.yl,0,0,{size:12,color:TOK.muted,weight:800});ctx.restore();
+  return{px,py,ml,mt,pw,ph,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();},unclip(){ctx.restore();},
+    point(x,y,c,r=5,ring=true){circle(ctx,px(x),py(y),r,ring?c:TOK.panel,ring?TOK.panel:c,2);},
+    line(pts,c,{dash,width=2.5}={}){if(pts.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](px(p[0]),py(p[1])));ctx.stroke();ctx.setLineDash([]);},
+    area(pts,c){if(pts.length<2)return;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(px(pts[0][0]),py(o.ymin));pts.forEach(p=>ctx.lineTo(px(p[0]),py(p[1])));ctx.lineTo(px(pts[pts.length-1][0]),py(o.ymin));ctx.closePath();ctx.fill();},
+    vline(x,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px(x),mt);ctx.lineTo(px(x),mt+ph);ctx.stroke();ctx.setLineDash([]);},
+    hline(y,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ml,py(y));ctx.lineTo(ml+pw,py(y));ctx.stroke();ctx.setLineDash([]);},
+    tag(x,y,text,c,dx=8,dy=-10,align='left'){label(ctx,text,px(x)+dx,py(y)+dy,{size:12,color:c,align});}};
+}
+
+// ---- lessons ----
+// Every lesson hands you a goal and the Level 3 rules you need. Plan with the rules, set one number, run, and compare with the goal.
+const G=9.8;
+const TF1=Math.sqrt(2*1.2/G);            // fall time from a 1.2 m table
+const TF2=Math.sqrt(2*1.0/G);            // fall time from a 1.0 m table
+const stopDist=v=>0.8*v+v*v/12;           // 0.8 s to react, then slowing by 6 m/s each second
+const fastestSafe=D=>{let v=5;while(stopDist(v+1)<=D&&v<40)v++;return v;};
+const DEN={pine:0.5,rubber:1.2,aluminium:2.7};
+const LESSONS=[
+{id:'launch',title:'Hit the cup',big:'Two rules, one throw. The fall decides how long the ball is in the air. The speed decides how far it travels in that time.',
+ img:'img4/launch.jpg',alt:'A red ball flying off a table edge in an arc toward a paper cup on the floor',
+ uses:[{from:'Level 3 · Speed is a number',f:'distance = speed × time'},{from:'Level 3 · How far it falls',f:'distance fallen = ½ × 9.8 × time × time'}],
+ say:'Distance equals speed times time. Distance fallen equals a half times 9.8 times time times time.',
+ setting:{label:'Launch speed',unit:'m/s',min:0.5,max:4,step:0.05,start:1.5,d:2},
+ goals:[0.8,1.5,1.2,1.75].map(x=>({target:x,text:`The cup is ${x} metres from the table edge, and the table is 1.2 metres tall. Roll the ball off the table so it lands in the cup.`})),
+ outcome:x=>x*TF1,
+ ok:(x,g,y)=>Math.abs(y-g.target)<=0.08,
+ answer:g=>g.target/TF1,
+ steps:g=>[['Fall time = √(2 × 1.2 ÷ 9.8)',fmt(TF1,2)+' s'],[`Speed = distance ÷ time = ${g.target} ÷ ${fmt(TF1,2)}`,fmt(g.target/TF1,2)+' m/s']],
+ report:(x,y,g,ok)=>`The ball landed ${fmt(y,2)} m from the table. The cup is at ${g.target} m. `+(ok?'In the cup.':y<g.target?`Short by ${fmt(g.target-y,2)} m. It needs more speed.`:`Long by ${fmt(y-g.target,2)} m. It needs less speed.`),
+ dur:()=>TF1/0.5,
+ graph:{xl:'launch speed (m/s)',yl:'landing distance (m)',xmin:0,xmax:4,ymin:0,ymax:2.5,xstep:1,ystep:0.5,tlabel:'cup',goal:g=>g.target},
+ draw:drawLaunch,
+ tryList:['Read the goal. Work out the fall time of a 1.2 metre table.','Use the fall time to find the speed that covers the cup distance.','Type the speed, tap Run, and watch the ball. Tap Show the steps if you want to check your plan.','Tap New goal and do it again. The fall time never changes. What changes?'],
+ saw:'The ball falls for the same time whatever speed it leaves the table at, because sideways speed does not change how fast gravity pulls it down. So the fall rule gives the time once, and the speed rule turns that time into distance. A faster ball lands farther but never sooner. That is why your tries line up on a straight line through zero: distance equals speed times a fixed 0.49 seconds.'},
+{id:'stopping',title:'Stop before the wall',big:'A car keeps going while the driver reacts, then slows steadily. Two distances, and the second one grows with speed times itself.',
+ img:'img4/stopping.jpg',alt:'A toy car braking with skid marks in front of a brick wall, the road painted in an amber zone and a coral zone',
+ uses:[{from:'Level 3 · Speed is a number',f:'reaction distance = speed × 0.8 s'},{from:'Level 3 · Gravity adds speed, How far it falls',f:'braking: time to stop = speed ÷ 6, distance = ½ × 6 × time × time'}],
+ say:'Reaction distance equals speed times 0.8 seconds. Braking takes the speed divided by 6 seconds, and covers a half times 6 times time times time.',
+ setting:{label:'Speed',unit:'m/s',min:5,max:25,step:1,start:10,d:0},
+ goals:[20,30,40,60].map(D=>({D,text:`A wall is ${D} metres ahead. Pick the fastest speed that still stops before it. The driver takes 0.8 seconds to react, and then the brakes slow the car by 6 metres per second every second.`})),
+ outcome:x=>stopDist(x),
+ ok:(x,g,y)=>y<=g.D&&stopDist(x+1)>g.D,
+ answer:g=>fastestSafe(g.D),
+ steps:g=>{const v=fastestSafe(g.D),w2=v+1;return[[`At ${v} m/s, reaction distance = 0.8 × ${v}`,fmt(0.8*v,1)+' m'],[`Braking distance = 3 × (${v} ÷ 6) × (${v} ÷ 6)`,fmt(v*v/12,1)+' m'],[`Total = ${fmt(0.8*v,1)} + ${fmt(v*v/12,1)}`,fmt(stopDist(v),1)+` m, which fits in ${g.D} m`],[`At ${w2} m/s the total = ${fmt(0.8*w2,1)} + ${fmt(w2*w2/12,1)}`,fmt(stopDist(w2),1)+' m, which is too far']];},
+ report:(x,y,g,ok)=>{const hit=y>g.D;const vh=Math.sqrt(Math.max(0,x*x-12*(g.D-0.8*x)));
+   if(hit)return `Too fast. The car needs ${fmt(y,1)} m to stop and the wall is ${g.D} m away. It hits the wall at ${fmt(g.D<=0.8*x?x:vh,1)} m/s.`;
+   return `Stopped ${fmt(g.D-y,1)} m short of the wall. `+(ok?'Safe, and the fastest safe speed.':`Safe, but ${x+1} m/s would still stop in time. Try faster.`);},
+ dur:x=>0.8+x/6,
+ graph:{xl:'speed (m/s)',yl:'stopping distance (m)',xmin:0,xmax:25,ymin:0,ymax:100,xstep:5,ystep:20,tlabel:'wall',goal:g=>g.D},
+ draw:drawStopping,
+ tryList:['Read the wall distance in the goal.','Pick a speed. Work out the reaction distance, then the braking distance.','Add them. Is the total under the wall distance? Then try a faster speed.','Run the fastest speed you think is safe. Then run one faster and see the difference.'],
+ saw:'Reaction distance grows in step with speed: twice as fast, twice as far. Braking distance grows with speed times itself: twice as fast, four times as far. Going from 10 to 20 metres per second turns about 16 metres of stopping distance into about 49. That is why the total curves upward, and why a small extra speed costs so much road near the top.'},
+{id:'rocket',title:'Lift off',big:'Gravity pulls the rocket down with its weight. The engine has to beat that first, and only what is left over speeds the rocket up.',
+ img:'img4/rocket.jpg',alt:'A toy rocket lifting off a launch pad with a spring gauge beside it and a child watching',
+ uses:[{from:'Level 3 · Push, mass, speed-up',f:'speed-up = push ÷ mass'},{from:'Level 3 · Gravity adds speed',f:'weight = mass × 9.8 (newtons)'}],
+ say:'Speed-up equals push divided by mass. Weight equals mass times 9.8 newtons.',
+ setting:{label:'Engine thrust',unit:'N',min:0,max:60,step:0.5,start:20,d:1},
+ goals:[{m:2,a:3},{m:4,a:2},{m:1,a:6},{m:3,a:1.5}].map(o=>({...o,text:`A ${o.m} kilogram rocket must speed up by ${o.a} metres per second every second. Choose the engine thrust.`})),
+ outcome:(x,g)=>(x-g.m*G)/g.m,
+ ok:(x,g,y)=>Math.abs(y-g.a)<=Math.max(0.06*g.a,0.25),
+ answer:g=>g.m*(g.a+G),
+ steps:g=>[[`Weight = ${g.m} × 9.8`,fmt(g.m*G,1)+' N'],[`Extra push for the speed-up = ${g.m} × ${g.a}`,fmt(g.m*g.a,1)+' N'],['Thrust = weight + extra push',fmt(g.m*(g.a+G),1)+' N']],
+ report:(x,y,g,ok)=>y<=0?`It never left the pad. The thrust ${fmt(x,1)} N is not more than the weight ${fmt(g.m*G,1)} N.`:`The rocket gained ${fmt(y,2)} m/s every second. The goal was ${g.a}. `+(ok?'Lift off as planned.':y<g.a?'Not enough thrust.':'Too much thrust.'),
+ dur:()=>3.2,
+ graph:{xl:'thrust (N)',yl:'speed-up (m/s each second)',xmin:0,xmax:60,ymin:-8,ymax:12,xstep:10,ystep:4,tlabel:'goal',goal:g=>g.a,zero:true},
+ draw:drawRocket,
+ tryList:['Read the mass and the speed-up you need.','Work out the weight: 9.8 newtons for every kilogram.','Work out the extra push the speed-up needs: mass times speed-up.','Add the two, set the thrust and tap Run. Then try a thrust smaller than the weight and see what happens.'],
+ saw:'Thrust has two jobs. First it holds the rocket up against its weight, then whatever is left speeds it up. A thrust equal to the weight gives no speed-up at all, so the rocket just sits there. Below the weight, it never leaves the pad. On the graph your tries rise as a straight line that crosses zero a long way from the start. Every kilogram of rocket costs 9.8 newtons before it moves an inch.'},
+{id:'clock',title:'Keep time on any world',big:'A pendulum clock is tuned by its string. The right length depends on how hard gravity pulls wherever the clock lives.',
+ img:'img4/clock.jpg',alt:'Three pendulum clocks of different lengths, on Earth, on the Moon and on Mars, with a robot timing them',
+ uses:[{from:'Level 3 · The swing formula',f:'time per swing = swing number × √length'},{from:'Level 3 · Gravity adds speed',f:'swing number = 6.28 ÷ √gravity'}],
+ say:'Time per swing equals the swing number times the square root of the length. The swing number is 6.28 divided by the square root of gravity.',
+ setting:{label:'String length',unit:'m',min:0.05,max:2.5,step:0.01,start:1,d:2},
+ goals:[{world:'Earth',gr:9.8,T:2},{world:'the Moon',gr:1.6,T:2},{world:'Mars',gr:3.7,T:2},{world:'Earth',gr:9.8,T:1}].map(o=>({...o,text:`Build a pendulum for ${o.world} where one swing takes ${o.T} ${o.T===1?'second':'seconds'}. On ${o.world}, gravity adds ${o.gr} metres per second every second.`})),
+ outcome:(x,g)=>2*Math.PI*Math.sqrt(x/g.gr),
+ ok:(x,g,y)=>Math.abs(y-g.T)<=0.04*g.T,
+ answer:g=>g.gr*Math.pow(g.T/(2*Math.PI),2),
+ steps:g=>{const k=2*Math.PI/Math.sqrt(g.gr);return[[`Swing number = 6.28 ÷ √${g.gr}`,fmt(k,2)],[`Length = (time ÷ swing number)² = (${g.T} ÷ ${fmt(k,2)})²`,fmt(Math.pow(g.T/k,2),2)+' m']];},
+ report:(x,y,g,ok)=>`One swing took ${fmt(y,2)} s. The goal was ${g.T} s. `+(ok?'Right on time.':y>g.T?'Too slow. Shorten the string.':'Too fast. Lengthen the string.'),
+ dur:(x,g)=>{const T=2*Math.PI*Math.sqrt(x/g.gr);return 3*T/Math.max(1,3*T/5);},
+ graph:{xl:'string length (m)',yl:'time per swing (s)',xmin:0,xmax:2.5,ymin:0,ymax:8,xstep:0.5,ystep:2,tlabel:'goal',goal:g=>g.T},
+ draw:drawClock,
+ tryList:['Read the world and the swing time you need.','Find the swing number for that world: 6.28 divided by the square root of its gravity.','The time is the swing number times the square root of the length. Turn that around to get the length.','Set the length, tap Run, and watch three swings. Then try another world.'],
+ saw:'The same swing time needs a different string on every world. The Moon pulls about six times weaker than Earth, so its clock needs a string about six times shorter. The swing number has gravity folded inside it, and the length is the square of time divided by that number, so a weak world means a short string. Your tries curve upward because length goes in as a square root.'},
+{id:'ramp',title:'Ramp, then flight',big:'Roll a ball down a ramp and the height sets the speed. Then the table sets the fall time. Three rules chained in a row.',
+ img:'img4/ramp.jpg',alt:'A red ball rolling down a tall curved ramp, leaving a table and flying into a cup on the floor',
+ uses:[{from:'Level 3 · Height becomes speed',f:'speed = 4.43 × √height'},{from:'Level 3 · How far it falls',f:'fall time = √(2 × height ÷ 9.8)'},{from:'Level 3 · Speed is a number',f:'distance = speed × time'}],
+ say:'Speed equals 4.43 times the square root of the height. Fall time equals the square root of 2 times the height divided by 9.8. Distance equals speed times time.',
+ setting:{label:'Ramp height',unit:'m',min:0.1,max:2.5,step:0.01,start:1,d:2},
+ goals:[1.5,2,2.5,3].map(x=>({target:x,text:`The cup is ${x} metres from the table edge, and the table is 1 metre tall. Choose how high above the table to start the ball on the ramp.`})),
+ outcome:x=>Math.sqrt(2*G*x)*TF2,
+ ok:(x,g,y)=>Math.abs(y-g.target)<=0.08,
+ answer:g=>Math.pow(g.target/(Math.sqrt(2*G)*TF2),2),
+ steps:g=>{const v=g.target/TF2;return[['Fall time from the table = √(2 × 1 ÷ 9.8)',fmt(TF2,2)+' s'],[`Speed needed = distance ÷ time = ${g.target} ÷ ${fmt(TF2,2)}`,fmt(v,2)+' m/s'],[`Ramp height = (speed ÷ 4.43)² = (${fmt(v,2)} ÷ 4.43)²`,fmt(Math.pow(v/4.43,2),2)+' m']];},
+ report:(x,y,g,ok)=>`The ball landed ${fmt(y,2)} m from the table. The cup is at ${g.target} m. `+(ok?'In the cup.':y<g.target?`Short by ${fmt(g.target-y,2)} m. Start it higher.`:`Long by ${fmt(y-g.target,2)} m. Start it lower.`),
+ dur:x=>0.8+0.3*Math.sqrt(x)+TF2/0.6,
+ graph:{xl:'ramp height (m)',yl:'landing distance (m)',xmin:0,xmax:2.5,ymin:0,ymax:4,xstep:0.5,ystep:1,tlabel:'cup',goal:g=>g.target},
+ draw:drawRamp,
+ tryList:['Read the cup distance. The table is 1 metre tall.','Find the fall time from a 1 metre table.','Find the speed the ball needs to cover the cup distance in that time.','Find the ramp height that gives that speed, then set it and run.'],
+ saw:'Chain the three rules and gravity cancels out of the answer. On a 1 metre table the landing distance is about 2 times the square root of the ramp height. A 1 metre ramp lands the ball 2 metres away. A ramp four times taller only doubles that to 4 metres. The square root rule appears twice, once in the speed and once in the fall time, and they fuse into one.'},
+{id:'balance',title:'Balance mixed blocks',big:'Different stuff weighs differently, but the seesaw rule does not change. Weigh each block by its density first, then balance the turning.',
+ img:'img4/balance.jpg',alt:'A level seesaw with a large pale wooden block near the pivot and a small shiny aluminium block far from the pivot',
+ uses:[{from:'Level 3 · The packing number',f:'weight = density × size'},{from:'Level 3 · Balance a seesaw',f:'weight × distance is the same on both sides'}],
+ say:'Weight equals density times size. A seesaw balances when weight times distance is the same on both sides.',
+ setting:{label:'Distance of the right block',unit:'cm',min:5,max:70,step:0.5,start:20,d:1},
+ goals:[{l:{mat:'pine',size:100,d:30},r:{mat:'aluminium',size:40}},{l:{mat:'rubber',size:50,d:24},r:{mat:'pine',size:120}},{l:{mat:'aluminium',size:20,d:36},r:{mat:'rubber',size:30}},{l:{mat:'pine',size:160,d:20},r:{mat:'aluminium',size:25}}].map(o=>({...o,tl:DEN[o.l.mat]*o.l.size*o.l.d,wr:DEN[o.r.mat]*o.r.size,text:`A ${o.l.size} millilitre ${o.l.mat} block sits ${o.l.d} centimetres to the left of the middle. Where should a ${o.r.size} millilitre ${o.r.mat} block go on the right to balance it? Densities in grams per millilitre: pine 0.5, rubber 1.2, aluminium 2.7.`})),
+ outcome:(x,g)=>g.wr*x,
+ ok:(x,g,y)=>Math.abs(y-g.tl)<=0.05*g.tl,
+ answer:g=>g.tl/g.wr,
+ steps:g=>[[`Left weight = ${DEN[g.l.mat]} × ${g.l.size}`,fmt(DEN[g.l.mat]*g.l.size,1)+' g'],[`Left turning strength = ${fmt(DEN[g.l.mat]*g.l.size,1)} × ${g.l.d}`,fmt(g.tl,0)],[`Right weight = ${DEN[g.r.mat]} × ${g.r.size}`,fmt(g.wr,1)+' g'],[`Right distance = ${fmt(g.tl,0)} ÷ ${fmt(g.wr,1)}`,fmt(g.tl/g.wr,1)+' cm']],
+ report:(x,y,g,ok)=>`The beam ${ok?'settled level':'tipped to the '+(y>g.tl?'right':'left')}. Right side turning strength ${fmt(y,0)}, left side ${fmt(g.tl,0)}. `+(ok?'Balanced.':y>g.tl?'Move the right block closer to the middle.':'Move the right block farther out.'),
+ dur:()=>1.8,
+ graph:{xl:'distance of the right block (cm)',yl:'right side turning strength',xmin:0,xmax:70,ymin:0,ymax:3000,xstep:10,ystep:500,tlabel:'left side',goal:g=>g.tl,ml:56},
+ draw:drawBalance,
+ tryList:['Work out the weight of each block: density times size.','Work out the left side turning strength: weight times distance.','The right side needs the same. Divide by the right block weight to get its distance.','Set it and run. Try a goal with a heavier block on the right and compare the distances.'],
+ saw:'Size alone fools you. A small aluminium block outweighs a big pine one. Once every block is a weight in grams, the seesaw is the same rule as before: weight times distance has to match on both sides. The beam only tips when one side wins, and it tips further the bigger the difference. On the graph your tries rise as a straight line, and the balance point is where that line meets the left side.'},
+];
+const WELCOME_TITLE='Level 4: put the rules to work';
+const WELCOME='Level 3 gave you rules. Level 4 gives you goals. Each lesson hands you a target, a few of the rules you already built, and a chance to plan before you test. Work out one number with the rules, set it, and run. Hit the goal with a plan and you have really understood the physics. Then ask for a new goal and do it again.';
+const SAY_RIGHT='You hit it. Your plan worked.';
+const SAY_NOPE='Not yet. Check the rules, or tap Show the steps, then set it again.';
+
+// ---- narration: recorded clips, with the device's own voice as a fallback ----
+const AUDIO_DIR='audio4';
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const narr={audio:null,btn:null,queue:[],auto:false};
+try{narr.auto=localStorage.getItem('pp-readaloud')==='1';}catch(e){}
+function setBtn(b,playing){if(!b)return;b.innerHTML=(playing?ICON_STOP:ICON_PLAY)+'<span>'+(playing?'Stop':b.dataset.label)+'</span>';b.setAttribute('aria-pressed',String(playing));}
+function stopNarration(){narr.queue=[];if(narr.audio){narr.audio.onended=narr.audio.onerror=null;narr.audio.pause();narr.audio=null;}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(narr.btn){setBtn(narr.btn,false);narr.btn=null;}}
+function playClip(key,text,btn){
+  const a=new Audio(AUDIO_DIR+'/'+key+'.mp3');narr.audio=a;narr.btn=btn||null;setBtn(btn,true);let fell=false;
+  const done=()=>{if(narr.audio!==a)return;narr.audio=null;setBtn(narr.btn,false);narr.btn=null;const next=narr.queue.shift();if(next)playClip(...next);};
+  const quit=()=>{if(narr.audio!==a)return;narr.queue=[];done();};
+  const fallback=()=>{if(narr.audio!==a||fell)return;fell=true;try{const u=new SpeechSynthesisUtterance(typeof text==='function'?text():text);u.rate=0.95;u.onend=done;u.onerror=quit;speechSynthesis.speak(u);}catch(e){quit();}};
+  a.onended=done;a.onerror=fallback;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')quit();else fallback();});
+}
+function narrate(key,text,btn){const same=btn&&narr.btn===btn;stopNarration();if(!same)playClip(key,text,btn);}
+function narrateSeq(list){stopNarration();narr.queue=list.slice(1);playClip(...list[0]);}
+function listenBtn(key,text,label='Listen'){const b=el('button',{type:'button',class:'listen',id:'say-'+key,'aria-pressed':'false'});b.dataset.label=label;setBtn(b,false);b.addEventListener('click',()=>narrate(key,text,b));return b;}
+function cardHead(title,btn){return el('div',{class:'cardhead'},el('h3',{},el('span'),title),btn);}
+
+// ---- scenes: each draws purely from S = {g: the goal, x: the setting, t: seconds since Run (null until then), dur, y: the outcome} ----
+function sceneBg(ctx,w,h,floor){ctx.fillStyle=TOK.sky;ctx.fillRect(0,0,w,floor);ctx.fillStyle='#8fbf6b';ctx.fillRect(0,floor,w,h-floor);}
+function arrow(ctx,x0,y0,x1,y1,color,wd=3){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<3)return;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=wd;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-Math.cos(a-.5)*12,y1-Math.sin(a-.5)*12);ctx.lineTo(x1-Math.cos(a+.5)*12,y1-Math.sin(a+.5)*12);ctx.closePath();ctx.fill();}
+function cupShape(ctx,cx,floor,wpx,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(cx-wpx/2,floor-28);ctx.lineTo(cx+wpx/2,floor-28);ctx.lineTo(cx+wpx*0.36,floor);ctx.lineTo(cx-wpx*0.36,floor);ctx.closePath();ctx.fill();ctx.strokeStyle=TOK.ink;ctx.lineWidth=2;ctx.stroke();}
+function floorRuler(ctx,xE,floor,pxm,metres,every){ctx.fillStyle='#f3e2a5';ctx.fillRect(xE,floor,metres*pxm,15);ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let i=0;i<=metres*10;i++){const X=xE+i*pxm/10;ctx.beginPath();ctx.moveTo(X,floor);ctx.lineTo(X,floor+(i%10===0?10:i%5===0?7:4));ctx.stroke();if(i%10===0&&(i/10)%every===0)label(ctx,String(i/10),X,floor+11,{size:10,mono:true,color:'#172529'});}}
+
+// 1. launch: roll off a table, land in a cup
+function drawLaunch(ctx,w,h,S){
+  const floor=h*0.88,pxm=(w*0.74)/2.4,xE=w*0.2,tY=floor-1.2*pxm,r=9,v=S.x,tgt=S.g.target;
+  sceneBg(ctx,w,h,floor);
+  ctx.fillStyle='#b8864f';ctx.fillRect(0,tY,xE,10);ctx.fillRect(xE-22,tY+10,10,floor-tY-10);ctx.fillRect(8,tY+10,10,floor-tY-10);
+  const bx0=xE*0.5;ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx0,tY+12);ctx.lineTo(bx0,floor);ctx.moveTo(bx0-5,tY+12);ctx.lineTo(bx0+5,tY+12);ctx.moveTo(bx0-5,floor);ctx.lineTo(bx0+5,floor);ctx.stroke();label(ctx,'1.2 m',bx0+8,(tY+floor)/2,{size:12,align:'left',mono:true});
+  floorRuler(ctx,xE,floor,pxm,2.4,0.5);
+  const done=S.t!=null&&S.t>=S.dur,hit=done&&S.ok;
+  cupShape(ctx,xE+tgt*pxm,floor,0.16*pxm,hit?TOK.good:TOK.amber);if(!done)label(ctx,'cup',xE+tgt*pxm,floor-40,{size:12});
+  let bx=xE-14,by=tY-r,tau=0;
+  if(S.t!=null){tau=Math.min(S.t,S.dur)*0.5;if(tau>TF1)tau=TF1;bx=xE+v*tau*pxm;by=tY-r+0.5*G*tau*tau*pxm;
+    ctx.fillStyle=TOK.muted;for(let k=0;k<=18;k++){const tk=tau*k/18;circle(ctx,xE+v*tk*pxm,tY-r+0.5*G*tk*tk*pxm,2,TOK.muted);}}
+  else{arrow(ctx,xE-14,tY-r*2-14,xE-14+v*20,tY-r*2-14,TOK.coral,4);label(ctx,'speed '+fmt(v,2)+' m/s',xE-14+Math.min(v*10,40),tY-r*2-28,{size:12,mono:true});}
+  circle(ctx,bx,by,r,TOK.coral,'#172529');
+  if(done)label(ctx,'landed '+fmt(S.y,2)+' m',bx,by-36,{size:12,mono:true});
+  stopwatch(ctx,w-12,24,tau,S.t!=null&&!done);
+}
+
+// 2. stopping: reaction distance, then braking, in front of a wall
+function drawStopping(ctx,w,h,S){
+  const D=S.g.D,v=S.x,x0=w*0.07,pxm=(w*0.84)/D,roadY=h*0.6,roadH=34,carL=Math.min(4*pxm,w*0.16),wallX=x0+D*pxm,tr=0.8,a=6;
+  ctx.fillStyle=TOK.sky;ctx.fillRect(0,0,w,roadY);ctx.fillStyle='#8fbf6b';ctx.fillRect(0,roadY,w,h-roadY);ctx.fillStyle='#55606a';ctx.fillRect(0,roadY,w,roadH);
+  ctx.strokeStyle=TOK.ink;ctx.lineWidth=1.5;for(let m=0;m<=D;m+=5){const X=x0+m*pxm;ctx.beginPath();ctx.moveTo(X,roadY+roadH);ctx.lineTo(X,roadY+roadH+(m%10===0?12:7));ctx.stroke();if(m%10===0)label(ctx,m+(m===D?' m':''),X,roadY+roadH+24,{size:11,mono:true});}
+  let s=0,phase='idle';
+  if(S.t!=null){const t=Math.min(S.t,S.dur);if(t<tr){s=v*t;phase='react';}else{const tb=Math.min(t-tr,v/a);s=v*tr+v*tb-0.5*a*tb*tb;phase=(t-tr>=v/a-1e-9)?'stopped':'brake';}}
+  const crash=s>=D;if(crash)s=D;
+  const ra=Math.min(s,tr*v);ctx.fillStyle=TOK.amber;ctx.fillRect(x0,roadY+10,ra*pxm,12);
+  if(s>tr*v){ctx.fillStyle=TOK.coral;ctx.fillRect(x0+tr*v*pxm,roadY+10,(s-tr*v)*pxm,12);}
+  const xf=x0+s*pxm;ctx.fillStyle=TOK.teal;ctx.beginPath();ctx.roundRect(xf-carL,roadY-28,carL,22,6);ctx.fill();ctx.fillStyle='#bfe0e8';ctx.fillRect(xf-carL*0.55,roadY-25,carL*0.3,9);circle(ctx,xf-carL*0.75,roadY-6,6,TOK.ink);circle(ctx,xf-carL*0.2,roadY-6,6,TOK.ink);
+  ctx.fillStyle='#b5573c';ctx.fillRect(wallX,roadY-72,16,72+roadH);ctx.strokeStyle='#e9d6c4';ctx.lineWidth=1;for(let k=0;k<9;k++){ctx.beginPath();ctx.moveTo(wallX,roadY-72+k*(72+roadH)/9);ctx.lineTo(wallX+16,roadY-72+k*(72+roadH)/9);ctx.stroke();}
+  label(ctx,'wall',wallX+8,roadY-82,{size:12});
+  if(crash&&S.t!=null){ctx.fillStyle=TOK.amber;ctx.beginPath();for(let k=0;k<16;k++){const ang=k*Math.PI/8,rad=k%2?10:22;ctx[k?'lineTo':'moveTo'](wallX-4+Math.cos(ang)*rad,roadY-30+Math.sin(ang)*rad);}ctx.closePath();ctx.fill();}
+  label(ctx,'speed '+v+' m/s',12,24,{align:'left',size:14,mono:true});
+  label(ctx,phase==='react'?'driver reacting...':phase==='brake'?'braking...':phase==='stopped'?(crash?'crash':'stopped'):'ready',12,46,{align:'left',size:13,color:phase==='react'?TOK.amber:TOK.coral});
+  ctx.fillStyle=TOK.amber;ctx.fillRect(w-124,12,12,12);label(ctx,'reaction',w-108,18,{size:12,align:'left'});ctx.fillStyle=TOK.coral;ctx.fillRect(w-124,32,12,12);label(ctx,'braking',w-108,38,{size:12,align:'left'});
+}
+
+// 3. rocket: thrust against weight
+function drawRocket(ctx,w,h,S){
+  const m=S.g.m,T=S.x,a=(T-m*G)/m,pad=h*0.9,top=h*0.08,pxm=(pad-top)/30,rx=w*0.36,tx=w*0.8;
+  ctx.fillStyle=TOK.sky;ctx.fillRect(0,0,w,pad);ctx.fillStyle='#8fbf6b';ctx.fillRect(0,pad,w,h-pad);
+  ctx.fillStyle='#f3e2a5';ctx.fillRect(tx,top,26,30*pxm);ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let i=0;i<=30;i++){const Y=pad-i*pxm;ctx.beginPath();ctx.moveTo(tx,Y);ctx.lineTo(tx+(i%10===0?14:i%5===0?9:5),Y);ctx.stroke();if(i%10===0)label(ctx,i+' m',tx+30,Y,{size:11,align:'left',mono:true});}
+  let alt=0,vel=0;const running=S.t!=null&&S.t<S.dur;
+  if(S.t!=null){const t=Math.min(S.t,S.dur);if(a>0){alt=0.5*a*t*t;vel=a*t;}}
+  const shake=running&&a<=0?Math.sin(Date.now()/25)*1.6:0,by=pad-12-Math.min(alt,31)*pxm;
+  ctx.fillStyle='#8a8f86';ctx.fillRect(rx-34,pad-12,68,12);
+  if(S.t!=null&&T>0){const fl=6+T*0.9*(0.85+0.15*Math.sin(Date.now()/40));ctx.fillStyle=TOK.amber;ctx.beginPath();ctx.moveTo(rx-9+shake,by);ctx.lineTo(rx+shake,by+fl);ctx.lineTo(rx+9+shake,by);ctx.closePath();ctx.fill();ctx.fillStyle=TOK.coral;ctx.beginPath();ctx.moveTo(rx-5+shake,by);ctx.lineTo(rx+shake,by+fl*0.6);ctx.lineTo(rx+5+shake,by);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#e7ebee';ctx.beginPath();ctx.roundRect(rx-11+shake,by-52,22,52,4);ctx.fill();ctx.strokeStyle='#172529';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=TOK.coral;ctx.beginPath();ctx.moveTo(rx-11+shake,by-52);ctx.lineTo(rx+shake,by-72);ctx.lineTo(rx+11+shake,by-52);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=TOK.teal;ctx.beginPath();ctx.moveTo(rx-11+shake,by-14);ctx.lineTo(rx-22+shake,by);ctx.lineTo(rx-11+shake,by);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(rx+11+shake,by-14);ctx.lineTo(rx+22+shake,by);ctx.lineTo(rx+11+shake,by);ctx.closePath();ctx.fill();
+  circle(ctx,rx+shake,by-36,5,TOK.sky,'#172529',1.5);
+  if(S.t!=null){const lx=rx-46;arrow(ctx,lx,by-26,lx,by-26-Math.min(T,60)*1.1,TOK.amber,4);arrow(ctx,lx+92,by-26,lx+92,by-26+m*G*1.1,TOK.teal,4);label(ctx,'thrust '+fmt(T,1)+' N',lx,by-34-Math.min(T,60)*1.1,{size:11,mono:true});label(ctx,'weight '+fmt(m*G,1)+' N',lx+100,by-26+m*G*0.55,{size:11,mono:true,align:'left'});}
+  label(ctx,'mass '+m+' kg',12,24,{align:'left',size:14,mono:true});if(S.t==null)label(ctx,'thrust '+fmt(T,1)+' N',12,44,{align:'left',size:13,mono:true,color:TOK.coral});
+  if(S.t!=null){label(ctx,'speed '+fmt(vel,1)+' m/s',12,64,{align:'left',size:13,mono:true});label(ctx,alt>30?'off the top of the tape':'height '+fmt(alt,1)+' m',12,82,{align:'left',size:13,mono:true});}
+}
+
+// 4. clock: a pendulum on Earth, the Moon or Mars
+function drawClock(ctx,w,h,S){
+  const g=S.g,x=S.x,T=2*Math.PI*Math.sqrt(x/g.gr),f=Math.max(1,3*T/5),moon=g.world==='the Moon',mars=g.world==='Mars';
+  ctx.fillStyle=moon?'#0b0f1f':mars?'#e7b08a':TOK.sky;ctx.fillRect(0,0,w,h);
+  if(moon){ctx.fillStyle='#fff';for(let i=0;i<40;i++)ctx.fillRect((i*97)%w,(i*53)%(h*0.85),1.5,1.5);circle(ctx,w*0.3,h*0.2,16,'#4f86c6');}
+  ctx.fillStyle=moon?'#8c8f97':mars?'#a5593a':'#8fbf6b';ctx.fillRect(0,h*0.94,w,h*0.06);
+  const ink=moon?'#e7efed':'#172529',px=w*0.5,py=h*0.1,pxm=(h*0.82)/2.5,len=x*pxm;
+  const tau=S.t!=null?Math.min(S.t,S.dur)*f:0,th=0.28*Math.cos(2*Math.PI*tau/T);
+  // ruler up the left side, with the string length marked on it
+  const rx=w*0.1;ctx.fillStyle='#f3e2a5';ctx.fillRect(rx,py,24,2.5*pxm);ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let i=0;i<=25;i++){const Y=py+i*pxm/10,big=i%5===0;ctx.beginPath();ctx.moveTo(rx,Y);ctx.lineTo(rx+(big?14:7),Y);ctx.stroke();if(big)label(ctx,(i/10)+' m',rx+28,Y,{size:11,align:'left',mono:true,color:ink});}
+  ctx.strokeStyle=TOK.coral;ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx,py+len);ctx.lineTo(px,py+len);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#5a6670';ctx.fillRect(px-50,py-8,100,8);
+  const bx=px+Math.sin(th)*len,by=py+Math.cos(th)*len;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();circle(ctx,bx,by,12,TOK.amber,ink);
+  const running=S.t!=null&&S.t<S.dur;stopwatch(ctx,w-12,24,tau,running);
+  label(ctx,g.world==='the Moon'?'The Moon':g.world,w-12,58,{align:'right',size:15,color:ink});label(ctx,'gravity '+g.gr,w-12,77,{align:'right',size:13,mono:true,color:ink});
+  label(ctx,'goal: '+g.T+' s per swing',w-12,96,{align:'right',size:12,mono:true,color:ink});
+  if(S.t!=null)label(ctx,'swings: '+Math.min(3,Math.floor(tau/T+1e-9))+' of 3',w-12,114,{align:'right',size:12,mono:true,color:ink});
+}
+
+// 5. ramp: height gives speed, the table gives fall time
+function drawRamp(ctx,w,h,S){
+  const H=S.x,v=Math.sqrt(2*G*H),pxm=Math.min(w*0.9/5.4,h*0.84/3.5),floor=h*0.92,tY=floor-1.0*pxm,xR0=w*0.04,xE=xR0+1.4*pxm,r=8,tgt=S.g.target;
+  sceneBg(ctx,w,h,floor);
+  ctx.fillStyle='#b8864f';ctx.fillRect(xR0-6,tY,xE-xR0+6,10);ctx.fillRect(xR0+2,tY+10,9,floor-tY-10);ctx.fillRect(xE-13,tY+10,9,floor-tY-10);
+  const rX=u=>xR0+(xE-xR0)*u,rY=u=>tY-H*pxm*Math.pow(1-u,2);
+  ctx.fillStyle='#3d8f86';ctx.beginPath();ctx.moveTo(xR0,tY);for(let i=0;i<=40;i++)ctx.lineTo(rX(i/40),rY(i/40));ctx.lineTo(xE,tY);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=TOK.ink;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=40;i++)ctx[i?'lineTo':'moveTo'](rX(i/40),rY(i/40));ctx.stroke();
+  ctx.strokeStyle=TOK.amber;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(xR0-4,rY(0));ctx.lineTo(xR0-4,tY);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,fmt(H,2)+' m high',xR0+6,rY(0)-12,{size:12,mono:true,align:'left'});
+  floorRuler(ctx,xE,floor,pxm,3.4,0.5);
+  const done=S.t!=null&&S.t>=S.dur,hit=done&&S.ok;cupShape(ctx,xE+tgt*pxm,floor,0.16*pxm,hit?TOK.good:TOK.amber);if(!done)label(ctx,'cup',xE+tgt*pxm,floor-40,{size:12});
+  const t1=0.8+0.3*Math.sqrt(H);let bx=rX(0),by=rY(0)-r,tau=0;
+  if(S.t!=null){if(S.t<t1){const u=Math.pow(S.t/t1,1.6);bx=rX(u);by=rY(u)-r;}
+    else{tau=Math.min((S.t-t1)*0.6,TF2);bx=xE+v*tau*pxm;by=tY-r+0.5*G*tau*tau*pxm;ctx.fillStyle=TOK.muted;for(let k=0;k<=16;k++){const tk=tau*k/16;circle(ctx,xE+v*tk*pxm,tY-r+0.5*G*tk*tk*pxm,2,TOK.muted);}}}
+  circle(ctx,bx,by,r,TOK.coral,'#172529');
+  if(S.t!=null&&S.t>=t1)label(ctx,'leaves at '+fmt(v,2)+' m/s',w-12,24,{align:'right',size:13,mono:true});
+  if(done)label(ctx,'landed '+fmt(S.y,2)+' m',bx,by-36,{size:12,mono:true});
+  label(ctx,'table: 1 m',w-12,46,{align:'right',size:12,mono:true,color:TOK.muted});
+}
+
+// 6. balance: blocks of different stuff on a seesaw
+const MATC={pine:'#d9b27a',rubber:'#3a3f45',aluminium:'#b9c3cc'};
+function drawBalance(ctx,w,h,S){
+  const g=S.g,dL=g.l.d,dR=S.x,tL=g.tl,tR=g.wr*dR,cx=w*0.5,cy=h*0.6,pxcm=(w*0.9)/140;
+  let th=0;if(S.t!=null){const f=Math.max(-0.32,Math.min(0.32,(tR-tL)/tL*0.5));th=f*(1-Math.exp(-3*S.t)*Math.cos(7*S.t));}
+  ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);ctx.fillStyle='#8fbf6b';ctx.fillRect(0,cy+50,w,h-cy-50);
+  ctx.fillStyle='#5a6670';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx-20,cy+50);ctx.lineTo(cx+20,cy+50);ctx.closePath();ctx.fill();
+  if(S.t==null){ctx.fillStyle='#8a5a3a';ctx.fillRect(cx-70*pxcm-4,cy+4,8,46);ctx.fillRect(cx+70*pxcm-4,cy+4,8,46);}
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(th);
+  ctx.fillStyle='#b8864f';ctx.fillRect(-70*pxcm,-4,140*pxcm,8);
+  ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let m=-70;m<=70;m+=10){const X=m*pxcm;ctx.beginPath();ctx.moveTo(X,4);ctx.lineTo(X,m%20===0?14:10);ctx.stroke();if(m!==0&&m%20===0)label(ctx,String(Math.abs(m)),X,24,{size:10,mono:true});}
+  const block=(mat,size,xcm)=>{const side=Math.cbrt(size)*9,bx=xcm*pxcm;ctx.fillStyle=MATC[mat];ctx.fillRect(bx-side/2,-4-side,side,side);ctx.strokeStyle='#172529';ctx.lineWidth=2;ctx.strokeRect(bx-side/2,-4-side,side,side);label(ctx,mat+' '+size+' mL',bx,-4-side-10,{size:11});};
+  block(g.l.mat,g.l.size,-dL);block(g.r.mat,g.r.size,dR);
+  ctx.restore();
+  label(ctx,'left block: '+dL+' cm from the middle',12,24,{align:'left',size:13,mono:true});label(ctx,'right block: '+fmt(dR,1)+' cm',12,44,{align:'left',size:13,mono:true,color:TOK.coral});
+}
+
+// ---- runner ----
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp4-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp4-progress',JSON.stringify(progress));}catch(e){}}
+let current=null,active=null;
+function renderStrip(){
+  const host=$('#lessons');host.innerHTML='';
+  LESSONS.forEach((L,i)=>{const c=el('button',{type:'button',class:'chip'+(progress[L.id]?' done':''),role:'tab','aria-current':String(current===L.id),id:'tab-'+L.id},el('b',{},progress[L.id]?'✓':String(i+1)),L.title);c.addEventListener('click',()=>{location.hash=L.id;});host.append(c);});
+  const n=Object.keys(progress).filter(k=>LESSONS.some(L=>L.id===k)).length;$('#count').textContent=`${n} of ${LESSONS.length} done`;
+  const cur=$('#tab-'+current);if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+function show(id){
+  const L=LESSONS.find(x=>x.id===id)||LESSONS[0];
+  if(active){active.stop();active=null;}
+  stopNarration();
+  current=L.id;renderStrip();const i=LESSONS.indexOf(L),SE=L.setting,nGoals=L.goals.length;
+  const ST={gi:0,x:SE.start,run:null,tries:[],attempts:0,hint:false};
+  const goal=()=>L.goals[ST.gi];
+  const host=$('#lesson');host.innerHTML='';
+  const stage=el('canvas',{class:'stage',id:'st-'+L.id,'aria-label':L.title+' scene',role:'img'});
+  const gcan=el('canvas',{class:'graph',id:'gr-'+L.id,'aria-label':'Your tries against the goal',role:'img'});
+  const caption=el('div',{class:'caption',id:'cap-'+L.id});
+  const li=(k,t)=>el('span',{class:'li'},el('i',{class:'k '+k}),t);const legend=el('div',{class:'legend'},li('dot','your tries'),li('line','the goal'));
+
+  const SAY={hero:L.title+'. '+L.big,try:'Try this. '+L.tryList.join(' '),saw:'What you saw. '+L.saw,rule:'The rules you will use. '+L.say};
+  // step 1: the goal
+  const goalLab=el('span',{class:'lab',id:'goalcount'});const goalSay=el('span');const goalTxt=el('p',{class:'goaltext',id:'goaltext'});
+  const newBtn=el('button',{type:'button',class:'btn',id:'newgoal'},'New goal');
+  // step 2: the rules and the optional worked steps
+  const ruleBtn=listenBtn(L.id+'-rule',SAY.rule);
+  const rules=el('div',{class:'rules'},...L.uses.map(u=>el('div',{class:'rule'},el('span',{class:'from'},u.from),el('code',{},u.f))));
+  const hintBtn=el('button',{type:'button',class:'btn',id:'showsteps'},'Show the steps');const stepsOl=el('ol',{class:'steps',id:'steps'});stepsOl.hidden=true;
+  // step 3: set one number and run
+  const num=el('input',{type:'number',id:'setting',inputmode:'decimal',step:'any',value:fmt(ST.x,SE.d),'aria-label':SE.label});
+  const slide=el('input',{type:'range',id:'slide',min:SE.min,max:SE.max,step:SE.step,value:ST.x,'aria-label':SE.label});
+  const runBtn=el('button',{type:'button',class:'btn primary',id:'run'},'Run');
+  const result=el('p',{class:'result',id:'result'});const tryInfo=el('p',{class:'short',id:'tryinfo'});
+
+  function renderGoal(){goalLab.textContent=`Step 1 · Your goal (${ST.gi+1} of ${nGoals})`;goalTxt.textContent=goal().text;goalSay.replaceChildren(listenBtn(L.id+'-goal'+ST.gi,goal().text));
+    ST.run=null;ST.tries=[];ST.attempts=0;ST.hint=false;stepsOl.hidden=true;stepsOl.replaceChildren();hintBtn.textContent='Show the steps';result.textContent='';result.dataset.state='';runBtn.disabled=false;tryInfo.textContent='';}
+  newBtn.addEventListener('click',()=>{stopNarration();ST.gi=(ST.gi+1)%nGoals;renderGoal();});
+  hintBtn.addEventListener('click',()=>{if(!stepsOl.hidden){stepsOl.hidden=true;hintBtn.textContent='Show the steps';return;}
+    stepsOl.replaceChildren(...L.steps(goal()).map(([t,v])=>el('li',{},t+' = ',el('b',{class:'v'},v))));stepsOl.hidden=false;ST.hint=true;hintBtn.textContent='Hide the steps';});
+  const touch=()=>{if(ST.run&&ST.run.done){ST.run=null;result.textContent='';result.dataset.state='';}};
+  num.addEventListener('input',()=>{const v=parseFloat(num.value);if(isFinite(v)){ST.x=v;slide.value=clamp(v,SE.min,SE.max);touch();}});
+  slide.addEventListener('input',()=>{ST.x=+slide.value;num.value=fmt(ST.x,SE.d);touch();});
+  runBtn.addEventListener('click',()=>{if(ST.run&&!ST.run.done)return;const raw=parseFloat(num.value);
+    if(!isFinite(raw)){result.dataset.state='';result.textContent='Type a number first.';return;}
+    const x=clamp(raw,SE.min,SE.max);if(x!==raw){num.value=fmt(x,SE.d);slide.value=x;}ST.x=x;
+    const g=goal(),y=L.outcome(x,g),ok=L.ok(x,g,y);ST.run={x,y,ok,t:0,dur:L.dur(x,g),done:false};result.dataset.state='';result.textContent='Running...';runBtn.disabled=true;});
+  function finish(R){ST.attempts++;ST.tries.push({x:R.x,y:R.y,ok:R.ok});if(ST.tries.length>10)ST.tries.shift();runBtn.disabled=false;
+    result.dataset.state=R.ok?'right':'wrong';
+    result.textContent=L.report(R.x,R.y,goal(),R.ok)+(R.ok?` Solved in ${ST.attempts} ${ST.attempts===1?'try':'tries'}${ST.hint?', with the steps':''}.`:'');
+    tryInfo.textContent=`${ST.attempts} ${ST.attempts===1?'attempt':'attempts'} on this goal.`;
+    if(R.ok){progress[L.id]=1;saveProgress();renderStrip();if(narr.auto)narrate('right',SAY_RIGHT);}else if(narr.auto)narrate('nope',SAY_NOPE);}
+
+  const sceneState=()=>{const R=ST.run,g=goal();return{g,x:R?R.x:clamp(ST.x,SE.min,SE.max),t:R?R.t:null,dur:R?R.dur:1,y:R?R.y:null,ok:R?R.ok:false};};
+  function drawScene(ctx,w,h,dt){const R=ST.run;if(R&&!R.done){R.t+=dt;if(R.t>=R.dur){R.t=R.dur;R.done=true;finish(R);}}
+    st.setCaption(R?(R.done?'Done. Compare with the goal, then try again or tap New goal.':'Running...'):`Goal ${ST.gi+1}: plan with the rules, set the number, then tap Run.`);L.draw(ctx,w,h,sceneState());}
+  function drawGraph(ctx,w,h){const Q=L.graph,g=graph(ctx,w,h,{xl:Q.xl,yl:Q.yl,xmin:Q.xmin,xmax:Q.xmax,ymin:Q.ymin,ymax:Q.ymax,xstep:Q.xstep,ystep:Q.ystep,ml:Q.ml});
+    if(Q.zero)g.hline(0,TOK.muted);const tgt=Q.goal(goal());g.clip();g.line([[Q.xmin,tgt],[Q.xmax,tgt]],TOK.s2,{width:2.5});ST.tries.forEach(p=>g.point(p.x,p.y,p.ok?TOK.good:TOK.s1,6));g.unclip();
+    label(ctx,Q.tlabel,g.px(Q.xmax)-6,g.py(tgt)-10,{size:11,color:TOK.s2,weight:800,align:'right'});}
+  const st={setCaption:t=>{if(caption.textContent!==t)caption.textContent=t;}};
+
+  const bench=el('div',{class:'bench'},
+    el('div',{class:'step'},el('div',{class:'cardhead'},goalLab,goalSay),goalTxt,el('div',{class:'btnrow'},newBtn)),
+    el('div',{class:'step'},el('div',{class:'cardhead'},el('span',{class:'lab'},'Step 2 · The rules you will use'),ruleBtn),rules,el('div',{class:'btnrow'},hintBtn),stepsOl),
+    el('div',{class:'step'},el('span',{class:'lab'},'Step 3 · Set it, then run'),el('div',{class:'setrow'},el('label',{class:'lab',for:'setting'},SE.label),num,el('span',{class:'unit'},SE.unit),slide),el('div',{class:'btnrow'},runBtn),result,tryInfo));
+
+  const heroBtn=listenBtn(L.id+'-hero',SAY.hero),tryBtn=listenBtn(L.id+'-try',SAY.try);
+  const autoBtn=el('button',{type:'button',class:'listen',id:'readaloud','aria-pressed':String(narr.auto),title:'Reads each lesson and its goal to you when you open it, and speaks the result'},'Read to me: '+(narr.auto?'on':'off'));
+  const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,goal().text,null],[L.id+'-try',SAY.try,tryBtn]]);
+  autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
+  host.append(...[
+    i===0?el('div',{class:'card intro'},el('img',{src:'img4/hero.jpg',alt:'A child and a robot at a workbench, the child holding up a bullseye drawing and pointing at a toy launcher aimed at a cup'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
+    el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},L.graph.yl+' against '+L.graph.xl,legend),gcan)),caption,bench),
+    el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
+    el('div',{class:'nav'},i>0?el('button',{type:'button',class:'btn',id:'prev',onclick:()=>{location.hash=LESSONS[i-1].id;}},'← '+LESSONS[i-1].title):el('span'),i<LESSONS.length-1?el('button',{type:'button',class:'btn primary',id:'next',onclick:()=>{location.hash=LESSONS[i+1].id;}},'Next: '+LESSONS[i+1].title+' →'):el('span'))
+  ].filter(Boolean));
+  renderGoal();
+  if(progress[L.id]){result.dataset.state='right';result.textContent='You have passed this one. Try a new goal to practise.';}
+  active=runSim(drawScene,drawGraph,stage,gcan);
+  window.scrollTo({top:0,behavior:'auto'});
+  if(narr.auto)autoRead();
+}
+function runSim(drawScene,drawGraph,stage,gcan){
+  const sctx=stage.getContext('2d'),gctx=gcan.getContext('2d');let sw=0,sh=0,gw=0,gh=0,last=0,stopped=false,raf=0;
+  function fit(c,ctx,ratio,minH,maxH){const r=c.getBoundingClientRect();const cw=r.width;const ch=clamp(cw*ratio,minH,maxH);const dpr=Math.min(2,devicePixelRatio||1);c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return[cw,ch];}
+  function fitAll(){[sw,sh]=fit(stage,sctx,0.6,220,400);[gw,gh]=fit(gcan,gctx,0.62,200,330);}
+  fitAll();const ro=new ResizeObserver(()=>fitAll());ro.observe(stage);ro.observe(gcan);
+  function frame(t){if(stopped)return;const dt=last?Math.min(0.033,(t-last)/1000):0.016;last=t;sctx.clearRect(0,0,sw,sh);drawScene(sctx,sw,sh,dt);gctx.clearRect(0,0,gw,gh);drawGraph(gctx,gw,gh);raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);
+  return{stop(){stopped=true;cancelAnimationFrame(raf);ro.disconnect();}};
+}
+
+// ---- boot ----
+function route(){const id=location.hash.replace('#','');show(LESSONS.some(L=>L.id===id)?id:LESSONS[0].id);}
+window.addEventListener('hashchange',route);
+route();
+</script>
