@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A child and a small round robot at a lab bench covered in paper graphs, the child peering through a magnifying glass at dots scattered loosely around a drawn line while the robot holds a stopwatch and a spring with weights. The composition is a wide view at eye level, child slightly left of center.",
+  "repeat": "A child timing a ball dropped from a tall wooden tower with a hand stopwatch, a shelf behind them holding eight stopwatches that each show a slightly different time, and a robot writing numbers in a notebook. The composition is a wide view with the tower at the left.",
+  "bestfit": "A child laying a long transparent ruler across a scatter of dots on a large paper graph pinned to a board, trying to balance it through the middle of the dots, while a robot holds a spring with small weights. The composition is a wide view at eye level.",
+  "outlier": "A graph pinned to a board with seven dots in a neat row and one dot far away from the rest, a child leaning in with a magnifying glass, and a robot pointing at the lonely dot beside an open notebook with scribbled lines that have no readable words. The composition is a wide view at eye level.",
+  "range": "A spring with a small bag of weights hanging beside a tall ruler that has a translucent amber band painted across a section of it, the lower end of the bag sitting inside the band, with a robot nodding and a child holding a pencil. The composition is a tall view cropped to a wide frame.",
+  "drag": "A heavy dark ball and a light foam ball dropped side by side from the top of a tall tower, the heavy ball far ahead and the foam ball lagging behind with swirls of air lines around it, a robot at the bottom holding a stopwatch. The composition is a tall view cropped to a wide frame.",
+  "straighten": "Four small graphs on a wall, three showing curved patterns of dots and one showing a straight line, and a child gently pulling on the edge of a stretchy sheet of graph paper to straighten a curve, with a robot holding a pencil. The composition is a wide view at eye level."
+ }
+}

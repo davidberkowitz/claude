@@ -1,0 +1,618 @@
+<title>Physics Playground Level 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a lab bench for messy data. Sticky lesson strip; each lesson is picture + big idea, then one panel: a scene on the left and your data on the right (stacked on a phone), then three steps: your task, the ideas to use, and your own controls with the page's verdict. */
+:root{
+  --bg:#f1f4ef; --panel:#ffffff; --panel2:#e9eee9; --ink:#172529; --muted:#55666b; --line:#d2dbd6;
+  --teal:#0e7c73; --amber:#d99a2b; --coral:#dd5f44; --sky:#bfe0e8;
+  --s1:#0a8f80; --s2:#bf6f00; --s1-soft:rgba(10,143,128,.16);
+  --good:#2a8a4a; --bad:#c2452c;
+  --display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --body:"Nunito","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:62ch}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:-18px 0 0 -2px var(--amber),-34px 0 0 -4px var(--teal);margin-left:34px}
+.brand em{font-style:normal;color:var(--muted);font-weight:600;font-size:.9rem}
+.count{font-size:.85rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.lessons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lessons::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.chip b{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.chip.done b{background:var(--good);color:#fff}
+.chip[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-current="true"] b{background:rgba(255,255,255,.25);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.lesson{display:grid;gap:18px}
+.hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:1.1fr 1fr}}
+.hero img{width:100%;max-width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover;background:var(--panel2);display:block}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.big{font-size:1.15rem;color:var(--muted);font-weight:600}
+.hero .txt{display:grid;gap:10px}
+.intro{grid-template-columns:1fr;gap:14px;padding:0;overflow:hidden}
+.intro img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.intro>div{padding:4px 18px 18px;display:grid;gap:8px}
+@media(min-width:700px){.intro{grid-template-columns:1fr 1fr;align-items:center}.intro img{aspect-ratio:4/3;height:100%}.intro>div{padding:18px}}
+
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.panes{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.panes{grid-template-columns:1.25fr 1fr}.panes .gwrap{border-left:1px solid var(--line)}}
+.panes canvas{display:block;width:100%;height:auto;touch-action:none;background:var(--panel2)}
+.stage{cursor:grab}.stage.grabbing{cursor:grabbing}
+.gwrap{display:grid;grid-template-rows:auto 1fr;background:var(--panel)}
+.gwrap .gtitle{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 12px 0}
+.graph{background:var(--panel)!important}
+.caption{padding:8px 14px;font-size:.9rem;color:var(--muted);font-weight:600;border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl .lab,.seg .lab,.data .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ctl input[type=range]{width:min(220px,60vw);accent-color:var(--teal)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+.seg{display:grid;gap:4px}
+.seg .row{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:.92rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.tog[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.hold:active,.btn.hold[data-down="1"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.data{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.data .tw{overflow-x:auto}
+.data table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.data th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.data td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+.data td:first-child{color:var(--muted)}
+.data .empty{color:var(--muted);font-size:.9rem;font-weight:600}
+
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 span{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.card ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.saw{font-size:1rem}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;line-height:1.35}
+.opt[data-state="right"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.opt[data-state="wrong"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.why{font-size:.95rem;color:var(--muted);font-weight:600;min-height:1.4em}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:.85rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+/* formula bench */
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.k.line{width:16px;height:3px;border-radius:2px;background:var(--s2)}
+.k.ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--s2)}
+.bench{display:grid;border-top:1px solid var(--line)}
+.bench .step{padding:12px 14px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+.bench .step:last-child{border-bottom:0}
+.bench .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.words{font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.4vw,1.5rem);font-weight:700;background:var(--panel2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--ink);border-bottom:3px solid var(--s2);padding:0 3px}
+.short{font-size:.88rem;color:var(--muted);font-weight:600}
+#fit{width:100%;max-width:440px;accent-color:var(--s2)}
+.fitmsg{font-size:.92rem;font-weight:800;color:var(--muted)}
+.fitmsg[data-state="good"]{color:var(--good)}
+.predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.predrow input{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.unit{font-weight:800;color:var(--muted);margin-right:6px}
+.work{font-family:var(--mono);font-size:.95rem;min-height:1.3em}
+.result{font-weight:700;min-height:1.4em}
+.result[data-state="right"]{color:var(--good)}
+.result[data-state="wrong"]{color:var(--bad)}
+/* narration */
+.listen{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--panel2);color:var(--teal);padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;justify-self:start;white-space:nowrap;flex:0 0 auto}
+.listen svg{flex:0 0 auto}
+.listen[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sayhint{font-size:.8rem;color:var(--muted);font-weight:600}
+/* level 4: goal, rules, steps, setting */
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:8px 12px;min-width:0}
+.rule .from{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rule code{font-family:var(--mono);font-weight:700;font-size:.95rem;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-family:var(--mono);font-size:.9rem}
+.steps li{padding-left:.2em;overflow-wrap:anywhere}
+.steps .v{color:var(--teal)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.setrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:6.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
+.goaltext{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* level 5: messy data */
+.ctrls{display:grid;gap:10px}
+.rrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rrow .lab{min-width:9.5em}
+.rrow input[type=range]{width:min(300px,80vw);accent-color:var(--s2)}
+.rrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.val{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:.88rem;margin:0}
+.stat b{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.rule code{white-space:normal;overflow-wrap:anywhere;font-size:.9rem}
+.scroll{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.scroll table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.scroll th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:5px 10px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.scroll td{padding:3px 10px;border-top:1px solid var(--line)}
+.scroll tr.bad td{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="top">
+      <div class="brand"><i></i>Physics Playground <em>Level 5</em></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
+  </div>
+  <section class="lesson" id="lesson" aria-live="polite"></section>
+  <footer>
+    <p><strong>Physics Playground, Level 5</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on working with real, messy data. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a> and <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>.</p>
+    <p>Your progress is saved only on this device.</p>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k));}return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+let TOK={};function readTokens(){const cs=getComputedStyle(document.documentElement);TOK={};for(const k of['bg','panel','panel2','ink','muted','line','teal','amber','coral','sky','s1','s2','s1-soft','good','bad'])TOK[k.replace('-soft','Soft')]=cs.getPropertyValue('--'+k).trim();}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- controls ----
+function slider(parent,{id,label,lo,hi,min=0,max=1,step=0.01,value,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value});
+  parent.append(el('div',{class:'ctl'},el('label',{class:'lab',for:id},label),inp,el('div',{class:'ends'},el('span',{},lo),el('span',{},hi))));
+  inp.addEventListener('input',()=>onInput(+inp.value));return inp;
+}
+function seg(parent,{id,label,options,value,onChange}){
+  const row=el('div',{class:'row',role:'group','aria-label':label});
+  const btns=options.map(o=>{const b=el('button',{type:'button',id:id+'-'+o.v,'aria-pressed':String(o.v===value)},o.l);b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onChange(o.v);});return b;});
+  row.append(...btns);parent.append(el('div',{class:'seg'},el('span',{class:'lab'},label),row));
+  return {set(v){btns.forEach(x=>x.setAttribute('aria-pressed',String(x.id===id+'-'+v)));}};
+}
+function button(parent,label,onClick,{primary=false,id}={}){const b=el('button',{type:'button',class:'btn'+(primary?' primary':''),id:id||('b-'+label.replace(/\W+/g,'-').toLowerCase())},label);b.addEventListener('click',onClick);parent.append(b);return b;}
+function toggle(parent,{id,label,checked=false,onChange}){const b=el('button',{type:'button',class:'btn tog',id,'aria-pressed':String(checked)},label);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));onChange(on);});parent.append(b);return b;}
+function holdButton(parent,{id,label,onChange}){const b=el('button',{type:'button',class:'btn hold',id},label);let down=false;const set=v=>{if(down===v)return;down=v;b.dataset.down=v?'1':'';onChange(v);};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>set(false)));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true);}});b.addEventListener('keyup',()=>set(false));b.addEventListener('blur',()=>set(false));parent.append(b);return b;}
+function dataTable(host,cols,{label='Measurements',empty='Nothing measured yet.'}={}){
+  const tw=el('div',{class:'tw'});host.append(el('span',{class:'lab'},label),tw);const rows=[];
+  function render(){tw.innerHTML='';if(!rows.length){tw.append(el('p',{class:'empty'},empty));return;}
+    const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(v=>el('td',{},String(v)))))));tw.append(t);}
+  render();return{rows,add(r){rows.push(r);if(rows.length>10)rows.shift();render();},clear(){rows.length=0;render();}};
+}
+
+// ---- drawing ----
+function circle(ctx,x,y,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function label(ctx,text,x,y,{size=14,color,align='center',weight=800,mono=false,base='middle'}={}){ctx.font=`${weight} ${size}px ${mono?'"JetBrains Mono", Menlo, monospace':'Nunito, sans-serif'}`;ctx.fillStyle=color||TOK.ink;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(text,x,y);}
+function stopwatch(ctx,x,y,t,running){ // a readout, right-aligned at x
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=running?TOK.coral:TOK.line;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-108,y-16,108,32,8);ctx.fill();ctx.stroke();
+  label(ctx,fmt(t,2)+' s',x-10,y,{align:'right',size:16,mono:true,color:TOK.ink});circle(ctx,x-94,y,5,running?TOK.coral:TOK.muted);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function graph(ctx,w,h,o){
+  const ml=o.ml||48,mr=o.mr||20,mt=12,mb=34;const pw=w-ml-mr,ph=h-mt-mb;
+  const px=x=>ml+(x-o.xmin)/(o.xmax-o.xmin)*pw,py=y=>mt+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=TOK.panel;ctx.fillRect(0,0,w,h);
+  const xs=o.xstep||niceStep(o.xmax-o.xmin,5),ys=o.ystep||niceStep(o.ymax-o.ymin,4);
+  ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+  for(let x=o.xmin;x<=o.xmax+1e-9;x+=xs){const X=px(x);ctx.beginPath();ctx.moveTo(X,mt);ctx.lineTo(X,mt+ph);ctx.stroke();label(ctx,String(+x.toFixed(2)),X,mt+ph+10,{size:11,color:TOK.muted,weight:700,mono:true});}
+  for(let y=o.ymin;y<=o.ymax+1e-9;y+=ys){const Y=py(y);ctx.beginPath();ctx.moveTo(ml,Y);ctx.lineTo(ml+pw,Y);ctx.stroke();label(ctx,String(+y.toFixed(2)),ml-6,Y,{size:11,color:TOK.muted,weight:700,align:'right',mono:true});}
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  label(ctx,o.xl,ml+pw/2,h-6,{size:12,color:TOK.muted,weight:800});
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);label(ctx,o.yl,0,0,{size:12,color:TOK.muted,weight:800});ctx.restore();
+  return{px,py,ml,mt,pw,ph,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();},unclip(){ctx.restore();},
+    point(x,y,c,r=5,ring=true){circle(ctx,px(x),py(y),r,ring?c:TOK.panel,ring?TOK.panel:c,2);},
+    line(pts,c,{dash,width=2.5}={}){if(pts.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](px(p[0]),py(p[1])));ctx.stroke();ctx.setLineDash([]);},
+    area(pts,c){if(pts.length<2)return;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(px(pts[0][0]),py(o.ymin));pts.forEach(p=>ctx.lineTo(px(p[0]),py(p[1])));ctx.lineTo(px(pts[pts.length-1][0]),py(o.ymin));ctx.closePath();ctx.fill();},
+    vline(x,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px(x),mt);ctx.lineTo(px(x),mt+ph);ctx.stroke();ctx.setLineDash([]);},
+    hline(y,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ml,py(y));ctx.lineTo(ml+pw,py(y));ctx.stroke();ctx.setLineDash([]);},
+    tag(x,y,text,c,dx=8,dy=-10,align='left'){label(ctx,text,px(x)+dx,py(y)+dy,{size:12,color:c,align});}};
+}
+
+// ---- data: seeded noise, so every learner and every test sees the same measurements ----
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+const spread=a=>{const m=mean(a);return Math.sqrt(sum(a.map(x=>(x-m)*(x-m)))/(a.length-1));};
+function lsq(pts){const mx=mean(pts.map(p=>p[0])),my=mean(pts.map(p=>p[1]));let sxx=0,sxy=0,syy=0;for(const p of pts){sxx+=(p[0]-mx)*(p[0]-mx);sxy+=(p[0]-mx)*(p[1]-my);syy+=(p[1]-my)*(p[1]-my);}const slope=sxy/sxx;return{slope,icpt:my-slope*mx,mx,my,r2:sxy*sxy/(sxx*syy)};}
+const sqMiss=(pts,m,b)=>sum(pts.map(p=>{const e=p[1]-(m*p[0]+b);return e*e;}));
+const typicalGap=pts=>{const f=lsq(pts);return Math.sqrt(sqMiss(pts,f.slope,f.icpt)/(pts.length-2));};
+const GRAV=9.8;
+// 1. repeated timings of a fall from a hidden height, with a hand-timed wobble
+function readings(seed,t0,sd,n){const r=rng(seed),out=[];for(let i=0;i<n;i++)out.push(t0+sd*gauss(r));return out;}
+// 2 and 4. a spring: stretch = start + slope x weight, plus scatter
+function springData(seed,slope,start,sd,count){const r=rng(seed),pts=[];for(let i=1;i<=count;i++){const w=i*100;pts.push([w,start+slope*w+sd*gauss(r)]);}return pts;}
+// 3. a toy train: distance = speed x time, with one run knocked off by a known cause
+function trainData(seed,speed,sd,bad,shift){const r=rng(seed),pts=[];for(let t=1;t<=8;t++){let y=speed*t+sd*gauss(r);if(t-1===bad)y+=shift;pts.push([t,y]);}return pts;}
+// 5. a ball falling through air: distance = (top speed squared / g) x ln cosh(g t / top speed), plus a little scatter
+function dragDist(vt,t){return vt*vt/GRAV*Math.log(Math.cosh(GRAV*t/vt));}
+function dragData(seed,vt){const r=rng(seed),pts=[];for(let i=1;i<=20;i++){const t=i/10;pts.push([t,dragDist(vt,t)*(1+0.003*gauss(r))]);}return pts;}
+// 6. four shapes hiding in noisy data
+const SHAPES={square:x=>x*x,sqrt:x=>Math.sqrt(x),recip:x=>1/x,line:x=>x};
+function shapeData(seed,kind,c,xs,noise){const r=rng(seed);return xs.map(x=>[x,c*SHAPES[kind](x)*(1+noise*gauss(r))]);}
+// ---- lessons ----
+// Every lesson hands you messy data and one job to do with it. Do the job, press Check, and read what the page says.
+const LESSONS=[
+{id:'repeat',title:'Time it again',big:'One stopwatch reading wobbles. The average of many wobbles much less, and you can say by how much.',
+ img:'img5/repeat.jpg',alt:'A child timing a ball dropped from a tower while a robot writes down numbers, and a shelf of stopwatches that each show a slightly different time',
+ uses:[{from:'Idea',f:'average = add up the readings ÷ how many'},{from:'Idea',f:'wobble of the average ≈ wobble of one reading ÷ √(how many)'}],
+ say:'The average equals the sum of the readings divided by how many there are. The wobble of the average is the wobble of one reading divided by the square root of how many.',
+ datasets:[{h:1.8,seed:1},{h:3.2,seed:8},{h:5.0,seed:8},{h:7.5,seed:1}].map((d,i)=>({...d,text:`Tower ${i+1}: a ball is dropped from a hidden height. Time the fall again and again with a hand stopwatch, then give your best estimate of the true fall time, within 0.03 seconds.`})),
+ make:makeRepeat,
+ tryList:['Tap Time it once and look at the reading. Then tap it a few more times and watch the dots scatter.','Watch the average line settle as the readings pile up.','Take at least eight readings, then type your best estimate and tap Check.','Start a new tower. How many readings did you need this time?'],
+ saw:'One hand-timed reading can be off by a tenth of a second or more, and the first reading you took was often off by more than 0.04. The average of many readings sits much closer to the truth, because the high wobbles and the low wobbles cancel. The uncertainty of the average is the wobble of one reading divided by the square root of how many you took, so four times as many readings halves it. The square root from the pendulum is back, this time telling you what a better measurement costs.'},
+{id:'bestfit',title:'Draw the best line',big:'Real dots never sit on a line. The best line is the one that misses them by the least, and you can measure how much it misses.',
+ img:'img5/bestfit.jpg',alt:'A child laying a long ruler across a scatter of dots on a paper graph while a robot holds a spring with weights',
+ uses:[{from:'Level 3 · A spring you can trust',f:'stretch = slope × weight + start value'},{from:'Idea',f:'miss = how far a dot sits above or below the line'},{from:'Idea',f:'total miss = (miss × miss) added up for every dot'}],
+ say:'Stretch equals slope times weight plus a start value. A dot misses the line by how far it sits above or below it. The total miss adds up every miss times itself.',
+ datasets:[{k:0.020,a:0.8,sd:0.5,seed:11},{k:0.015,a:-0.6,sd:0.6,seed:18},{k:0.025,a:1.2,sd:0.5,seed:25},{k:0.012,a:0.4,sd:0.4,seed:32}].map((d,i)=>({...d,text:`Spring ${i+1}: nine weights, nine stretches, and every reading a little off. Set the slope and the start value so the line misses the dots by as little as you can. Get within 15 percent of the smallest possible total miss.`})),
+ make:makeBestfit,
+ tryList:['Slide the slope and the start value, and watch the gaps shrink.','The total miss adds up each gap times itself. Squaring makes one big gap count far more than a small one.','Tap Check my line. If you are not close, tap Show the best line for a hint.','Try a new spring. The best line is different every time.'],
+ saw:'The best line does not go through the dots, it goes through the middle of them. Each dot misses by a different amount, some above and some below, and the best line makes the squared misses add up to the smallest total. It always passes through the point made of the average weight and the average stretch. The start value is not zero because the ruler was not perfectly zeroed, which is a real error that a line like this can find.'},
+{id:'outlier',title:'The odd dot',big:'One bad dot can tilt a whole line. Remove a dot only when the lab book gives a reason, never because it spoils the look.',
+ img:'img5/outlier.jpg',alt:'A graph on a board with a neat row of dots and one dot far away from the rest, while a child with a magnifying glass reads a lab notebook',
+ uses:[{from:'Idea',f:'remove a dot only if the lab book names a problem with that measurement'},{from:'Idea',f:'a fitted line tilts toward a bad dot, and the slope is the speed'}],
+ say:'Remove a dot only if the lab book names a problem with that measurement. A fitted line tilts toward a bad dot, and its slope is the speed.',
+ datasets:[
+  {v:1.5,sd:0.12,bad:7,shift:3.0,seed:26,notes:['','cloudy afternoon','','','','','','cart was nudged by a hand']},
+  {v:2.0,sd:0.12,bad:6,shift:-3.5,seed:122,notes:['','','the radio was on','','','','ruler slipped while reading','']},
+  {v:1.0,sd:0.10,bad:-1,shift:0,seed:222,notes:['','','','','','cloudy afternoon','tea break before this run','']},
+  {v:0.8,sd:0.08,bad:7,shift:2.0,seed:322,notes:['','','lunch break before this run','','','the radio was on','','weight dropped on the track']}
+ ].map((d,i)=>({...d,text:`Train ${i+1}: eight timed runs of a toy train, with the lab book notes. Find out whether any dot should be removed, then tap Done. Remove a dot only if its note names a problem with the measurement.`})),
+ make:makeOutlier,
+ tryList:['Read the lab book notes beside each run.','Tap a run to remove it, and watch the fitted line and the speed change.','Remove a dot only if its note names a problem with the measurement. Tap Done when you are sure.','Try the other trains. One of them has nothing wrong at all.'],
+ saw:'A dot that sits far from the line is a question, not a verdict. The answer is in the lab book. If the note says the cart was nudged, that measurement was spoiled and the dot goes. If the note says it was cloudy, the dot stays, however far off it looks. Throwing away honest dots just to get a tidier line is a common way for bad results to happen. Keep the evidence, and say what you removed and why.'},
+{id:'range',title:'How sure are you?',big:'A prediction without a range is a guess. Say how far off you might be, then see whether reality agrees.',
+ img:'img5/range.jpg',alt:'A spring with a bag of weights hanging beside a ruler that has a shaded band marked on it, while a robot nods',
+ uses:[{from:'Idea',f:'typical gap = how far the dots usually sit from the line'},{from:'Idea',f:'a range of about 2 × the typical gap holds most readings'},{from:'Idea',f:'too wide says nothing, too narrow misses the reading'}],
+ say:'The typical gap is how far the dots usually sit from the line. A range of about two typical gaps holds most readings. Too wide says nothing, and too narrow misses the reading.',
+ datasets:[{k:0.020,a:0.6,sd:0.5,W:1000,seed:108},{k:0.015,a:-0.4,sd:0.45,W:1100,seed:1105},{k:0.025,a:0.8,sd:0.6,W:900,seed:2123},{k:0.012,a:0.3,sd:0.35,W:1200,seed:3118}].map((d,i)=>({...d,text:`Spring ${i+1}: the line is fitted for you. Predict the stretch with a ${d.W} gram bag, choose a plus or minus range, then test it. Your range must hold the real reading without being so wide that it says nothing.`})),
+ make:makeRange,
+ tryList:['Read the typical gap: how far the dots usually sit from the line.','Set a plus or minus range with the slider. The bar on the graph shows it.','Tap Test it to hang the bag and read the spring.','Try a narrower range and a wider one. When does each one go wrong?'],
+ saw:'A prediction is a line plus a range. The dots show you the scatter, so the typical gap tells you how big the range should be. A range of about two typical gaps holds most new readings. Too narrow and reality lands outside it. Too wide and you are safe but useless. Predicting beyond your data, as here, deserves a little more room, because a small error in the slope grows as you move away from the dots.'},
+{id:'drag',title:'Where the rule breaks',big:'Every rule works inside a range. Find the moment the falling rule stops being right for a ball that the air slows down.',
+ img:'img5/drag.jpg',alt:'A heavy ball and a light foam ball dropped side by side from a tower, the foam ball lagging behind with swirls of air around it',
+ uses:[{from:'Level 3 · How far it falls',f:'distance fallen = 4.9 × time × time (no air)'},{from:'Idea',f:'off by = (rule − measured) ÷ rule × 100 percent'}],
+ say:'Distance fallen equals 4.9 times time times time, if there is no air. The percent off is the rule minus the measurement, divided by the rule, times 100.',
+ datasets:[{name:'foam ball',vt:6,seed:31},{name:'beach ball',vt:9,seed:81},{name:'tennis ball',vt:18,seed:136},{name:'golf ball',vt:24,seed:181}].map(d=>({...d,text:`A ${d.name} is dropped and its fall is timed. The no-air rule says distance equals 4.9 times time times time. Find the last time for which the rule is off by no more than 5 percent.`})),
+ make:makeDrag,
+ tryList:['Watch the two balls fall. The faint one obeys the rule, the solid one is the real ball.','Look down the off by column for the first row that passes 5 percent.','Slide the marker to the last time the rule is still good, then tap Check.','Try a heavier ball. Does the rule hold for longer?'],
+ saw:'Air pushes back harder the faster something moves. At first the push is tiny and the rule works. Then the push grows until it matches the pull of gravity, and the ball stops speeding up. That top speed is called the terminal speed. A light foam ball reaches it almost at once, so the rule fails early. A compact, heavy ball takes much longer to get there, so the rule holds for longer. A rule is a good model inside a range, and part of knowing a rule is knowing where it stops.'},
+{id:'straighten',title:'Which rule is hiding?',big:'Curves are hard to read and straight lines are easy. Stretch the x axis the right way and the hidden rule straightens out.',
+ img:'img5/straighten.jpg',alt:'Four small graphs on a wall, three with curved dots and one straight, and a child pulling a stretchy graph paper to straighten a curve',
+ uses:[{from:'Idea',f:'if the dots straighten when plotted against x², the rule is y = number × x²'},{from:'Idea',f:'the straightest plot has the highest straightness score, close to 1'}],
+ say:'If the dots straighten when plotted against x squared, the rule is y equals a number times x squared. The straightest plot has the highest straightness score, close to 1.',
+ datasets:[
+  {kind:'sqrt',c:2.0,xs:[0.25,0.5,0.75,1,1.25,1.5,1.75,2],seed:41,what:'the time one swing of a pendulum takes (y, in seconds) for different string lengths (x, in metres)',rule:'time = 2 × √length, the swing formula from Level 3'},
+  {kind:'square',c:4.9,xs:[0.2,0.4,0.6,0.8,1,1.2,1.4,1.6],seed:42,what:'the distance a ball falls (y, in metres) for different times (x, in seconds)',rule:'distance = 4.9 × time × time, the falling rule from Level 3'},
+  {kind:'recip',c:12,xs:[2,3,4,5,6,7,8,9],seed:43,what:'the gap between ripples (y, in centimetres) for different dipper frequencies (x, in ripples per second)',rule:'gap = 12 ÷ frequency, the ripple rule from Level 3'},
+  {kind:'line',c:0.02,xs:[100,200,300,400,500,600,700,800],seed:44,what:'the stretch of a spring (y, in centimetres) for different weights (x, in grams)',rule:'stretch = 0.02 × weight, the spring rule from Level 3'}
+ ].map((d,i)=>({...d,text:`Experiment ${i+1}: ${d.what}. Find the way of plotting that makes the dots straight, then read off the number in the rule.`})),
+ make:makeStraight,
+ tryList:['Plot y against x first. Do the dots curve up, curve over, or dive and flatten?','Try each plot and watch the straightness score. The straightest one wins.','Read the number in the rule from the table column that stays the same.','Type that number and tap Check. Then try another experiment.'],
+ saw:'Whatever the dots do, one stretch of the x axis turns them straight, and that stretch names the rule. Curving up and getting steeper means x squared. Curving over means a square root. Diving and flattening means one over x. A straight line from the start means the plain rule. Every rule from Level 3 is hiding in data this way, and the number you read off is the number you fitted back then.'},
+];
+const WELCOME_TITLE='Level 5: real data';
+const WELCOME='So far every dot landed exactly on its rule. Real measurements never do. In Level 5 the data is messy, the way a real lab is. You will average away the wobble, draw the best line through scattered dots, decide what to do with an odd one, say how sure you are, find where a rule stops working, and spot which rule is hiding in a curve.';
+const SAY_RIGHT='Yes. That is the right call.';
+const SAY_NOPE='Not yet. Read the message, check the graph, and try again.';
+
+// ---- narration: recorded clips, with the device's own voice as a fallback ----
+const AUDIO_DIR='audio5';
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const narr={audio:null,btn:null,queue:[],auto:false};
+try{narr.auto=localStorage.getItem('pp-readaloud')==='1';}catch(e){}
+function setBtn(b,playing){if(!b)return;b.innerHTML=(playing?ICON_STOP:ICON_PLAY)+'<span>'+(playing?'Stop':b.dataset.label)+'</span>';b.setAttribute('aria-pressed',String(playing));}
+function stopNarration(){narr.queue=[];if(narr.audio){narr.audio.onended=narr.audio.onerror=null;narr.audio.pause();narr.audio=null;}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(narr.btn){setBtn(narr.btn,false);narr.btn=null;}}
+function playClip(key,text,btn){
+  const a=new Audio(AUDIO_DIR+'/'+key+'.mp3');narr.audio=a;narr.btn=btn||null;setBtn(btn,true);let fell=false;
+  const done=()=>{if(narr.audio!==a)return;narr.audio=null;setBtn(narr.btn,false);narr.btn=null;const next=narr.queue.shift();if(next)playClip(...next);};
+  const quit=()=>{if(narr.audio!==a)return;narr.queue=[];done();};
+  const fallback=()=>{if(narr.audio!==a||fell)return;fell=true;try{const u=new SpeechSynthesisUtterance(typeof text==='function'?text():text);u.rate=0.95;u.onend=done;u.onerror=quit;speechSynthesis.speak(u);}catch(e){quit();}};
+  a.onended=done;a.onerror=fallback;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')quit();else fallback();});
+}
+function narrate(key,text,btn){const same=btn&&narr.btn===btn;stopNarration();if(!same)playClip(key,text,btn);}
+function narrateSeq(list){stopNarration();narr.queue=list.slice(1);playClip(...list[0]);}
+function listenBtn(key,text,label='Listen'){const b=el('button',{type:'button',class:'listen',id:'say-'+key,'aria-pressed':'false'});b.dataset.label=label;setBtn(b,false);b.addEventListener('click',()=>narrate(key,text,b));return b;}
+function cardHead(title,btn){return el('div',{class:'cardhead'},el('h3',{},el('span'),title),btn);}
+
+// ---- small controls ----
+function rangeRow(parent,{id,label,min,max,step,value,show,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value,'aria-label':label}),out=el('output',{class:'val',for:id},show(+value));
+  inp.addEventListener('input',()=>{out.textContent=show(+inp.value);onInput(+inp.value);});
+  parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,out));
+  return{inp,out,set(v){inp.value=v;out.textContent=show(+inp.value);}};
+}
+function numRow(parent,{id,label,unit,step='any',value=''}){const inp=el('input',{type:'number',id,inputmode:'decimal',step,value,'aria-label':label});parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,el('span',{class:'unit'},unit||'')));return inp;}
+function statLine(box,items){box.replaceChildren(...items.map(([k,v])=>el('span',{class:'stat'},k+' ',el('b',{},v))));}
+function arrow(ctx,x0,y0,x1,y1,color,wd=3){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<3)return;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=wd;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-Math.cos(a-.5)*12,y1-Math.sin(a-.5)*12);ctx.lineTo(x1-Math.cos(a+.5)*12,y1-Math.sin(a+.5)*12);ctx.closePath();ctx.fill();}
+
+// 1. repeat: hand-timed falls from a hidden height
+function makeRepeat(env){
+  const MAXN=24;let rd=[],n=0,queue=0,qT=0,drop=null,t0=1,revealed=false;
+  const rowA=el('div',{class:'btnrow'});env.controls.append(rowA);
+  const b1=button(rowA,'Time it',()=>add(1),{primary:true,id:'time1'}),b5=button(rowA,'Time it 5 times',()=>add(5),{id:'time5'});button(rowA,'Start over',()=>reset(),{id:'restart'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const est=numRow(env.controls,{id:'estimate',label:'Your best estimate of the true fall time',unit:'s'});
+  button(env.controls,'Check my estimate',check,{primary:true,id:'check'});
+  function add(k){queue=Math.min(queue+k,MAXN-n);if(queue>0&&qT<=0)qT=0.05;sync();}
+  function sync(){const full=n+queue>=MAXN;b1.disabled=full;b5.disabled=full;}
+  function avg(){return mean(rd.slice(0,n));}
+  function update(){if(!n){stats.textContent='No readings yet. Tap Time it.';return;}const sdv=n>1?spread(rd.slice(0,n)):null;
+    statLine(stats,[['readings',n],['average',fmt(avg(),3)+' s'],['wobble of one reading',sdv==null?'-':'± '+fmt(sdv,3)+' s'],['uncertainty of the average',sdv==null?'-':'± '+fmt(sdv/Math.sqrt(n),3)+' s']]);}
+  function reset(){const d=env.ds();t0=Math.sqrt(2*d.h/GRAV);rd=readings(d.seed,t0,0.06,MAXN).map(x=>+x.toFixed(2));n=0;queue=0;qT=0;drop=null;revealed=false;est.value='';update();sync();}
+  function check(){const v=parseFloat(est.value);if(!isFinite(v)){env.msg('Type your best estimate first.',null);return;}
+    if(n<5){env.msg(`You have only ${n} reading${n===1?'':'s'}. One reading can fool you, so take at least 5 first.`,false);return;}
+    const err=Math.abs(v-t0);if(err<=0.03){revealed=true;env.msg(`The true fall time was ${fmt(t0,3)} s. Your estimate is ${fmt(err,3)} s away, inside the 0.03 s allowed. Your ${n} readings averaged ${fmt(avg(),3)} s.`,true);}
+    else env.msg('Your estimate is more than 0.03 s from the true time. Take more readings and use their average.',false);}
+  return{reset,
+    scene(ctx,w,h,dt){
+      if(queue>0){qT-=dt;if(qT<=0){n++;queue--;qT=0.18;drop={t:0};update();sync();}}
+      if(drop){drop.t+=dt;if(drop.t>0.35)drop=null;}
+      ctx.fillStyle=TOK.sky;ctx.fillRect(0,0,w,h*0.9);ctx.fillStyle='#8fbf6b';ctx.fillRect(0,h*0.9,w,h*0.1);
+      const tx=w*0.12,ty=h*0.1,tw=46,th=h*0.8;ctx.fillStyle='#b8864f';ctx.fillRect(tx,ty,tw,th);ctx.strokeStyle='#8a6439';ctx.lineWidth=2;for(let k=1;k<8;k++){ctx.beginPath();ctx.moveTo(tx,ty+th*k/8);ctx.lineTo(tx+tw,ty+th*k/8);ctx.stroke();}
+      label(ctx,'?',tx+tw/2,ty+th/2,{size:30,color:'#ffffff'});label(ctx,'hidden height',tx+tw/2,ty-8,{size:11});
+      const bx=tx+tw+14;circle(ctx,bx,drop?ty+Math.min(1,drop.t/0.35)*(th-12)+6:ty+6,8,TOK.coral,'#172529');
+      const sx=w*0.66,sy=h*0.36,last=n?rd[n-1]:null;circle(ctx,sx,sy,Math.min(56,w*0.15),TOK.panel,TOK.ink,3);label(ctx,last==null?'0.00':fmt(last,2),sx,sy-4,{size:24,mono:true});label(ctx,'seconds',sx,sy+20,{size:11,color:TOK.muted});
+      label(ctx,'hand stopwatch',sx,sy-Math.min(56,w*0.15)-12,{size:12});
+      const list=rd.slice(Math.max(0,n-5),n);label(ctx,'latest readings',sx,h*0.6,{size:12,color:TOK.muted});list.forEach((v,k)=>label(ctx,fmt(v,2)+' s',sx,h*0.6+16+k*15,{size:12,mono:true}));
+      env.st.setCaption(n?`${n} reading${n===1?'':'s'} so far. One reading can be off by a tenth of a second.`:'Tap Time it. Each reading is a different hand-timed fall.');},
+    graph(ctx,w,h){const ymin=Math.floor((t0-0.2)*20)/20,ymax=ymin+0.4;const g=graph(ctx,w,h,{xl:'reading number',yl:'time (s)',xmin:0,xmax:24,ymin,ymax,xstep:4,ystep:0.1});
+      g.clip();if(n>=2){const sdv=spread(rd.slice(0,n)),av=[];for(let k=1;k<=n;k++)av.push([k,mean(rd.slice(0,k))]);
+        ctx.fillStyle=TOK.s1Soft;ctx.beginPath();av.forEach(([x,y],k)=>ctx[k?'lineTo':'moveTo'](g.px(x),g.py(y+sdv/Math.sqrt(x))));for(let k=n-1;k>=0;k--)ctx.lineTo(g.px(av[k][0]),g.py(av[k][1]-sdv/Math.sqrt(av[k][0])));ctx.closePath();ctx.fill();g.line(av,TOK.s2,{width:2.5});}
+      for(let k=0;k<n;k++)g.point(k+1,rd[k],TOK.s1,5);if(revealed)g.hline(t0,TOK.good);g.unclip();if(revealed)label(ctx,'true time',g.px(24)-6,g.py(t0)-10,{size:11,color:TOK.good,align:'right'});},
+    hint(){if(!n)return[['Take some readings first','']];const sdv=n>1?spread(rd.slice(0,n)):0;return[['Average = sum of readings ÷ count',fmt(avg(),3)+' s'],['Wobble of one reading (the spread)','± '+fmt(sdv,3)+' s'],[`Uncertainty of the average = spread ÷ √${n}`,'± '+fmt(sdv/Math.sqrt(n),3)+' s'],['To halve the uncertainty you need four times as many readings','']];}};
+}
+
+// 2. bestfit: nine scattered spring readings and two sliders
+function makeBestfit(env){
+  let pts=[],f=null,best=0,m100=1,b0=0,reveal=false,base=1;
+  const sl=rangeRow(env.controls,{id:'slope',label:'Slope',min:0,max:4,step:0.05,value:1,show:v=>fmt(v,2)+' cm per 100 g',onInput:v=>{m100=v;}});
+  const st0=rangeRow(env.controls,{id:'start',label:'Start value',min:-3,max:3,step:0.05,value:0,show:v=>fmt(v,2)+' cm',onInput:v=>{b0=v;}});
+  button(env.controls,'Check my line',check,{primary:true,id:'check'});
+  const miss=()=>sqMiss(pts,m100/100,b0);
+  function reset(){const d=env.ds();pts=springData(d.seed,d.k,d.a,d.sd,9);f=lsq(pts);best=sqMiss(pts,f.slope,f.icpt);m100=1;b0=0;sl.set(1);st0.set(0);reveal=false;base=miss();}
+  function check(){const mm=miss(),ratio=mm/best;if(ratio<=1.15)env.msg(`Total miss ${fmt(mm,2)}, and the smallest possible is ${fmt(best,2)}. You are within ${fmt((ratio-1)*100,0)} percent of it.`,true);
+    else env.msg(`Your total miss is ${fmt(ratio,1)} times the smallest possible (${fmt(best,2)}). Move the line until the gaps above and below balance out.`,false);}
+  return{reset,
+    scene(ctx,w,h){ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);const mid=h*0.42,bw=(w-48)/9,sc=(h*0.3)/6;
+      label(ctx,'gap of each dot from your line',12,16,{align:'left',size:12,color:TOK.muted});ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,mid);ctx.lineTo(w-20,mid);ctx.stroke();
+      pts.forEach((p,k)=>{const gap=p[1]-((m100/100)*p[0]+b0),hh=Math.max(-h*0.32,Math.min(h*0.32,gap*sc));ctx.fillStyle=gap>=0?TOK.s1:TOK.s2;ctx.fillRect(24+k*bw+bw*0.15,hh>=0?mid-hh:mid,bw*0.7,Math.abs(hh));});
+      label(ctx,'dot above the line',20,h*0.1+8,{align:'left',size:11,color:TOK.s1});label(ctx,'dot below the line',20,h*0.8-4,{align:'left',size:11,color:TOK.s2});
+      const mm=miss(),by=h*0.9,full=w-40,frac=Math.min(1,Math.sqrt(mm/base));ctx.fillStyle=TOK.panel;ctx.fillRect(20,by-10,full,12);ctx.fillStyle=TOK.coral;ctx.fillRect(20,by-10,full*frac,12);
+      if(reveal){const bf=Math.sqrt(best/base);ctx.fillStyle=TOK.good;ctx.fillRect(20+full*bf-1,by-14,3,20);label(ctx,'smallest possible',Math.max(70,20+full*bf),by+16,{size:11,color:TOK.good});}
+      label(ctx,'total miss '+fmt(mm,2),w-20,h*0.72,{align:'right',size:14,mono:true});
+      env.st.setCaption('Tilt and slide the line until the bars above and below the middle balance.');},
+    graph(ctx,w,h){const g=graph(ctx,w,h,{xl:'weight (g)',yl:'stretch (cm)',xmin:0,xmax:1000,ymin:-4,ymax:28,xstep:200,ystep:4});g.clip();
+      ctx.strokeStyle=TOK.coral;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);pts.forEach(p=>{ctx.beginPath();ctx.moveTo(g.px(p[0]),g.py(p[1]));ctx.lineTo(g.px(p[0]),g.py((m100/100)*p[0]+b0));ctx.stroke();});ctx.setLineDash([]);
+      if(reveal)g.line([[0,f.icpt],[1000,f.icpt+f.slope*1000]],TOK.good,{dash:[6,5],width:2});g.line([[0,b0],[1000,b0+(m100/100)*1000]],TOK.s2,{width:3});pts.forEach(p=>g.point(p[0],p[1],TOK.s1,5));g.unclip();
+      if(reveal)label(ctx,'best line',g.px(1000)-6,g.py(f.icpt+f.slope*1000)+14,{size:11,color:TOK.good,align:'right'});},
+    hint(){reveal=true;return[['The best line passes through (average weight, average stretch)',`(${fmt(f.mx,0)} g, ${fmt(f.my,1)} cm)`],['Tilt it around that point until the gaps above and below balance',''],['The best line has',`slope ${fmt(f.slope*100,2)} cm per 100 g and start ${fmt(f.icpt,2)} cm`]];}};
+}
+
+// 3. outlier: a lab book decides which dot, if any, to remove
+function makeOutlier(env){
+  let pts=[],off=[],d=null;const btns=[];
+  const row=el('div',{class:'chips',id:'runs'});env.controls.append(row);
+  for(let k=0;k<8;k++){const b=el('button',{type:'button',class:'btn tog',id:'run'+(k+1),'aria-pressed':'false'},'Run '+(k+1));b.addEventListener('click',()=>{off[k]=!off[k];b.setAttribute('aria-pressed',String(off[k]));b.textContent='Run '+(k+1)+(off[k]?' removed':'');});row.append(b);btns.push(b);}
+  button(env.controls,'Done',check,{primary:true,id:'check'});
+  const kept=()=>pts.filter((_,k)=>!off[k]);
+  const fitNow=()=>kept().length>=2?lsq(kept()):null;
+  function reset(){d=env.ds();pts=trainData(d.seed,d.v,d.sd,d.bad,d.shift);off=pts.map(()=>false);btns.forEach((b,k)=>{b.setAttribute('aria-pressed','false');b.textContent='Run '+(k+1);});}
+  function check(){const removed=off.map((o,k)=>o?k:-1).filter(k=>k>=0),all=lsq(pts),good=lsq(pts.filter((_,k)=>k!==d.bad));
+    const wrongRemoved=removed.filter(k=>k!==d.bad),missedBad=d.bad>=0&&!removed.includes(d.bad);
+    if(!wrongRemoved.length&&!missedBad){env.msg(d.bad>=0?`Run ${d.bad+1} was spoiled ("${d.notes[d.bad]}"). With it the line says ${fmt(all.slope,2)} m/s. Without it, ${fmt(good.slope,2)} m/s, which is the speed.`:`Nothing in the lab book names a problem, so every dot stays. The speed is ${fmt(all.slope,2)} m/s.`,true);return;}
+    if(wrongRemoved.length){const k=wrongRemoved[0];env.msg(`Run ${k+1} ${d.notes[k]?`says "${d.notes[k]}"`:'has no note'}, which is not a problem with the measurement. Removing honest data just to tidy the line is not allowed.`,false);return;}
+    env.msg(`Run ${d.bad+1} has a problem in the lab book: "${d.notes[d.bad]}". It tilts the line to ${fmt(all.slope,2)} m/s. Remove it.`,false);}
+  return{reset,
+    scene(ctx,w,h){ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);label(ctx,'LAB BOOK',12,14,{align:'left',size:12,color:TOK.muted});
+      const rh=Math.min(24,(h-30)/8);pts.forEach((p,k)=>{const y=34+k*rh;if(off[k]){ctx.fillStyle=TOK.s2Soft||'rgba(0,0,0,.08)';ctx.fillRect(6,y-rh/2,w-12,rh-2);}
+        label(ctx,'Run '+(k+1),12,y,{align:'left',size:12,mono:true,color:off[k]?TOK.muted:TOK.ink});label(ctx,fmt(p[1],1)+' m',68,y,{align:'left',size:12,mono:true,color:off[k]?TOK.muted:TOK.ink});
+        label(ctx,d.notes[k]||'no note',120,y,{align:'left',size:12,weight:d.notes[k]?700:500,color:d.notes[k]?TOK.ink:TOK.muted});
+        if(off[k]){ctx.strokeStyle=TOK.coral;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(w-10,y);ctx.stroke();}});
+      const ft=fitNow();env.st.setCaption(ft?`The fitted line says the train goes ${fmt(ft.slope,2)} m/s.`:'Keep at least two dots to fit a line.');},
+    graph(ctx,w,h){const ymax=Math.ceil((Math.max(...pts.map(p=>p[1]))+1)/2)*2;const g=graph(ctx,w,h,{xl:'time (s)',yl:'distance (m)',xmin:0,xmax:9,ymin:0,ymax,xstep:1,ystep:ymax>10?4:2});g.clip();
+      const ft=fitNow();if(ft)g.line([[0,ft.icpt],[9,ft.icpt+ft.slope*9]],TOK.s2,{width:3});pts.forEach((p,k)=>g.point(p[0],p[1],off[k]?TOK.muted:TOK.s1,6,!off[k]));g.unclip();
+      if(ft)label(ctx,'speed '+fmt(ft.slope,2)+' m/s',g.px(9)-6,g.mt+12,{size:12,color:TOK.s2,align:'right'});},
+    hint(){return[['Read each note. Does it name a problem with the measurement itself?',''],['Weather, music and lunch do not change a stopwatch reading',''],['A nudged cart, a slipped ruler or a dropped weight can','']];}};
+}
+
+// 4. range: predict with a plus or minus, then test it against a new reading
+function makeRange(env){
+  let pts=[],f=null,gap=1,d=null,pr=0,mr=null,rv=0.2,last=null,shown=0;
+  const rr=rangeRow(env.controls,{id:'plusminus',label:'Plus or minus',min:0,max:4,step:0.05,value:0.2,show:v=>'± '+fmt(v,2)+' cm',onInput:v=>{rv=v;}});
+  const info=el('p',{class:'stats',id:'rangeinfo'});env.controls.append(info);
+  button(env.controls,'Test it',check,{primary:true,id:'check'});
+  function reset(){d=env.ds();pts=springData(d.seed,d.k,d.a,d.sd,8);f=lsq(pts);gap=typicalGap(pts);pr=f.slope*d.W+f.icpt;mr=rng(d.seed+7);last=null;shown=0;rv=0.2;rr.set(0.2);statLine(info,[['prediction at '+d.W+' g',fmt(pr,1)+' cm'],['typical gap',fmt(gap,2)+' cm']]);}
+  function check(){const m=+(d.a+d.k*d.W+d.sd*gauss(mr)).toFixed(2),inside=Math.abs(m-pr)<=rv,wide=rv>3.5*gap;last={m,ok:inside&&!wide};
+    if(!inside)env.msg(`The spring stretched ${fmt(m,1)} cm. Your range ${fmt(pr-rv,1)} to ${fmt(pr+rv,1)} cm missed it. A range that is too narrow will miss a new reading.`,false);
+    else if(wide)env.msg(`The reading, ${fmt(m,1)} cm, is inside your range, but ± ${fmt(rv,2)} cm is more than 3.5 typical gaps wide. A range that wide says almost nothing. Narrow it.`,false);
+    else env.msg(`The spring stretched ${fmt(m,1)} cm, inside your range of ${fmt(pr-rv,1)} to ${fmt(pr+rv,1)} cm. And the range is narrow enough to be useful.`,true);}
+  return{reset,
+    scene(ctx,w,h,dt){ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);const nat=6,cm=(h*0.86)/37,top=h*0.06,px=w*0.3,rx=w*0.6,zero=top+nat*cm;
+      shown+=((last?last.m:0)-shown)*Math.min(1,dt*5);
+      ctx.fillStyle='#f3e2a5';ctx.fillRect(rx,zero,26,30*cm);ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let i=0;i<=30;i++){const Y=zero+i*cm,big=i%5===0;ctx.beginPath();ctx.moveTo(rx,Y);ctx.lineTo(rx+(big?14:7),Y);ctx.stroke();if(big)label(ctx,i+' cm',rx+30,Y,{size:11,align:'left',mono:true});}
+      ctx.fillStyle='rgba(217,154,43,.35)';ctx.fillRect(rx-12,zero+(pr-rv)*cm,56,2*rv*cm);ctx.strokeStyle=TOK.s2;ctx.lineWidth=2;ctx.strokeRect(rx-12,zero+(pr-rv)*cm,56,Math.max(2,2*rv*cm));label(ctx,'your range',rx-16,zero+pr*cm,{size:11,align:'right',color:TOK.s2});
+      ctx.fillStyle='#5a6670';ctx.fillRect(px-50,top-6,100,8);const len=(nat+shown)*cm;ctx.strokeStyle='#7f8a94';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,top);for(let i=0;i<=100;i++){const u=i/100;ctx.lineTo(px+Math.sin(u*12*Math.PI*2)*14,top+u*len);}ctx.stroke();
+      const sy=top+len;ctx.fillStyle='#b98a55';ctx.beginPath();ctx.moveTo(px-20,sy+4);ctx.lineTo(px+20,sy+4);ctx.lineTo(px+26,sy+42);ctx.lineTo(px-26,sy+42);ctx.closePath();ctx.fill();label(ctx,d.W+' g',px,sy+24,{size:11,color:'#ffffff'});
+      if(last){ctx.strokeStyle=last.ok?TOK.good:TOK.coral;ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(px,sy);ctx.lineTo(rx+30,zero+last.m*cm);ctx.stroke();ctx.setLineDash([]);}
+      label(ctx,'prediction '+fmt(pr,1)+' cm',12,16,{align:'left',size:12,mono:true});if(last)label(ctx,'reading '+fmt(last.m,1)+' cm',12,34,{align:'left',size:12,mono:true,color:last.ok?TOK.good:TOK.coral});
+      env.st.setCaption(last?(last.ok?'The reading landed inside a useful range.':'The reading and your range did not work together.'):'Set a range around the prediction, then hang the bag.');},
+    graph(ctx,w,h){const g=graph(ctx,w,h,{xl:'weight (g)',yl:'stretch (cm)',xmin:0,xmax:1400,ymin:0,ymax:30,xstep:200,ystep:5});g.clip();
+      ctx.fillStyle=TOK.s1Soft;ctx.beginPath();ctx.moveTo(g.px(0),g.py(f.icpt+gap));ctx.lineTo(g.px(1400),g.py(f.icpt+f.slope*1400+gap));ctx.lineTo(g.px(1400),g.py(f.icpt+f.slope*1400-gap));ctx.lineTo(g.px(0),g.py(f.icpt-gap));ctx.closePath();ctx.fill();
+      g.line([[0,f.icpt],[1400,f.icpt+f.slope*1400]],TOK.s2,{width:2.5});pts.forEach(p=>g.point(p[0],p[1],TOK.s1,5));
+      ctx.strokeStyle=TOK.s2;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.px(d.W),g.py(pr-rv));ctx.lineTo(g.px(d.W),g.py(pr+rv));ctx.moveTo(g.px(d.W)-7,g.py(pr-rv));ctx.lineTo(g.px(d.W)+7,g.py(pr-rv));ctx.moveTo(g.px(d.W)-7,g.py(pr+rv));ctx.lineTo(g.px(d.W)+7,g.py(pr+rv));ctx.stroke();
+      g.point(d.W,pr,TOK.s2,6,false);if(last)g.point(d.W,last.m,last.ok?TOK.good:TOK.coral,7);g.unclip();label(ctx,'band: one typical gap',g.px(0)+6,g.mt+10,{size:11,color:TOK.muted,align:'left'});},
+    hint(){return[['Typical gap = how far the dots usually sit from the line','± '+fmt(gap,2)+' cm'],['A range of about 2 typical gaps holds most readings','± '+fmt(2*gap,2)+' cm'],['Wider than 3.5 typical gaps says almost nothing','limit ± '+fmt(3.5*gap,2)+' cm']];}};
+}
+
+// 5. drag: a ball in air breaks the falling rule
+function makeDrag(env){
+  let pts=[],off=[],d=null,trust=1,lastGood=0,firstBad=0,tt=0;
+  const tr=rangeRow(env.controls,{id:'trust',label:'Trust the rule up to',min:0.1,max:2,step:0.1,value:1,show:v=>fmt(v,1)+' s',onInput:v=>{trust=v;}});
+  button(env.controls,'Check',check,{primary:true,id:'check'});
+  const tw=el('div',{class:'scroll'});env.controls.append(tw);
+  const idx=t=>pts.findIndex(p=>Math.abs(p[0]-t)<1e-6);
+  function reset(){d=env.ds();pts=dragData(d.seed,d.vt);off=pts.map(p=>100*(4.9*p[0]*p[0]-p[1])/(4.9*p[0]*p[0]));const fb=off.findIndex(o=>o>5);firstBad=pts[fb][0];lastGood=pts[fb-1][0];trust=1;tr.set(1);
+    tw.replaceChildren(el('table',{id:'dragtable'},el('thead',{},el('tr',{},...['time (s)','measured (m)','rule says (m)','off by'].map(t=>el('th',{},t)))),el('tbody',{},...pts.map((p,k)=>el('tr',{class:off[k]>5?'bad':''},el('td',{},fmt(p[0],1)),el('td',{},fmt(p[1],2)),el('td',{},fmt(4.9*p[0]*p[0],2)),el('td',{},fmt(off[k],1)+'%'))))));}
+  function check(){if(trust<lastGood-1e-9)env.msg(`The rule is still good at ${fmt(lastGood,1)} s, so ${fmt(trust,1)} s is too cautious. Look for the first row that passes 5 percent.`,false);
+    else if(trust>firstBad+1e-9)env.msg(`At ${fmt(firstBad,1)} s the rule is already off by ${fmt(off[idx(firstBad)],1)} percent. ${fmt(trust,1)} s trusts the rule too far.`,false);
+    else env.msg(`Right. The rule is off by ${fmt(off[idx(lastGood)],1)} percent at ${fmt(lastGood,1)} s and ${fmt(off[idx(firstBad)],1)} percent at ${fmt(firstBad,1)} s, so it is good up to about ${fmt(lastGood,1)} s for this ball.`,true);}
+  return{reset,
+    scene(ctx,w,h,dt){tt+=dt;const t=Math.min(tt%3.4,2),top=h*0.06,sc=(h*0.86)/20,gx=w*0.3,rx=w*0.5,tx=w*0.78;
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);ctx.fillStyle='#f3e2a5';ctx.fillRect(tx,top,26,20*sc);ctx.strokeStyle='#172529';ctx.lineWidth=1.5;for(let i=0;i<=20;i++){const Y=top+i*sc;ctx.beginPath();ctx.moveTo(tx,Y);ctx.lineTo(tx+(i%5===0?14:7),Y);ctx.stroke();if(i%5===0)label(ctx,i+' m',tx+30,Y,{size:11,align:'left',mono:true});}
+      const dIdeal=Math.min(20,4.9*t*t),dReal=Math.min(20,dragDist(d.vt,t));circle(ctx,gx,top+dIdeal*sc+8,9,'rgba(0,0,0,0)',TOK.muted,2);label(ctx,'rule',gx,top-0,{size:11,color:TOK.muted});circle(ctx,rx,top+dReal*sc+8,9,TOK.coral,'#172529');label(ctx,d.name,rx,top-0,{size:11});
+      const vReal=d.vt*Math.tanh(GRAV*t/d.vt);label(ctx,'time '+fmt(t,2)+' s',12,18,{align:'left',size:13,mono:true});label(ctx,'real speed '+fmt(vReal,1)+' m/s',12,38,{align:'left',size:12,mono:true,color:TOK.coral});label(ctx,'rule speed '+fmt(GRAV*t,1)+' m/s',12,56,{align:'left',size:12,mono:true,color:TOK.muted});
+      env.st.setCaption(`The faint ring follows the no-air rule. The ${d.name} falls away from it.`);},
+    graph(ctx,w,h){const g=graph(ctx,w,h,{xl:'time (s)',yl:'distance fallen (m)',xmin:0,xmax:2,ymin:0,ymax:20,xstep:0.5,ystep:5});g.clip();
+      ctx.fillStyle='rgba(194,69,44,.10)';ctx.fillRect(g.px(trust),g.mt,g.px(2)-g.px(trust),g.ph);const rule=[];for(let i=0;i<=80;i++){const t=2*i/80;rule.push([t,4.9*t*t]);}g.line(rule,TOK.s2,{width:2.5});pts.forEach(p=>g.point(p[0],p[1],TOK.s1,4));g.vline(trust,TOK.coral);g.unclip();
+      label(ctx,'rule, no air',g.px(1.45),g.py(4.9*1.45*1.45)-10,{size:11,color:TOK.s2,align:'right'});label(ctx,'not trusted',g.px(2)-6,g.mt+10,{size:11,color:TOK.coral,align:'right'});},
+    hint(){return[['Off by = (rule − measured) ÷ rule × 100 percent',''],['Look down the off by column. The red rows are over 5 percent.',''],['The last row at or under 5 percent is the last time to trust the rule','']];}};
+}
+
+// 6. straighten: pick the stretch of x that makes the dots straight
+function makeStraight(env){
+  let pts=[],d=null,mode='x';const T={x:{f:x=>x,l:'x'},square:{f:x=>x*x,l:'x × x'},sqrt:{f:x=>Math.sqrt(x),l:'√x'},recip:{f:x=>1/x,l:'1 ÷ x'}};
+  const sg=seg(env.controls,{id:'plot',label:'Plot the dots against',options:[{v:'x',l:'x'},{v:'square',l:'x²'},{v:'sqrt',l:'√x'},{v:'recip',l:'1 ÷ x'}],value:'x',onChange:v=>{mode=v;upd();}});
+  const stats=el('p',{class:'stats',id:'straight'});env.controls.append(stats);
+  const num=numRow(env.controls,{id:'number',label:'The number in the rule',unit:''});
+  button(env.controls,'Check',check,{primary:true,id:'check'});
+  const tx=()=>pts.map(p=>[T[mode].f(p[0]),p[1]]);
+  function fit(){const q=tx(),f=lsq(q);let sxy=0,sxx=0;q.forEach(p=>{sxy+=p[0]*p[1];sxx+=p[0]*p[0];});return{r2:f.r2,through:sxy/sxx};}
+  function upd(){const f=fit();statLine(stats,[['straightness',fmt(f.r2,4)],['slope of the line',fmt(f.through,3)]]);}
+  function reset(){d=env.ds();pts=shapeData(d.seed,d.kind,d.c,d.xs,0.02);mode='x';sg.set('x');num.value='';upd();}
+  const rightMode=()=>(mode==='x'?'line':mode)===d.kind;
+  function check(){const v=parseFloat(num.value),f=fit();
+    if(!rightMode()){env.msg(`With this plot the straightness score is ${fmt(f.r2,3)} and the dots still bend. Try another plot and look for the highest score.`,false);return;}
+    if(!isFinite(v)){env.msg('The plot is right. Now type the number in the rule. It is the slope of the line, and the table column that stays the same.',null);return;}
+    if(Math.abs(v-d.c)/d.c>0.05){env.msg(`The plot is right, but ${fmt(v,3)} is not within 5 percent of the number in the rule. Check the table column that stays the same.`,false);return;}
+    env.msg(`Yes: ${d.rule}. The straightness score is ${fmt(f.r2,4)} and your number ${fmt(v,3)} matches.`,true);}
+  const dec=v=>fmt(v,Math.abs(v)>=100?0:Math.abs(v)>=10?1:Math.abs(v)>=1?2:3);
+  return{reset,
+    scene(ctx,w,h){ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);const cols=['x','y','y ÷ x','y ÷ x²','y ÷ √x','y × x'],cw=(w-16)/6,rh=Math.min(26,(h-44)/8);
+      cols.forEach((c,k)=>label(ctx,c,8+cw*k+cw/2,16,{size:11,color:TOK.muted}));ctx.strokeStyle=TOK.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(8,28);ctx.lineTo(w-8,28);ctx.stroke();
+      pts.forEach((p,r)=>{const x=p[0],y=p[1],vals=[x,y,y/x,y/(x*x),y/Math.sqrt(x),y*x],yy=44+r*rh;vals.forEach((v,k)=>label(ctx,dec(v),8+cw*k+cw/2,yy,{size:11,mono:true,color:k>=2?TOK.ink:TOK.muted}));});
+      env.st.setCaption('Look for the column of numbers that barely changes. That is the number in the rule.');},
+    graph(ctx,w,h){const q=tx(),mx=Math.max(...q.map(p=>p[0])),my=Math.max(...q.map(p=>p[1])),nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;},xm=nice(mx*1.05),ym=nice(my*1.05);
+      const g=graph(ctx,w,h,{xl:T[mode].l,yl:'y',xmin:0,xmax:xm,ymin:0,ymax:ym,xstep:niceStep(xm,5),ystep:niceStep(ym,4),ml:52});g.clip();const f=fit();g.line([[0,0],[xm,f.through*xm]],TOK.s2,{width:2.5});q.forEach(p=>g.point(p[0],p[1],TOK.s1,5));g.unclip();},
+    hint(){return[['Plot y against x. Do the dots curve up, curve over, or dive and flatten?',''],['Curves up and gets steeper: try x². Curves over: try √x. Dives and flattens: try 1 ÷ x.',''],['Already straight from the start: the plain x plot is right','']];}};
+}
+// ---- runner ----
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp5-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp5-progress',JSON.stringify(progress));}catch(e){}}
+let current=null,active=null;
+function renderStrip(){
+  const host=$('#lessons');host.innerHTML='';
+  LESSONS.forEach((L,i)=>{const c=el('button',{type:'button',class:'chip'+(progress[L.id]?' done':''),role:'tab','aria-current':String(current===L.id),id:'tab-'+L.id},el('b',{},progress[L.id]?'✓':String(i+1)),L.title);c.addEventListener('click',()=>{location.hash=L.id;});host.append(c);});
+  const n=Object.keys(progress).filter(k=>LESSONS.some(L=>L.id===k)).length;$('#count').textContent=`${n} of ${LESSONS.length} done`;
+  const cur=$('#tab-'+current);if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+function show(id){
+  const L=LESSONS.find(x=>x.id===id)||LESSONS[0];
+  if(active){active.stop();active=null;}
+  stopNarration();
+  current=L.id;renderStrip();const i=LESSONS.indexOf(L),nSets=L.datasets.length;
+  const ST={gi:0};const dataset=()=>L.datasets[ST.gi];
+  const host=$('#lesson');host.innerHTML='';
+  const stage=el('canvas',{class:'stage',id:'st-'+L.id,'aria-label':L.title+' scene',role:'img'});
+  const gcan=el('canvas',{class:'graph',id:'gr-'+L.id,'aria-label':L.title+' graph',role:'img'});
+  const caption=el('div',{class:'caption',id:'cap-'+L.id});
+  const SAY={hero:L.title+'. '+L.big,try:'Try this. '+L.tryList.join(' '),saw:'What you saw. '+L.saw,rule:'Ideas to use. '+L.say};
+  const goalLab=el('span',{class:'lab',id:'goalcount'}),goalSay=el('span'),goalTxt=el('p',{class:'goaltext',id:'goaltext'});
+  const newBtn=el('button',{type:'button',class:'btn',id:'newgoal'},'New data set');
+  const ruleBtn=listenBtn(L.id+'-rule',SAY.rule);
+  const rules=el('div',{class:'rules'},...L.uses.map(u=>el('div',{class:'rule'},el('span',{class:'from'},u.from),el('code',{},u.f))));
+  const hintBtn=el('button',{type:'button',class:'btn',id:'showsteps'},'Show a hint'),stepsOl=el('ol',{class:'steps',id:'steps'});stepsOl.hidden=true;
+  const controls=el('div',{class:'ctrls',id:'ctrls'}),result=el('p',{class:'result',id:'result'});
+  const st={setCaption:t=>{if(caption.textContent!==t)caption.textContent=t;}};
+  const env={ds:dataset,controls,st,
+    msg(text,ok){result.textContent=text;result.dataset.state=ok===true?'right':ok===false?'wrong':'';
+      if(ok===true){progress[L.id]=1;saveProgress();renderStrip();if(narr.auto)narrate('right',SAY_RIGHT);}else if(ok===false&&narr.auto)narrate('nope',SAY_NOPE);}};
+  const hooks=L.make(env);
+  function renderGoal(){goalLab.textContent=`Step 1 · Your task (data set ${ST.gi+1} of ${nSets})`;goalTxt.textContent=dataset().text;goalSay.replaceChildren(listenBtn(L.id+'-goal'+ST.gi,dataset().text));
+    stepsOl.hidden=true;stepsOl.replaceChildren();hintBtn.textContent='Show a hint';result.textContent='';result.dataset.state='';hooks.reset();}
+  newBtn.addEventListener('click',()=>{stopNarration();ST.gi=(ST.gi+1)%nSets;renderGoal();});
+  hintBtn.addEventListener('click',()=>{if(!stepsOl.hidden){stepsOl.hidden=true;hintBtn.textContent='Show a hint';return;}
+    stepsOl.replaceChildren(...hooks.hint().map(([t,v])=>el('li',{},v?t+' = ':t,v?el('b',{class:'v'},v):null)));stepsOl.hidden=false;hintBtn.textContent='Hide the hint';});
+  const bench=el('div',{class:'bench'},
+    el('div',{class:'step'},el('div',{class:'cardhead'},goalLab,goalSay),goalTxt,el('div',{class:'btnrow'},newBtn)),
+    el('div',{class:'step'},el('div',{class:'cardhead'},el('span',{class:'lab'},'Step 2 · Ideas to use'),ruleBtn),rules,el('div',{class:'btnrow'},hintBtn),stepsOl),
+    el('div',{class:'step'},el('span',{class:'lab'},'Step 3 · Your turn'),controls,result));
+  const heroBtn=listenBtn(L.id+'-hero',SAY.hero),tryBtn=listenBtn(L.id+'-try',SAY.try);
+  const autoBtn=el('button',{type:'button',class:'listen',id:'readaloud','aria-pressed':String(narr.auto),title:'Reads each lesson and its task to you when you open it, and speaks the result'},'Read to me: '+(narr.auto?'on':'off'));
+  const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
+  autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
+  host.append(...[
+    i===0?el('div',{class:'card intro'},el('img',{src:'img5/hero.jpg',alt:'A child and a robot at a lab bench covered in scatter graphs, looking through a magnifying glass at dots scattered around a line'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
+    el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'Your data'),gcan)),caption,bench),
+    el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
+    el('div',{class:'nav'},i>0?el('button',{type:'button',class:'btn',id:'prev',onclick:()=>{location.hash=LESSONS[i-1].id;}},'← '+LESSONS[i-1].title):el('span'),i<LESSONS.length-1?el('button',{type:'button',class:'btn primary',id:'next',onclick:()=>{location.hash=LESSONS[i+1].id;}},'Next: '+LESSONS[i+1].title+' →'):el('span'))
+  ].filter(Boolean));
+  renderGoal();
+  if(progress[L.id]){result.dataset.state='right';result.textContent='You have passed this one. Try a new data set to practise.';}
+  active=runSim((ctx,w,h,dt)=>hooks.scene(ctx,w,h,dt),(ctx,w,h)=>hooks.graph(ctx,w,h),stage,gcan);
+  window.scrollTo({top:0,behavior:'auto'});
+  if(narr.auto)autoRead();
+}
+function runSim(drawScene,drawGraph,stage,gcan){
+  const sctx=stage.getContext('2d'),gctx=gcan.getContext('2d');let sw=0,sh=0,gw=0,gh=0,last=0,stopped=false,raf=0;
+  function fit(c,ctx,ratio,minH,maxH){const r=c.getBoundingClientRect();const cw=r.width;const ch=clamp(cw*ratio,minH,maxH);const dpr=Math.min(2,devicePixelRatio||1);c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return[cw,ch];}
+  function fitAll(){[sw,sh]=fit(stage,sctx,0.6,230,400);[gw,gh]=fit(gcan,gctx,0.62,210,340);}
+  fitAll();const ro=new ResizeObserver(()=>fitAll());ro.observe(stage);ro.observe(gcan);
+  function frame(t){if(stopped)return;const dt=last?Math.min(0.033,(t-last)/1000):0.016;last=t;sctx.clearRect(0,0,sw,sh);drawScene(sctx,sw,sh,dt);gctx.clearRect(0,0,gw,gh);drawGraph(gctx,gw,gh);raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);
+  return{stop(){stopped=true;cancelAnimationFrame(raf);ro.disconnect();}};
+}
+
+// ---- boot ----
+function route(){const id=location.hash.replace('#','');show(LESSONS.some(L=>L.id===id)?id:LESSONS[0].id);}
+window.addEventListener('hashchange',route);
+route();
+</script>

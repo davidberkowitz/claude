@@ -1,14 +1,19 @@
 """Generate the Level 4 illustrations with Gemini's Nano Banana 2 image model (16:9).
 
-usage: python3 gen_images.py out_dir [name ...]
+usage: python3 gen_images.py [--prompts file.json] out_dir [name ...]
   Writes out_dir/<name>.jpg (longest side 1200 px, quality 78) and skips files that already exist.
   Pass names to make only those, for example: python3 gen_images.py ../img4 hero
+  Without --prompts it makes the Level 4 set. A prompts file is {"style": "...", "prompts": {"name": "scene sentence"}},
+  for example prompts_level5.json.
 Set GEMINI_API_KEY outside the cloud sandbox; inside it, a proxy injects the real key.
 """
 import io, json, base64, os, sys, time, urllib.request
 from PIL import Image
 KEY=os.environ.get("GEMINI_API_KEY","dummy")
-OUT=os.path.abspath(sys.argv[1]);ONLY=sys.argv[2:]
+args=sys.argv[1:];PROMPTS=None
+if "--prompts" in args:
+    i=args.index("--prompts");PROMPTS=args[i+1];del args[i:i+2]
+OUT=os.path.abspath(args[0]);ONLY=args[1:]
 STYLE=("Rendered in a warm flat-vector children's science picture-book style with soft paper texture, "
        "bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. "
        "Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.")
@@ -21,6 +26,8 @@ P={
 "ramp":"A red ball rolling down a tall smooth curved ramp, leaving the end of a table and flying through the air into a paper cup on the floor, a second shorter ramp drawn faintly behind it for comparison. The composition is a wide side view.",
 "balance":"A seesaw balanced perfectly level, a large pale wooden block sitting close to the pivot on the left and a small shiny aluminium block sitting far from the pivot on the right, a kitchen scale on the table beside it. The composition is a straight-on side view.",
 }
+if PROMPTS:
+    _cfg=json.load(open(PROMPTS));STYLE=_cfg["style"];P=_cfg["prompts"]
 MODEL="gemini-3.1-flash-image"
 os.makedirs(OUT,exist_ok=True)
 for key,prompt in P.items():
