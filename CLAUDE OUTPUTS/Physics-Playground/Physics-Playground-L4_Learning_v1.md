@@ -55,7 +55,7 @@ Alternative I did not take: a physics engine library. Each scene is one function
 
 ## Step 6: Mistakes, dead ends, the mess
 
-1. **A new container wiped my tools.** Partway through, the session moved to a fresh container. The pushed repo survived; the scripts I had written for images, speech, transcription and testing did not. I rebuilt them from memory in about a dozen lines each. Nothing the user owns was lost, but the next change to any narration clip needs those scripts again, so they should live in the repo.
+1. **A new container wiped my tools.** Partway through, the session moved to a fresh container. The pushed repo survived; the scripts I had written for images, speech, transcription and testing did not. I rebuilt them from memory in about a dozen lines each. Nothing the user owns was lost, but the next change to any narration clip needs those scripts again, so a follow-up commit put them in `tools/`, made portable, with a README.
 2. **Five label collisions the tests could not see.**
    - On the launch and ramp scenes the word "cup" collided with "landed 1.50 m".
    - On the clock the world name and gravity sat on top of the ruler.
@@ -151,6 +151,7 @@ Midjourney, any lesson (swap the scene clause; no `/imagine`):
 - Images: `CLAUDE OUTPUTS/Physics-Playground/img4/` (7 files)
 - Narration: `CLAUDE OUTPUTS/Physics-Playground/audio4/` (51 clips) and `Physics-Playground-L4_Narration-Manifest_v1.json`, which maps each clip to its exact text
 - Level 3 now links forward to Level 4 (republished at https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp)
+- Build and test scripts: `CLAUDE OUTPUTS/Physics-Playground/tools/` (images, speech, transcription check, browser tests, README). The Level 1 to 3 scripts are not in the repo; they were lost with an earlier container.
 
 ## What was not done
 
