@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A curious child and a friendly rounded robot stand at a kitchen bench holding a kettle steaming gently, a bowl of water, a block of ice on a metal pan and three tall thermometers of different colours, faint wavy heat lines rising from a hot plate between them. Wide three-quarter view of the whole bench.",
+  "mix": "A child carefully pouring a small jug of steaming hot water into a wide shallow bowl of cold water, a tall thermometer standing in the bowl, a friendly robot leaning in to read it, a kitchen scale beside the bowl. Wide side view at bench height.",
+  "capacity": "Four identical glass beakers in a row on four identical small heating plates, holding clear water, golden oil, silver pellets and reddish copper pellets, each with its own tall thermometer standing at a noticeably different height of red fluid. Straight-on wide view of the row.",
+  "heater": "A tightly coiled wire element glowing dull orange inside a small beaker of water, two wires running away to a round dial, a tall thermometer in the beaker and a stopwatch lying on the bench beside it. Close three-quarter view of the beaker.",
+  "melt": "A half melted block of clear ice sitting in a shallow metal pan over a steady blue flame, a puddle of water spreading under it, a tall thermometer stuck into the ice, a robot watching a stopwatch intently. Wide side view at pan height.",
+  "cool": "A steaming mug of tea on a wooden kitchen table with a tall thermometer standing in it, a round wall clock behind, faint wisps of heat drifting away toward a frosted window. Wide side view, mug slightly left of centre.",
+  "insulate": "A cutaway view of a small wooden box with very thick pale foam walls, a tiny glowing heater and a tall thermometer inside it, a few faint coral arrows escaping through the wall, snow falling outside a window behind. Wide straight-on cutaway view."
+ }
+}
