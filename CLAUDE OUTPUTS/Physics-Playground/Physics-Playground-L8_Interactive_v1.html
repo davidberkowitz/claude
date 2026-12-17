@@ -1,0 +1,858 @@
+<title>Physics Playground Level 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a straight track of carts. Sticky lesson strip; each lesson is picture + big idea, then one panel: the track on the left and what the ledger says on the right (stacked on a phone), then three steps: your job, the ideas to use, and your own controls with the page's verdict. */
+:root{
+  --bg:#f1f4ef; --panel:#ffffff; --panel2:#e9eee9; --ink:#172529; --muted:#55666b; --line:#d2dbd6;
+  --teal:#0e7c73; --amber:#d99a2b; --coral:#dd5f44; --sky:#bfe0e8;
+  --s1:#0a8f80; --s2:#bf6f00; --s1-soft:rgba(10,143,128,.16);
+  --good:#2a8a4a; --bad:#c2452c;
+  --display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --body:"Nunito","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:62ch}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:-18px 0 0 -2px var(--amber),-34px 0 0 -4px var(--teal);margin-left:34px}
+.brand em{font-style:normal;color:var(--muted);font-weight:600;font-size:.9rem}
+.count{font-size:.85rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.lessons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lessons::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.chip b{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.chip.done b{background:var(--good);color:#fff}
+.chip[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-current="true"] b{background:rgba(255,255,255,.25);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.lesson{display:grid;gap:18px}
+.hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:1.1fr 1fr}}
+.hero img{width:100%;max-width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover;background:var(--panel2);display:block}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.big{font-size:1.15rem;color:var(--muted);font-weight:600}
+.hero .txt{display:grid;gap:10px}
+.intro{grid-template-columns:1fr;gap:14px;padding:0;overflow:hidden}
+.intro img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.intro>div{padding:4px 18px 18px;display:grid;gap:8px}
+@media(min-width:700px){.intro{grid-template-columns:1fr 1fr;align-items:center}.intro img{aspect-ratio:4/3;height:100%}.intro>div{padding:18px}}
+
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.panes{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.panes{grid-template-columns:1.25fr 1fr}.panes .gwrap{border-left:1px solid var(--line)}}
+.panes canvas{display:block;width:100%;height:auto;touch-action:none;background:var(--panel2)}
+.stage{cursor:grab}.stage.grabbing{cursor:grabbing}
+.gwrap{display:grid;grid-template-rows:auto 1fr;background:var(--panel)}
+.gwrap .gtitle{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 12px 0}
+.graph{background:var(--panel)!important}
+.caption{padding:8px 14px;font-size:.9rem;color:var(--muted);font-weight:600;border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl .lab,.seg .lab,.data .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ctl input[type=range]{width:min(220px,60vw);accent-color:var(--teal)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+.seg{display:grid;gap:4px}
+.seg .row{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:.92rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.tog[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.hold:active,.btn.hold[data-down="1"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.data{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.data .tw{overflow-x:auto}
+.data table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.data th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.data td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+.data td:first-child{color:var(--muted)}
+.data .empty{color:var(--muted);font-size:.9rem;font-weight:600}
+
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 span{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.card ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.saw{font-size:1rem}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;line-height:1.35}
+.opt[data-state="right"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.opt[data-state="wrong"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.why{font-size:.95rem;color:var(--muted);font-weight:600;min-height:1.4em}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:.85rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+/* formula bench */
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.k.line{width:16px;height:3px;border-radius:2px;background:var(--s2)}
+.k.ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--s2)}
+.bench{display:grid;border-top:1px solid var(--line)}
+.bench .step{padding:12px 14px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+.bench .step:last-child{border-bottom:0}
+.bench .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.words{font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.4vw,1.5rem);font-weight:700;background:var(--panel2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--ink);border-bottom:3px solid var(--s2);padding:0 3px}
+.short{font-size:.88rem;color:var(--muted);font-weight:600}
+#fit{width:100%;max-width:440px;accent-color:var(--s2)}
+.fitmsg{font-size:.92rem;font-weight:800;color:var(--muted)}
+.fitmsg[data-state="good"]{color:var(--good)}
+.predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.predrow input{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.unit{font-weight:800;color:var(--muted);margin-right:6px}
+.work{font-family:var(--mono);font-size:.95rem;min-height:1.3em}
+.result{font-weight:700;min-height:1.4em}
+.result[data-state="right"]{color:var(--good)}
+.result[data-state="wrong"]{color:var(--bad)}
+/* narration */
+.listen{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--panel2);color:var(--teal);padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;justify-self:start;white-space:nowrap;flex:0 0 auto}
+.listen svg{flex:0 0 auto}
+.listen[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sayhint{font-size:.8rem;color:var(--muted);font-weight:600}
+/* level 4: goal, rules, steps, setting */
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:8px 12px;min-width:0}
+.rule .from{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rule code{font-family:var(--mono);font-weight:700;font-size:.95rem;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-family:var(--mono);font-size:.9rem}
+.steps li{padding-left:.2em;overflow-wrap:anywhere}
+.steps .v{color:var(--teal)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.setrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:6.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
+.goaltext{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* level 5 to 8: messy data, meters, circuits, heat and collisions */
+.ctrls{display:grid;gap:10px}
+.rrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rrow .lab{min-width:9.5em}
+.rrow input[type=range]{width:min(300px,80vw);accent-color:var(--s2)}
+.rrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.val{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:.88rem;margin:0}
+.stat b{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.rule code{white-space:normal;overflow-wrap:anywhere;font-size:.9rem}
+.scroll{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.scroll table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.scroll th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:5px 10px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.scroll td{padding:3px 10px;border-top:1px solid var(--line)}
+.scroll tr.bad td{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="top">
+      <div class="brand"><i></i>Physics Playground <em>Level 8</em></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
+  </div>
+  <section class="lesson" id="lesson" aria-live="polite"></section>
+  <footer>
+    <p><strong>Physics Playground, Level 8</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on momentum, collisions and the one number that survives a crash. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, <a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, <a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a> and <a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a>.</p>
+    <p>Your progress is saved only on this device.</p>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k));}return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+let TOK={};function readTokens(){const cs=getComputedStyle(document.documentElement);TOK={};for(const k of['bg','panel','panel2','ink','muted','line','teal','amber','coral','sky','s1','s2','s1-soft','good','bad'])TOK[k.replace('-soft','Soft')]=cs.getPropertyValue('--'+k).trim();}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- controls ----
+function slider(parent,{id,label,lo,hi,min=0,max=1,step=0.01,value,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value});
+  parent.append(el('div',{class:'ctl'},el('label',{class:'lab',for:id},label),inp,el('div',{class:'ends'},el('span',{},lo),el('span',{},hi))));
+  inp.addEventListener('input',()=>onInput(+inp.value));return inp;
+}
+function seg(parent,{id,label,options,value,onChange}){
+  const row=el('div',{class:'row',role:'group','aria-label':label});
+  const btns=options.map(o=>{const b=el('button',{type:'button',id:id+'-'+o.v,'aria-pressed':String(o.v===value)},o.l);b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onChange(o.v);});return b;});
+  row.append(...btns);parent.append(el('div',{class:'seg'},el('span',{class:'lab'},label),row));
+  return {set(v){btns.forEach(x=>x.setAttribute('aria-pressed',String(x.id===id+'-'+v)));}};
+}
+function button(parent,label,onClick,{primary=false,id}={}){const b=el('button',{type:'button',class:'btn'+(primary?' primary':''),id:id||('b-'+label.replace(/\W+/g,'-').toLowerCase())},label);b.addEventListener('click',onClick);parent.append(b);return b;}
+function toggle(parent,{id,label,checked=false,onChange}){const b=el('button',{type:'button',class:'btn tog',id,'aria-pressed':String(checked)},label);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));onChange(on);});parent.append(b);return b;}
+function holdButton(parent,{id,label,onChange}){const b=el('button',{type:'button',class:'btn hold',id},label);let down=false;const set=v=>{if(down===v)return;down=v;b.dataset.down=v?'1':'';onChange(v);};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>set(false)));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true);}});b.addEventListener('keyup',()=>set(false));b.addEventListener('blur',()=>set(false));parent.append(b);return b;}
+function dataTable(host,cols,{label='Measurements',empty='Nothing measured yet.'}={}){
+  const tw=el('div',{class:'tw'});host.append(el('span',{class:'lab'},label),tw);const rows=[];
+  function render(){tw.innerHTML='';if(!rows.length){tw.append(el('p',{class:'empty'},empty));return;}
+    const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(v=>el('td',{},String(v)))))));tw.append(t);}
+  render();return{rows,add(r){rows.push(r);if(rows.length>10)rows.shift();render();},clear(){rows.length=0;render();}};
+}
+
+// ---- drawing ----
+function circle(ctx,x,y,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function label(ctx,text,x,y,{size=14,color,align='center',weight=800,mono=false,base='middle'}={}){ctx.font=`${weight} ${size}px ${mono?'"JetBrains Mono", Menlo, monospace':'Nunito, sans-serif'}`;ctx.fillStyle=color||TOK.ink;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(text,x,y);}
+function stopwatch(ctx,x,y,t,running){ // a readout, right-aligned at x
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=running?TOK.coral:TOK.line;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-108,y-16,108,32,8);ctx.fill();ctx.stroke();
+  label(ctx,fmt(t,2)+' s',x-10,y,{align:'right',size:16,mono:true,color:TOK.ink});circle(ctx,x-94,y,5,running?TOK.coral:TOK.muted);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function graph(ctx,w,h,o){
+  const ml=o.ml||48,mr=o.mr||20,mt=12,mb=34;const pw=w-ml-mr,ph=h-mt-mb;
+  const px=x=>ml+(x-o.xmin)/(o.xmax-o.xmin)*pw,py=y=>mt+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=TOK.panel;ctx.fillRect(0,0,w,h);
+  const xs=o.xstep||niceStep(o.xmax-o.xmin,5),ys=o.ystep||niceStep(o.ymax-o.ymin,4);
+  ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+  for(let x=o.xmin;x<=o.xmax+1e-9;x+=xs){const X=px(x);ctx.beginPath();ctx.moveTo(X,mt);ctx.lineTo(X,mt+ph);ctx.stroke();label(ctx,String(+x.toFixed(2)),X,mt+ph+10,{size:11,color:TOK.muted,weight:700,mono:true});}
+  for(let y=o.ymin;y<=o.ymax+1e-9;y+=ys){const Y=py(y);ctx.beginPath();ctx.moveTo(ml,Y);ctx.lineTo(ml+pw,Y);ctx.stroke();label(ctx,String(+y.toFixed(2)),ml-6,Y,{size:11,color:TOK.muted,weight:700,align:'right',mono:true});}
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  label(ctx,o.xl,ml+pw/2,h-6,{size:12,color:TOK.muted,weight:800});
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);label(ctx,o.yl,0,0,{size:12,color:TOK.muted,weight:800});ctx.restore();
+  return{px,py,ml,mt,pw,ph,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();},unclip(){ctx.restore();},
+    point(x,y,c,r=5,ring=true){circle(ctx,px(x),py(y),r,ring?c:TOK.panel,ring?TOK.panel:c,2);},
+    line(pts,c,{dash,width=2.5}={}){if(pts.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](px(p[0]),py(p[1])));ctx.stroke();ctx.setLineDash([]);},
+    area(pts,c){if(pts.length<2)return;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(px(pts[0][0]),py(o.ymin));pts.forEach(p=>ctx.lineTo(px(p[0]),py(p[1])));ctx.lineTo(px(pts[pts.length-1][0]),py(o.ymin));ctx.closePath();ctx.fill();},
+    vline(x,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px(x),mt);ctx.lineTo(px(x),mt+ph);ctx.stroke();ctx.setLineDash([]);},
+    hline(y,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ml,py(y));ctx.lineTo(ml+pw,py(y));ctx.stroke();ctx.setLineDash([]);},
+    tag(x,y,text,c,dx=8,dy=-10,align='left'){label(ctx,text,px(x)+dx,py(y)+dy,{size:12,color:c,align});}};
+}
+
+// ---- data: seeded noise, so every learner and every test sees the same measurements ----
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+// momentum is mass times speed, and it keeps its sign: leftward is negative
+const mom=(m,v)=>m*v;
+const KE=(m,v)=>0.5*m*v*v;
+// 1. two carts that couple and travel on as one
+const stickV=(m1,u1,m2,u2)=>(m1*u1+m2*u2)/(m1+m2);
+// 2. a perfect bounce into a cart that is standing still
+const elA=(m1,m2,u1)=>(m1-m2)/(m1+m2)*u1;
+const elB=(m1,m2,u1)=>2*m1/(m1+m2)*u1;
+// 6. a real collision, somewhere between sticking (e=0) and bouncing perfectly (e=1)
+function collide(m1,u1,m2,u2,e){const p=m1*u1+m2*u2,M=m1+m2,d=u1-u2;return[(p-m2*e*d)/M,(p+m1*e*d)/M];}
+// a light gate reads a speed to about 2 percent, the same wobble every time for a given reading
+function gateRead(seed,k,v){const r=rng((seed*769+k*6151)>>>0);return v*(1+0.02*gauss(r));}
+// ---- lessons ----
+// Momentum is mass times speed, and the total of it never changes in a collision. Energy does. That gap is the whole level.
+const LESSONS=[
+{id:'stick',title:'Stick together',big:'Two carts hit, couple, and roll on as one. Where they end up going is the same sum you did with hot and cold water, only now you are adding up motion instead of heat.',
+ img:'img8/stick.jpg',alt:'Two toy carts on a straight track, the left one rolling into the right one, magnets on their bumpers about to snap them into a single train',
+ uses:[{from:'Idea',f:'momentum = mass × speed, and leftward counts as negative'},{from:'Idea',f:'combined speed = (mass1 × speed1 + mass2 × speed2) ÷ (mass1 + mass2)'}],
+ say:'Momentum is mass times speed, and leftward counts as negative. The combined speed is mass one times speed one, plus mass two times speed two, all divided by the two masses added together.',
+ datasets:[{m1:2,u1:3,m2:1,u2:0},{m1:1,u1:4,m2:3,u2:0},{m1:2,u1:3,m2:2,u2:-1},{m1:3,u1:2,m2:1,u2:-4}]
+   .map((d,i)=>({...d,target:stickV(d.m1,d.u1,d.m2,d.u2),text:`Crash ${i+1}: a ${d.m1} kilogram cart moving right at ${d.u1} metres per second meets a ${d.m2} kilogram cart ${d.u2===0?'standing still':d.u2<0?'coming the other way at '+(-d.u2)+' metres per second':'moving right at '+d.u2+' metres per second'}. They couple on contact. Work out the speed the pair rolls on at, within 0.05, then run it and watch.`})),
+ make:makeStick,
+ tryList:['Work out each cart\'s momentum: its mass times its speed. Count leftward as a minus.','Add the two momentums. That total is what the pair has to carry away.','Divide the total by the two masses added together. Type it in and tap Check.','Try the crash where one cart comes the other way. The two momentums cancel part of each other out.'],
+ saw:'This is the water-mixing sum from Level 7 wearing different clothes. Mass takes the place of mass and speed takes the place of temperature, and the heavier side pulls the answer toward itself the same way the bigger pour did. The fast cart does not win by being fast: three kilograms at 2 beats one kilogram at 4, because momentum counts the kilograms as hard as it counts the metres per second. And when the carts come at each other, their momentums carry opposite signs and subtract, which is why two carts can hit hard and end up barely moving at all.'},
+{id:'bounce',title:'Bounce apart',big:'Swap the magnets for springs and nothing sticks. Now the mass you hit decides whether you carry on, stop dead, or come back the way you came.',
+ img:'img8/bounce.jpg',alt:'A cart with a spring bumper rebounding backwards off a much heavier cart on the same track, both carts moving apart',
+ uses:[{from:'Lesson 1',f:'the total momentum is the same before and after'},{from:'Idea',f:'in a clean bounce the kinetic energy is the same before and after too'},{from:'Idea',f:'hitting a still cart: new speed of the hitter = (mass1 − mass2) ÷ (mass1 + mass2) × old speed'}],
+ say:'The total momentum is the same before and after. In a clean bounce the kinetic energy is the same before and after too. Hitting a still cart, the hitter leaves at mass one minus mass two, divided by mass one plus mass two, times its old speed.',
+ datasets:[{m1:1,u1:4,want:'stop dead',wv:0,ans:1,abs:0.15},{m1:2,u1:3,want:'come back at 1 metre per second',wv:-1,ans:4},{m1:1,u1:4,want:'send the struck cart off at 2 metres per second',wv:2,ans:3,onB:true},{m1:6,u1:2,want:'still be going forward at 1 metre per second',wv:1,ans:2}]
+   .map((d,i)=>({...d,text:`Target ${i+1}: your ${d.m1} kilogram cart comes in at ${d.u1} metres per second and bounces cleanly off a cart standing still. Set the struck cart's mass so that after the bounce your cart will ${d.want}. Then run it.`})),
+ make:makeBounce,
+ tryList:['Set the mass slider and tap Run. Watch which way your cart leaves.','Make the struck cart much lighter. Your cart barely notices and carries on.','Make it much heavier. Your cart bounces straight back off it, almost as fast as it arrived.','Find the mass in between where your cart stops dead. It is not a coincidence.'],
+ saw:'Equal masses swap: the hitter stops dead and hands over everything it had. Lighter target and the hitter carries on forward, pushing the light cart off at up to twice its own speed. Heavier target and the hitter rebounds, giving away momentum but getting nothing back, which is how a ball bounces off a wall. The crossover sits exactly at equal mass, and it is the reason snooker players can stop the cue ball dead on a full-ball hit and the reason you cannot do it on a wall.'},
+{id:'recoil',title:'Push apart',big:'Nothing is moving. A spring between two carts lets go. Both carts leave, in opposite directions, and the total momentum is still zero.',
+ img:'img8/recoil.jpg',alt:'A compressed spring between two carts on a track, released, pushing a small cart fast to the right and a larger cart slowly to the left',
+ uses:[{from:'Lesson 1',f:'the total momentum is the same before and after, and here it starts at zero'},{from:'Idea',f:'each cart gets the same push, so mass × speed is equal and opposite: speed = push ÷ mass'}],
+ say:'The total momentum is the same before and after, and here it starts at zero. Each cart gets the same push, so mass times speed is equal and opposite. The speed of each cart is the push divided by its mass.',
+ datasets:[{J:4,mB:1,vB:4,ans:2},{J:6,mB:2,vB:3,ans:4},{J:3,mB:1,vB:3,ans:0.5},{J:8,mB:4,vB:2,ans:1.6}]
+   .map((d,i)=>({...d,text:`Spring ${i+1}: the spring gives each cart a push of ${d.J} kilogram metres per second. The right-hand cart weighs ${d.mB} kilogram${d.mB===1?'':'s'}, so it leaves at ${d.vB} metres per second. Set the left-hand cart's mass so it leaves at ${(d.J/d.ans).toFixed(d.J/d.ans%1?1:0)} metres per second, within 4 percent. Then let the spring go.`})),
+ make:makeRecoil,
+ tryList:['Set the left mass and tap Release. Watch both carts leave at once.','Make the left cart heavy. It barely moves while the right one flies off.','Make it light. Now it is the one that flies.','The push is the same on both. Mass times speed on the left always equals mass times speed on the right.'],
+ saw:'Zero plus zero is still zero, so whatever momentum one cart takes rightward the other must take leftward, exactly. Equal pushes on unequal masses give unequal speeds, and that single line explains a rifle shoving your shoulder, a rocket going up while its exhaust goes down, and why stepping off a small boat sends the boat backwards. Notice the energy does not behave this way at all: the light cart ends up with almost all the kinetic energy, because energy counts the speed twice over, while momentum counts it once.'},
+{id:'crumple',title:'Make the crash softer',big:'A car hitting a wall loses all its momentum either way. How hard the crash hits the people inside depends on nothing but how long you can make the stop take.',
+ img:'img8/crumple.jpg',alt:'A cutaway of a car nose crumpling against a barrier in slow motion, the crumple zone folding like a concertina while the cabin stays intact',
+ uses:[{from:'Idea',f:'the momentum you have to get rid of = mass × speed'},{from:'Idea',f:'force = momentum ÷ the time you take to lose it'},{from:'Level 7',f:'a one-over-something curve dives steeply, then crawls'}],
+ say:'The momentum you have to get rid of is mass times speed. The force is that momentum divided by the time you take to lose it. A one over something curve dives steeply, then crawls.',
+ datasets:[{m:1200,v:10,F:60},{m:800,v:15,F:40},{m:1500,v:12,F:36},{m:1000,v:20,F:50}]
+   .map((d,i)=>({...d,target:d.m*d.v/(d.F*1000),text:`Car ${i+1}: ${d.m} kilograms hitting the barrier at ${d.v} metres per second. The cabin must never feel more than ${d.F} kilonewtons. Set how long the nose takes to crumple so the force lands on that limit, within 5 percent, then crash it.`})),
+ make:makeCrumple,
+ tryList:['Work out the momentum to shed: mass times speed.','Divide that by the force limit in newtons. The answer is the seconds the stop must take.','Set the crumple slider and tap Crash. The force meter shows what the cabin felt.','Halve the crumple time and crash again. The force doubles. There is no way around it.'],
+ saw:'The momentum is fixed the moment the car is moving, so the only lever left is time. A stop in 20 milliseconds and a stop in 200 milliseconds shed exactly the same momentum, and the second one does it with a tenth of the force. That is the entire job of a crumple zone, an airbag, a cycle helmet and a crash mat: not to absorb the hit but to spread it out, and the curve shows the harsh truth that the first few centimetres of crumple buy far more than the last few ever will.'},
+{id:'sail',title:'Catch it or bounce it',big:'Balls fired at a sail push it along. Letting them bounce off pushes it twice as hard as catching them, for exactly the same balls.',
+ img:'img8/sail.jpg',alt:'A cart carrying a tall flat sail on a track, a machine firing small balls at the sail, some sticking to it and some rebounding away',
+ uses:[{from:'Lesson 1',f:'catch them: the balls stay aboard, so speed = total ball momentum ÷ (sail + balls)'},{from:'Lesson 2',f:'bounce them: each ball leaves going backwards, so the sail gets twice the momentum'}],
+ say:'Catch them and the balls stay aboard, so the speed is the total ball momentum divided by the sail plus the balls. Bounce them and each ball leaves going backwards, so the sail collects twice the momentum.',
+ datasets:[{M:10,mb:0.5,vb:6,target:2.4,mode:'bounce',n:4},{M:20,mb:1,vb:4,target:1.6,mode:'bounce',n:4},{M:8,mb:1,vb:5,target:5/3,mode:'catch',n:4},{M:15,mb:2,vb:3,target:1.2,mode:'catch',n:5}]
+   .map((d,i)=>({...d,text:`Sail ${i+1}: a ${d.M} kilogram sail cart, standing still, and a machine loaded with ${d.mb} kilogram balls that fly at ${d.vb} metres per second. Get the sail moving at ${d.target.toFixed(2)} metres per second, within 4 percent. Choose whether the balls stick or bounce, and how many to fire. Only one of the two choices can hit the target.`})),
+ make:makeSail,
+ tryList:['Pick stick, set the number of balls, and tap Fire. Read the speed.','Now pick bounce with the same number and fire again. Compare the two speeds.','Work out which mode can even reach the target, then count the balls you need.','Notice that catching adds the balls\' mass to the cart and bouncing does not.'],
+ saw:'A ball that stops on the sail hands over mass times speed once. A ball that comes back hands over mass times speed on the way in and the same again on the way out, so it pushes twice as hard. That doubling is why a reflective solar sail beats a black one, why a Pelton water wheel uses cupped buckets that turn the jet around instead of flat paddles that swallow it, and why hail drums harder on a roof than rain. Catching also loads the cart up with the balls you caught, so the two modes pull apart even further as you fire more.'},
+{id:'ledger',title:'The momentum ledger',big:'Real collisions are somewhere between sticking and bouncing, and you cannot tell where by looking. Two light gates, your own arithmetic, and one hidden reading will settle it.',
+ img:'img8/ledger.jpg',alt:'Two carts on a long track between a pair of light gates, the struck cart rolling off the far end past the last gate out of sight',
+ uses:[{from:'Lesson 1',f:'the total momentum is the same before and after, always'},{from:'Idea',f:'so the hidden speed = (total momentum before − mass1 × measured speed1) ÷ mass2'},{from:'Level 5',f:'every reading carries a wobble of about 2 percent, so average several runs before you trust one'}],
+ say:'The total momentum is the same before and after, always. So the hidden speed is the total momentum before, minus mass one times the measured speed of cart one, divided by mass two. Every reading carries a wobble of about 2 percent, so average several runs before you trust one.',
+ datasets:[{m1:2,u1:3,m2:1,u2:0,e:0.4,seed:101},{m1:1,u1:4,m2:2,u2:0,e:0,seed:102},{m1:3,u1:2,m2:2,u2:-1,e:0.7,seed:103},{m1:1,u1:5,m2:1,u2:0,e:0.9,seed:104}]
+   .map((d,i)=>{const[v1,v2]=collide(d.m1,d.u1,d.m2,d.u2,d.e);return{...d,v1,v2,text:`Collision ${i+1}: a ${d.m1} kilogram cart and a ${d.m2} kilogram cart, with gates that read the speeds going in and the first cart's speed coming out. The struck cart rolls off the end of the track before anything can measure it. Run it a few times, then work out that hidden speed from your own readings, within 8 percent. The ledger is checked against the numbers your own gates gave you, not against a hidden truth.`};}),
+ make:makeLedger,
+ tryList:['Tap Run a few times. Each run gives you fresh gate readings with their own small wobble.','Average your readings. The wobble is about 2 percent, so four runs beat one.','Total momentum before is mass one times speed one plus mass two times speed two. Subtract mass one times the speed cart one left at, then divide by mass two.','Watch your running estimate settle as the runs pile up, then tap Check. A camera at the far end will tell you what it actually caught.'],
+ saw:'Momentum let you measure something the equipment never saw. Across four very different collisions the momentum ledger balances to within the wobble of the gates every single time, while the kinetic energy kept ranges from 33 percent to 90 percent and tells you nothing you could have predicted. That is the difference between a conservation law and a habit. Energy is not lost in the sticky collisions, it went into bending metal and warming the bumpers, which is exactly where Level 7 left off, but it stopped being kinetic energy and so it stopped being countable from the outside. Momentum never does that.'},
+];
+const WELCOME_TITLE='Level 8: collisions';
+const WELCOME='One number survives every crash. Mass times speed, added up across everything involved, counting leftward as negative, is the same the instant after a collision as the instant before, whether the pieces stick, bounce, explode apart or crumple into a barrier. This level makes you use it: to predict where two coupled carts go, to pick the mass that stops a cart dead, to size a recoil, to work out how long a crumple zone has to take, to choose between catching and bouncing, and finally to measure a speed that no instrument on the track ever read.';
+const SAY_RIGHT='Yes. The momentum added up the way you said it would.';
+const SAY_NOPE='Not yet. Read the message, check the ledger, and try again.';
+// ---- narration: recorded clips, with the device's own voice as a fallback ----
+const AUDIO_DIR='audio8';
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const narr={audio:null,btn:null,queue:[],auto:false};
+try{narr.auto=localStorage.getItem('pp-readaloud')==='1';}catch(e){}
+function setBtn(b,playing){if(!b)return;b.innerHTML=(playing?ICON_STOP:ICON_PLAY)+'<span>'+(playing?'Stop':b.dataset.label)+'</span>';b.setAttribute('aria-pressed',String(playing));}
+function stopNarration(){narr.queue=[];if(narr.audio){narr.audio.onended=narr.audio.onerror=null;narr.audio.pause();narr.audio=null;}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(narr.btn){setBtn(narr.btn,false);narr.btn=null;}}
+function playClip(key,text,btn){
+  const a=new Audio(AUDIO_DIR+'/'+key+'.mp3');narr.audio=a;narr.btn=btn||null;setBtn(btn,true);let fell=false;
+  const done=()=>{if(narr.audio!==a)return;narr.audio=null;setBtn(narr.btn,false);narr.btn=null;const next=narr.queue.shift();if(next)playClip(...next);};
+  const quit=()=>{if(narr.audio!==a)return;narr.queue=[];done();};
+  const fallback=()=>{if(narr.audio!==a||fell)return;fell=true;try{const u=new SpeechSynthesisUtterance(typeof text==='function'?text():text);u.rate=0.95;u.onend=done;u.onerror=quit;speechSynthesis.speak(u);}catch(e){quit();}};
+  a.onended=done;a.onerror=fallback;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')quit();else fallback();});
+}
+function narrate(key,text,btn){const same=btn&&narr.btn===btn;stopNarration();if(!same)playClip(key,text,btn);}
+function narrateSeq(list){stopNarration();narr.queue=list.slice(1);playClip(...list[0]);}
+function listenBtn(key,text,label='Listen'){const b=el('button',{type:'button',class:'listen',id:'say-'+key,'aria-pressed':'false'});b.dataset.label=label;setBtn(b,false);b.addEventListener('click',()=>narrate(key,text,b));return b;}
+function cardHead(title,btn){return el('div',{class:'cardhead'},el('h3',{},el('span'),title),btn);}
+
+// ---- small controls ----
+function rangeRow(parent,{id,label,min,max,step,value,show,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value,'aria-label':label}),out=el('output',{class:'val',for:id},show(+value));
+  inp.addEventListener('input',()=>{out.textContent=show(+inp.value);onInput(+inp.value);});
+  parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,out));
+  return{inp,out,set(v){inp.value=v;out.textContent=show(+inp.value);}};
+}
+function numRow(parent,{id,label,unit,step='any',value=''}){const inp=el('input',{type:'number',id,inputmode:'decimal',step,value,'aria-label':label});parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,el('span',{class:'unit'},unit||'')));return inp;}
+function statLine(box,items){box.replaceChildren(...items.map(([k,v])=>el('span',{class:'stat'},k+' ',el('b',{},v))));}
+
+// ---- collision drawing: a rail, carts whose size follows their mass, springs, gates and barriers ----
+function arrowOut(ctx,x0,y0,x1,y1,color,wd){
+  const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(11,Math.hypot(x1-x0,y1-y0)*0.55);
+  ctx.strokeStyle=color;ctx.lineWidth=wd||3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*hl*0.5,y1-Math.sin(a)*hl*0.5);ctx.stroke();
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-Math.cos(a-0.42)*hl,y1-Math.sin(a-0.42)*hl);
+  ctx.lineTo(x1-Math.cos(a+0.42)*hl,y1-Math.sin(a+0.42)*hl);ctx.closePath();ctx.fill();
+}
+const cartW=m=>clamp(26*Math.cbrt(m),18,54);
+// map the whole span of the run onto the canvas, so no cart or arrow ever walks off the edge
+function camera(w,lo,hi,{pad=58,maxScale=30}={}){const span=Math.max(0.6,hi-lo),sc=Math.min(maxScale,(w-2*pad)/span);
+  const left=pad+((w-2*pad)-span*sc)/2;return{sc,x:p=>left+(p-lo)*sc};}
+// one label when the carts are too close to carry two
+function speeds(ctx,xA,vA,xB,vB,y){
+  if(Math.abs(xB-xA)<74){label(ctx,fmt(vA,2)+' m/s together',(xA+xB)/2,y,{size:11,mono:true,color:TOK.s2});return;}
+  label(ctx,fmt(vA,2),xA,y,{size:11,mono:true,color:TOK.s1});label(ctx,fmt(vB,2),xB,y,{size:11,mono:true,color:TOK.s2});}
+function trackSym(ctx,x0,x1,y,{ticks=true}={}){
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+  if(ticks){ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+    for(let x=x0;x<=x1+0.1;x+=(x1-x0)/10){ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y+7);ctx.stroke();}}
+}
+function cartSym(ctx,x,y,m,col,{cap=null,bumper=null,sail=0,joined=false}={}){
+  const w=cartW(m),hh=w*0.62,r=5.2,top=y-r*2-hh;
+  if(sail>0){const sw=Math.max(22,w*0.80);ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.roundRect(x-sw/2,top-sail,sw,sail+5,4);ctx.fill();ctx.stroke();
+    ctx.strokeStyle=TOK.line;ctx.lineWidth=1.2;
+    for(let i=1;i<4;i++){const yy=top-sail+(sail+5)*i/4;ctx.beginPath();ctx.moveTo(x-sw/2+3,yy);ctx.lineTo(x+sw/2-3,yy);ctx.stroke();}}
+  ctx.fillStyle=col;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.4;ctx.lineJoin='round';
+  ctx.beginPath();ctx.roundRect(x-w/2,top,w,hh,5);ctx.fill();ctx.stroke();
+  circle(ctx,x-w/2+r+2,y-r,r,TOK.panel,TOK.ink,2);circle(ctx,x+w/2-r-2,y-r,r,TOK.panel,TOK.ink,2);
+  if(bumper==='magnet'){ctx.fillStyle=joined?TOK.s2:TOK.coral;ctx.fillRect(x+w/2,top+hh*0.28,4,hh*0.44);}
+  if(bumper==='magnetL'){ctx.fillStyle=joined?TOK.s2:TOK.coral;ctx.fillRect(x-w/2-4,top+hh*0.28,4,hh*0.44);}
+  if(bumper==='spring'){ctx.strokeStyle=TOK.ink;ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<=6;i++)ctx[i?'lineTo':'moveTo'](x+w/2+i*1.4,top+hh*0.5+(i%2?-5:5));ctx.stroke();}
+  if(cap!=null)label(ctx,cap,x,top-11-(sail>0?sail+6:0),{size:11,mono:true,color:TOK.muted});
+  return{w,top,hh};
+}
+function springSym(ctx,x0,x1,y,hh){
+  const n=9,dx=(x1-x0)/n;ctx.strokeStyle=TOK.s1;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y);
+  for(let i=0;i<n;i++)ctx.lineTo(x0+dx*(i+0.5),y+(i%2?hh:-hh));
+  ctx.lineTo(x1,y);ctx.stroke();
+}
+function wallSym(ctx,x,yTop,yBot,dir){
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.rect(x,yTop,dir*9,yBot-yTop);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;
+  for(let yy=yTop+5;yy<yBot;yy+=9){ctx.beginPath();ctx.moveTo(x+dir*9,yy);ctx.lineTo(x+dir*20,yy+7);ctx.stroke();}
+}
+function gateSym(ctx,x,yTop,yBot,lit,cap){
+  ctx.fillStyle=lit?TOK.coral:TOK.muted;
+  ctx.fillRect(x-3,yTop,6,7);ctx.fillRect(x-3,yBot-7,6,7);
+  ctx.strokeStyle=lit?TOK.coral:TOK.line;ctx.lineWidth=lit?2:1;ctx.setLineDash(lit?[]:[3,4]);
+  ctx.beginPath();ctx.moveTo(x,yTop+7);ctx.lineTo(x,yBot-7);ctx.stroke();ctx.setLineDash([]);
+  if(cap)label(ctx,cap,x,yTop-9,{size:10,mono:true,color:lit?TOK.coral:TOK.muted});
+}
+function ballSym(ctx,x,y,r,col){circle(ctx,x,y,r,col,TOK.ink,1.8);}
+
+// 1. stick: the Level 7 mixing sum, carrying motion instead of heat
+function makeStick(env){
+  let d=null,guess=NaN,t=-1,solved=false;
+  const res=numRow(env.controls,{id:'settle',label:'Combined speed',unit:'m/s'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Check my answer',check,{primary:true,id:'check'});
+  button(row,'Run the crash',()=>{t=0;},{id:'run'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const HIT=1.0,END=2.6;
+  const posA=tt=>tt<HIT?d.u1*(tt-HIT):d.target*(tt-HIT),posB=tt=>tt<HIT?d.u2*(tt-HIT):d.target*(tt-HIT);
+  function reset(){d=env.ds();guess=NaN;t=-1;solved=false;res.value='';render();}
+  function render(){statLine(stats,[['left',d.m1+' kg at '+fmt(d.u1,1)],['right',d.m2+' kg at '+fmt(d.u2,1)],['total momentum',fmt(d.m1*d.u1+d.m2*d.u2,2)+' kg m/s'],['coupled mass',(d.m1+d.m2)+' kg']]);}
+  function check(){
+    const v=parseFloat(res.value);
+    if(!isFinite(v)){env.msg('Type a speed in metres per second first. Add the two momentums, then divide by the two masses together.',null);return;}
+    const err=Math.abs(v-d.target);
+    if(err<=0.05){solved=true;env.msg(`They roll on at ${fmt(d.target,2)} metres per second, and you said ${fmt(v,2)}. The pair carries the same ${fmt(d.m1*d.u1+d.m2*d.u2,2)} kilogram metres per second the two carts brought in.`,true);}
+    else if(Math.abs(v-(d.u1+d.u2)/2)<=0.03&&d.m1!==d.m2)env.msg(`${fmt(v,2)} is halfway between the two speeds, which is only right when the masses match. Here it is ${d.m1} kilograms against ${d.m2}, so weigh each speed by its own mass.`,false);
+    else if(d.u2<0&&Math.abs(v-(d.m1*d.u1+d.m2*Math.abs(d.u2))/(d.m1+d.m2))<=0.05)env.msg(`You added the right-hand cart's momentum instead of subtracting it. It is coming the other way, so its ${d.m2} × ${fmt(Math.abs(d.u2),1)} counts as minus ${fmt(d.m2*Math.abs(d.u2),1)}.`,false);
+    else env.msg(`${fmt(v,2)} is ${fmt(err,2)} out. Work out ${d.m1} × ${fmt(d.u1,1)} ${d.u2<0?'− '+d.m2+' × '+fmt(-d.u2,1):'+ '+d.m2+' × '+fmt(d.u2,1)} = ${fmt(d.m1*d.u1+d.m2*d.u2,2)}, then divide by ${d.m1+d.m2}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Left momentum = ${d.m1} × ${fmt(d.u1,1)}`,fmt(d.m1*d.u1,2)],[`Right momentum = ${d.m2} × ${fmt(d.u2,1)}`,fmt(d.m2*d.u2,2)],['Total momentum',fmt(d.m1*d.u1+d.m2*d.u2,2)+' kg m/s'],['Combined mass',(d.m1+d.m2)+' kg'],[`Speed = ${fmt(d.m1*d.u1+d.m2*d.u2,2)} ÷ ${d.m1+d.m2}`,fmt(d.target,2)+' m/s']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.8));
+      const y=h*0.74,tt=t<0?0:t,joined=tt>=HIT;
+      const ends=[0,-d.u1,-d.u2,d.target*(END-HIT)],cam=camera(w,Math.min(...ends),Math.max(...ends));
+      label(ctx,'left '+d.m1+' kg',12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'right '+d.m2+' kg',12,36,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,'momentum '+fmt(d.m1*d.u1+d.m2*d.u2,2),12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      trackSym(ctx,10,w-10,y);
+      const gapA=cartW(d.m1)/2+2,gapB=cartW(d.m2)/2+2;
+      const xA=cam.x(posA(tt))-gapA,xB=cam.x(posB(tt))+gapB;
+      cartSym(ctx,xA,y,d.m1,TOK.s1,{cap:d.m1+' kg',bumper:'magnet',joined});
+      cartSym(ctx,xB,y,d.m2,TOK.s2,{cap:d.m2+' kg',bumper:'magnetL',joined});
+      const va=tt<HIT?d.u1:d.target,vb=tt<HIT?d.u2:d.target;
+      const arr=(x,v,c)=>{if(Math.abs(v)>0.02)arrowOut(ctx,x,y+18,x+Math.sign(v)*clamp(16+Math.abs(v)*7,16,46),y+18,c,2.5);};
+      if(joined)arr((xA+xB)/2,va,TOK.s2);else{arr(xA,va,TOK.s1);arr(xB,vb,TOK.s2);}
+      speeds(ctx,xA,va,xB,vb,y+34);
+      env.st.setCaption(t<0?'Two carts with magnets on their bumpers. Work out where the pair ends up going, then run it.':tt<HIT?'Closing.':`Coupled, rolling on together at ${fmt(d.target,2)} metres per second.`);},
+    graph(ctx,w,h){
+      const span=Math.max(Math.abs(d.u1),Math.abs(d.u2),Math.abs(d.target))*1.3+0.4;
+      const g=graph(ctx,w,h,{xl:'seconds',yl:'position on the track (m)',xmin:0,xmax:END,ymin:-span,ymax:span,xstep:0.5,ystep:niceStep(2*span,4),ml:48});
+      g.clip();
+      const mk=f=>{const a=[];for(let i=0;i<=80;i++){const tt=END*i/80;a.push([tt,f(tt)]);}return a;};
+      g.vline(HIT,TOK.muted);
+      g.line(mk(posA),TOK.s1,{dash:[5,5],width:2});g.line(mk(posB),TOK.s2,{dash:[5,5],width:2});
+      if(isFinite(guess))g.line([[HIT,0],[END,guess*(END-HIT)]],TOK.coral,{width:2.5});
+      if(t>=0){const tt=Math.min(t,END);
+        g.line(mk(posA).filter(p=>p[0]<=tt),TOK.s1,{width:3});g.line(mk(posB).filter(p=>p[0]<=tt),TOK.s2,{width:3});
+        g.point(tt,posA(tt),TOK.s1,5);g.point(tt,posB(tt),TOK.s2,5);}
+      g.unclip();
+      g.tag(HIT,span,'they couple',TOK.muted,4,12);
+      if(isFinite(guess))g.tag(END,guess*(END-HIT),'your slope',TOK.coral,-6,-10,'right');}};
+}
+
+// 2. bounce: the mass you hit decides whether you carry on, stop, or come back
+function makeBounce(env){
+  let d=null,m2=1,t=-1,solved=false,ran=false;
+  const sl=rangeRow(env.controls,{id:'m2',label:'Struck cart mass',min:0.2,max:8,step:0.1,value:1,show:v=>fmt(v,1)+' kg',onInput:v=>{m2=v;t=-1;ran=false;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Run the bounce',()=>{t=0;ran=true;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const HIT=1.0,END=2.6;
+  const vA=()=>elA(d.m1,m2,d.u1),vB=()=>elB(d.m1,m2,d.u1);
+  const got=()=>d.onB?vB():vA();
+  function reset(){d=env.ds();m2=1;sl.set(1);t=-1;solved=false;ran=false;render();}
+  function render(){statLine(stats,[['your cart',d.m1+' kg at '+fmt(d.u1,1)],['struck',fmt(m2,1)+' kg'],['you leave at',fmt(vA(),2)],['it leaves at',fmt(vB(),2)]]);}
+  function check(){
+    const v=got(),tol=d.abs||Math.abs(d.wv)*0.05,err=Math.abs(v-d.wv);render();
+    if(err<=tol){solved=true;env.msg(`At ${fmt(m2,1)} kilograms your cart leaves at ${fmt(vA(),2)} and the struck cart at ${fmt(vB(),2)}. That is the target. ${m2>d.m1?'A heavier target throws you back':m2<d.m1?'A lighter target lets you carry on through':'Equal masses swap: you stop dead and it takes everything you had'}.`,true);}
+    else env.msg(`With ${fmt(m2,1)} kilograms ${d.onB?'the struck cart leaves at '+fmt(vB(),2):'your cart leaves at '+fmt(vA(),2)}, and you want ${fmt(d.wv,2)}. ${(d.onB?vB():vA())>d.wv?'Try a heavier target':'Try a lighter target'}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`At ${fmt(m2,1)} kg your cart leaves at (${d.m1} − ${fmt(m2,1)}) ÷ (${d.m1} + ${fmt(m2,1)}) × ${fmt(d.u1,1)}`,fmt(vA(),2)+' m/s'],[`and it leaves at 2 × ${d.m1} ÷ (${d.m1} + ${fmt(m2,1)}) × ${fmt(d.u1,1)}`,fmt(vB(),2)+' m/s'],['Equal masses',d.m1+' kg stops you dead'],['Target',fmt(d.wv,2)+' m/s'],['Mass that does it',fmt(d.ans,1)+' kg']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.8));
+      const y=h*0.74,tt=t<0?0:t;
+      const pa=tt<HIT?d.u1*(tt-HIT):vA()*(tt-HIT),pb=tt<HIT?0:vB()*(tt-HIT);
+      const ends=[0,-d.u1,vA()*(END-HIT),vB()*(END-HIT)],cam=camera(w,Math.min(...ends),Math.max(...ends));
+      label(ctx,'yours '+d.m1+' kg at '+fmt(d.u1,1),12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'struck '+fmt(m2,1)+' kg',12,36,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,'target '+fmt(d.wv,2)+' m/s',12,54,{size:12,mono:true,align:'left',color:TOK.coral});
+      trackSym(ctx,10,w-10,y);
+      const xA=cam.x(pa)-cartW(d.m1)/2-5,xB=cam.x(pb)+cartW(m2)/2+5;
+      cartSym(ctx,xA,y,d.m1,TOK.s1,{cap:'you',bumper:'spring'});
+      cartSym(ctx,xB,y,m2,TOK.s2,{cap:fmt(m2,1)+' kg'});
+      const va=tt<HIT?d.u1:vA(),vb=tt<HIT?0:vB();
+      if(Math.abs(va)>0.03)arrowOut(ctx,xA,y+18,xA+Math.sign(va)*clamp(15+Math.abs(va)*6,15,44),y+18,TOK.s1,2.5);
+      if(Math.abs(vb)>0.03)arrowOut(ctx,xB,y+18,xB+Math.sign(vb)*clamp(15+Math.abs(vb)*6,15,44),y+18,TOK.s2,2.5);
+      speeds(ctx,xA,va,xB,vb,y+34);
+      env.st.setCaption(t<0?'Set the struck cart\'s mass, then run the bounce.':tt<HIT?'Closing.':Math.abs(vA())<0.05?'Your cart stopped dead and handed over everything.':vA()<0?'Your cart came back the way it arrived.':'Your cart carried on through.');},
+    graph(ctx,w,h){
+      const g=graph(ctx,w,h,{xl:'mass of the struck cart (kg)',yl:'speed after the bounce (m/s)',xmin:0,xmax:8,ymin:-Math.ceil(d.u1),ymax:Math.ceil(d.u1*2),xstep:2,ystep:niceStep(d.u1*3,5),ml:48});
+      g.clip();
+      const A=[],B=[];for(let i=0;i<=120;i++){const m=0.2+7.8*i/120;A.push([m,elA(d.m1,m,d.u1)]);B.push([m,elB(d.m1,m,d.u1)]);}
+      g.hline(0,TOK.line);
+      g.line(A,TOK.s1,{width:2.5});g.line(B,TOK.s2,{width:2.5});
+      g.hline(d.wv,TOK.coral);g.vline(m2,TOK.muted);
+      g.point(m2,vA(),TOK.s1,6);g.point(m2,vB(),TOK.s2,6);
+      g.unclip();
+      g.tag(8,elA(d.m1,8,d.u1),'you',TOK.s1,-6,-12,'right');
+      g.tag(8,elB(d.m1,8,d.u1),'it',TOK.s2,-6,14,'right');
+      g.tag(0,d.wv,'target',TOK.coral,6,-10);}};
+}
+
+// 3. recoil: zero plus zero is still zero
+function makeRecoil(env){
+  let d=null,mA=2,t=-1,solved=false;
+  const sl=rangeRow(env.controls,{id:'ma',label:'Left cart mass',min:0.4,max:8,step:0.1,value:2,show:v=>fmt(v,1)+' kg',onInput:v=>{mA=v;t=-1;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Release the spring',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const END=2.4,vAof=()=>d.J/mA,want=()=>d.J/d.ans;
+  function reset(){d=env.ds();mA=2;sl.set(2);t=-1;solved=false;render();}
+  function render(){statLine(stats,[['push each way',fmt(d.J,1)+' kg m/s'],['left mass',fmt(mA,1)+' kg'],['left leaves at',fmt(vAof(),2)],['right leaves at',fmt(d.vB,2)]]);}
+  function check(){
+    const v=vAof(),err=Math.abs(v-want());render();
+    if(err<=want()*0.04){solved=true;env.msg(`At ${fmt(mA,1)} kilograms the left cart leaves at ${fmt(v,2)} metres per second. Its momentum is ${fmt(mA*v,2)} leftward and the right cart's is ${fmt(d.mB*d.vB,2)} rightward. They cancel, exactly as they did before the spring let go.`,true);}
+    else env.msg(`${fmt(mA,1)} kilograms leaves at ${fmt(v,2)}, and you want ${fmt(want(),2)}. The push is fixed at ${fmt(d.J,1)}, so ${v>want()?'a heavier cart will go slower':'a lighter cart will go faster'}.`,false);
+  }
+  return{reset,
+    hint:()=>[['Push on each cart',fmt(d.J,1)+' kg m/s'],[`Right cart: ${fmt(d.J,1)} ÷ ${d.mB}`,fmt(d.vB,2)+' m/s'],['Speed you want on the left',fmt(want(),2)+' m/s'],[`Mass = ${fmt(d.J,1)} ÷ ${fmt(want(),2)}`,fmt(d.ans,1)+' kg']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.8));
+      const y=h*0.74,tt=t<0?0:t;
+      const pa=-vAof()*tt,pb=d.vB*tt;
+      const cam=camera(w,Math.min(0,-vAof()*END),Math.max(0,d.vB*END));
+      label(ctx,'push '+fmt(d.J,1)+' kg m/s each way',12,18,{size:12,mono:true,align:'left',color:TOK.muted});
+      label(ctx,'left '+fmt(mA,1)+' kg at '+fmt(vAof(),2),12,36,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'right '+d.mB+' kg at '+fmt(d.vB,2),12,54,{size:12,mono:true,align:'left',color:TOK.s2});
+      trackSym(ctx,10,w-10,y);
+      const gap=10,xA=cam.x(pa)-cartW(mA)/2-gap,xB=cam.x(pb)+cartW(d.mB)/2+gap;
+      if(tt<0.25)springSym(ctx,xA+cartW(mA)/2,xB-cartW(d.mB)/2,y-18,tt<0.02?4:9);
+      cartSym(ctx,xA,y,mA,TOK.s1,{cap:fmt(mA,1)+' kg'});
+      cartSym(ctx,xB,y,d.mB,TOK.s2,{cap:d.mB+' kg'});
+      if(t>=0){arrowOut(ctx,xA,y+18,xA-clamp(15+vAof()*6,15,44),y+18,TOK.s1,2.5);
+        arrowOut(ctx,xB,y+18,xB+clamp(15+d.vB*6,15,44),y+18,TOK.s2,2.5);}
+      speeds(ctx,xA,t<0?0:vAof(),xB,t<0?0:d.vB,y+34);
+      env.st.setCaption(t<0?'Nothing is moving and the total momentum is zero. Set the left mass, then let the spring go.':`Momentum ${fmt(mA*vAof(),2)} leftward against ${fmt(d.mB*d.vB,2)} rightward. Still zero.`);},
+    graph(ctx,w,h){
+      const g=graph(ctx,w,h,{xl:'left cart mass (kg)',yl:'speed it leaves at (m/s)',xmin:0,xmax:8,ymin:0,ymax:Math.ceil(d.J/0.4*0.55),xstep:2,ystep:niceStep(d.J/0.4*0.55,4),ml:48});
+      g.clip();
+      const C=[];for(let i=0;i<=120;i++){const m=0.4+7.6*i/120;C.push([m,d.J/m]);}
+      g.line(C,TOK.s1,{width:2.5});
+      g.hline(want(),TOK.coral);g.vline(mA,TOK.muted);
+      g.point(mA,vAof(),TOK.s1,6);
+      g.unclip();
+      g.tag(0,want(),'target '+fmt(want(),2),TOK.coral,6,-10);
+      g.tag(mA,vAof(),fmt(mA,1)+' kg',TOK.s1,8,-10);}};
+}
+// 4. crumple: the momentum is fixed, so the only lever left is time
+function makeCrumple(env){
+  let d=null,tc=0.2,t=-1,solved=false;
+  const sl=rangeRow(env.controls,{id:'tc',label:'Crumple time',min:0.02,max:0.8,step:0.01,value:0.2,show:v=>fmt(v*1000,0)+' ms',onInput:v=>{tc=v;t=-1;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Crash it',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const APP=1.0,END=2.2,forceN=()=>d.m*d.v/tc;
+  function reset(){d=env.ds();tc=0.2;sl.set(0.2);t=-1;solved=false;render();}
+  function render(){statLine(stats,[['momentum',fmt(d.m*d.v,0)+' kg m/s'],['crumple',fmt(tc*1000,0)+' ms'],['cabin feels',fmt(forceN()/1000,1)+' kN'],['limit',d.F+' kN']]);}
+  function check(){
+    const F=forceN()/1000,err=Math.abs(F-d.F);render();
+    if(err<=d.F*0.05){solved=true;env.msg(`${fmt(tc*1000,0)} milliseconds of crumple brings the cabin to ${fmt(F,1)} kilonewtons, on the ${d.F} kilonewton limit. The car shed the same ${fmt(d.m*d.v,0)} kilogram metres per second either way. You only changed how long it took.`,true);}
+    else env.msg(`${fmt(tc*1000,0)} milliseconds gives ${fmt(F,1)} kilonewtons against a limit of ${d.F}. ${F>d.F?'Too hard: the stop needs to take longer.':'That is softer than it needs to be: the stop can take less time.'} Divide ${fmt(d.m*d.v,0)} by ${d.F*1000} newtons.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Momentum = ${d.m} × ${d.v}`,fmt(d.m*d.v,0)+' kg m/s'],['Force limit',d.F+' kN = '+(d.F*1000)+' N'],[`Time = ${fmt(d.m*d.v,0)} ÷ ${d.F*1000}`,fmt(d.target,3)+' s'],['In milliseconds',fmt(d.target*1000,0)+' ms']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.75));
+      const y=h*0.76,tt=t<0?0:t,wallX=w-34;
+      // the crumple is stretched out in time so you can watch it: a slow crumple folds slowly
+      const show=Math.min(1,Math.max(0,(tt-APP)/(0.35+tc*1.1)));
+      const bodyW=Math.min(104,w*0.30),nose0=Math.min(52,w*0.15),nose=nose0*(1-0.62*show);
+      const back=tt<APP?wallX-nose0-bodyW-(APP-tt)*150:wallX-nose-bodyW;
+      label(ctx,d.m+' kg at '+d.v+' m/s',12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'momentum '+fmt(d.m*d.v,0)+' kg m/s',12,36,{size:12,mono:true,align:'left',color:TOK.muted});
+      label(ctx,'crumple '+fmt(tc*1000,0)+' ms',12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      label(ctx,'limit '+d.F+' kN',12,72,{size:12,mono:true,align:'left',color:TOK.coral});
+      trackSym(ctx,10,wallX,y,{ticks:false});
+      wallSym(ctx,wallX,y-72,y,1);
+      // cabin
+      ctx.fillStyle=TOK.s1;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.4;ctx.lineJoin='round';
+      ctx.beginPath();ctx.roundRect(back,y-40,bodyW,28,6);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.roundRect(back+16,y-58,bodyW-42,20,5);ctx.fill();ctx.stroke();
+      // crumple zone, folding like a concertina
+      const nx=back+bodyW,folds=4,amp=11+5*show;
+      ctx.strokeStyle=show>0.05?TOK.coral:TOK.ink;ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(nx,y-26);
+      for(let i=0;i<folds;i++)ctx.lineTo(nx+nose*(i+0.5)/folds,y-26+(i%2?amp:-amp));
+      ctx.lineTo(nx+nose,y-26);ctx.stroke();
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.2;ctx.beginPath();
+      ctx.moveTo(nx+nose,y-26-amp*0.6);ctx.lineTo(nx+nose,y-26+amp*0.6);ctx.stroke();
+      circle(ctx,back+18,y-6,7,TOK.panel,TOK.ink,2);circle(ctx,back+bodyW-14,y-6,7,TOK.panel,TOK.ink,2);
+      // force meter, bottom left, filling as the nose folds
+      const mw=Math.min(150,w*0.42),mx=14,my=h-16,peak=forceN()/1000,lim=Math.max(peak,d.F)*1.15;
+      ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.line;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.roundRect(mx,my-14,mw,14,4);ctx.fill();ctx.stroke();
+      const lvl=show>0?peak:0;
+      if(lvl>0){ctx.fillStyle=peak>d.F*1.05?TOK.coral:TOK.s2;ctx.beginPath();ctx.roundRect(mx+1.5,my-12.5,(mw-3)*clamp(lvl/lim,0,1),11,3);ctx.fill();}
+      ctx.strokeStyle=TOK.coral;ctx.lineWidth=2;const lx=mx+1.5+(mw-3)*clamp(d.F/lim,0,1);
+      ctx.beginPath();ctx.moveTo(lx,my-16);ctx.lineTo(lx,my+2);ctx.stroke();
+      label(ctx,t<0?'force meter':fmt(peak,1)+' kN',mx+mw+8,my-7,{size:11,mono:true,align:'left',color:TOK.ink});
+      env.st.setCaption(t<0?'Set how long the nose takes to fold, then crash it.':show<=0?'Closing on the barrier.':show<1?`Folding. The cabin is feeling ${fmt(peak,1)} kilonewtons.`:`Stopped. Peak force ${fmt(peak,1)} kilonewtons against a limit of ${d.F}.`);},
+    graph(ctx,w,h){
+      const g=graph(ctx,w,h,{xl:'crumple time (ms)',yl:'force on the cabin (kN)',xmin:0,xmax:800,ymin:0,ymax:Math.ceil(d.F*3/10)*10,xstep:200,ystep:niceStep(d.F*3,4),ml:48});
+      g.clip();
+      const C=[];for(let i=0;i<=160;i++){const ms=20+780*i/160;C.push([ms,d.m*d.v/(ms/1000)/1000]);}
+      g.line(C,TOK.s1,{width:2.5});
+      g.hline(d.F,TOK.coral);g.vline(tc*1000,TOK.muted);
+      g.point(tc*1000,forceN()/1000,TOK.s1,6);
+      g.unclip();
+      g.tag(0,d.F,'limit '+d.F+' kN',TOK.coral,6,-10);
+      g.tag(800,d.m*d.v/0.8/1000,'slower stop, softer hit',TOK.muted,-6,-12,'right');}};
+}
+
+// 5. sail: catching hands over the momentum once, bouncing hands it over twice
+function makeSail(env){
+  let d=null,mode='catch',n=4,t=-1,solved=false;
+  const sg=seg(env.controls,{id:'mode',label:'What the balls do',options:[{v:'catch',l:'They stick'},{v:'bounce',l:'They bounce back'}],value:'catch',onChange:v=>{mode=v;t=-1;render();}});
+  const sl=rangeRow(env.controls,{id:'n',label:'Balls to fire',min:1,max:12,step:1,value:4,show:v=>fmt(v,0),onInput:v=>{n=v;t=-1;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Fire',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const END=2.4;
+  const speedOf=(mo,k)=>mo==='catch'?k*d.mb*d.vb/(d.M+k*d.mb):2*k*d.mb*d.vb/d.M;
+  const speed=()=>speedOf(mode,n);
+  function reset(){d=env.ds();mode='catch';sg.set('catch');n=4;sl.set(4);t=-1;solved=false;render();}
+  function render(){statLine(stats,[['sail',d.M+' kg'],['balls',n+' × '+d.mb+' kg'],['ball momentum',fmt(n*d.mb*d.vb,2)+' kg m/s'],['sail moves at',fmt(speed(),2)]]);}
+  function check(){
+    const v=speed(),err=Math.abs(v-d.target);render();
+    if(err<=d.target*0.04){solved=true;env.msg(`${n} balls that ${mode==='catch'?'stick':'bounce back'} get the sail to ${fmt(v,2)} metres per second, on the target of ${fmt(d.target,2)}. ${mode==='bounce'?'Each ball handed over its momentum twice: once arriving and once leaving.':'Each ball handed its momentum over once, and stayed aboard to be carried.'}`,true);}
+    else{const other=mode==='catch'?'bounce':'catch';
+      const reach=[...Array(12)].some((_,k)=>Math.abs(speedOf(other,k+1)-d.target)<=d.target*0.04);
+      env.msg(`${n} balls ${mode==='catch'?'sticking':'bouncing'} gives ${fmt(v,2)} and you want ${fmt(d.target,2)}. ${v<d.target?'Fire more':'Fire fewer'}${reach?`, or switch to ${other==='catch'?'sticking':'bouncing'}.`:'.'}`,false);}
+  }
+  return{reset,
+    hint:()=>[[`Momentum in ${n} balls = ${n} × ${d.mb} × ${d.vb}`,fmt(n*d.mb*d.vb,2)],[`Sticking: ÷ (${d.M} + ${fmt(n*d.mb,2)})`,fmt(speedOf('catch',n),2)+' m/s'],[`Bouncing: twice over, ÷ ${d.M}`,fmt(speedOf('bounce',n),2)+' m/s'],['Target',fmt(d.target,2)+' m/s'],['What does it',d.n+' balls, '+(d.mode==='catch'?'sticking':'bouncing')]],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.9));
+      const y=h*0.78,tt=t<0?0:t,gun=24,scale=clamp((w*0.30)/Math.max(0.6,speed()*(END-0.8)),4,26);
+      label(ctx,'sail '+d.M+' kg',12,18,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,n+' balls of '+d.mb+' kg at '+d.vb,12,36,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'target '+fmt(d.target,2)+' m/s',12,54,{size:12,mono:true,align:'left',color:TOK.coral});
+      trackSym(ctx,10,w-10,y);
+      const hit=0.8,moved=tt>hit?speed()*(tt-hit)*scale:0,sx=w*0.6+moved;
+      const g=cartSym(ctx,sx,y,d.M,TOK.s2,{cap:d.M+' kg',sail:46});
+      // the machine on the left, and the balls in flight
+      ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.2;ctx.lineJoin='round';
+      ctx.beginPath();ctx.roundRect(gun-14,y-34,24,28,4);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.roundRect(gun+10,y-27,24,9,3);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(gun-11,y-34);ctx.lineTo(gun-6,y-48);ctx.lineTo(gun+4,y-48);ctx.lineTo(gun+8,y-34);ctx.stroke();
+      for(let i=0;i<3;i++)ballSym(ctx,gun-6+i*6,y-42,3.2,TOK.s1);
+      const sailX=sx-g.w/2-6,br=Math.max(4,Math.min(9,4+d.mb*2));
+      for(let k=0;k<n;k++){
+        const lane=(k%3-1)*br*1.6,launch=k*(0.55/n),arrive=hit+k*(0.3/n),by=y-24+lane;
+        if(tt<launch)continue;
+        if(tt<arrive){const f=(tt-launch)/(arrive-launch);
+          ballSym(ctx,gun+26+(sailX-gun-26)*f,by,br,TOK.s1);}
+        else if(mode==='catch')ballSym(ctx,sailX-3-br-((k%4)*br*2.1),y-18-Math.floor(k/4)*br*2.2,br,TOK.s1);
+        else{const f=clamp((tt-arrive)/1.1,0,1);
+          ballSym(ctx,sailX-6-f*(sailX-gun-16),by-f*10,br,TOK.s1);}
+      }
+      if(t>=0&&tt>hit&&speed()>0.02)arrowOut(ctx,sx,y+18,sx+clamp(16+speed()*8,16,44),y+18,TOK.s2,2.5);
+      label(ctx,fmt(tt>hit?speed():0,2)+' m/s',sx,y+34,{size:11,mono:true,color:TOK.s2});
+      env.st.setCaption(t<0?'Choose what the balls do and how many to fire, then fire.':tt<hit?'Balls in flight.':mode==='catch'?`Caught. The sail carries the balls and moves at ${fmt(speed(),2)}.`:`Bounced back. The sail is doing ${fmt(speed(),2)}, twice what catching would give.`);},
+    graph(ctx,w,h){
+      const top=Math.max(speedOf('bounce',12),d.target*1.4);
+      const g=graph(ctx,w,h,{xl:'number of balls fired',yl:'sail speed (m/s)',xmin:0,xmax:12,ymin:0,ymax:Math.ceil(top*2)/2,xstep:2,ystep:niceStep(top,4),ml:48});
+      g.clip();
+      const C=[],B=[];for(let k=0;k<=12;k++){C.push([k,speedOf('catch',k)]);B.push([k,speedOf('bounce',k)]);}
+      g.line(C,TOK.s1,{width:2.5});g.line(B,TOK.s2,{width:2.5});
+      g.hline(d.target,TOK.coral);g.vline(n,TOK.muted);
+      g.point(n,speed(),mode==='catch'?TOK.s1:TOK.s2,6);
+      g.unclip();
+      g.tag(12,speedOf('catch',12),'stick',TOK.s1,-6,14,'right');
+      g.tag(12,Math.min(speedOf('bounce',12),Math.ceil(top*2)/2),'bounce',TOK.s2,-6,14,'right');
+      g.tag(0,d.target,'target',TOK.coral,6,-10);}};
+}
+
+// 6. ledger: measure what the equipment never saw
+function makeLedger(env){
+  let d=null,runs=[],t=-1,solved=false,revealed=false,guess=NaN;
+  const res=numRow(env.controls,{id:'hidden',label:'Hidden speed of the struck cart',unit:'m/s'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Run it',()=>{if(runs.length>=8){env.msg('Eight runs is plenty. Average what you have.',null);return;}
+    const r=runs.length;runs.push([gateRead(d.seed,r*3+1,d.u1),gateRead(d.seed,r*3+2,d.u2),gateRead(d.seed,r*3+3,d.v1)]);
+    tbl.add([runs.length,fmt(runs[r][0],2),fmt(runs[r][1],2),fmt(runs[r][2],2)]);t=0;render();},{id:'run'});
+  button(row,'Check my answer',check,{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const tbl=dataTable(env.controls,['run','speed 1 in','speed 2 in','speed 1 out'],{label:'Gate readings',empty:'No runs yet. Tap Run it.'});
+  const END=2.4;
+  const estAfter=k=>{const r=runs.slice(0,k);const a=mean(r.map(x=>x[0])),b=mean(r.map(x=>x[1])),c=mean(r.map(x=>x[2]));
+    return(d.m1*a+d.m2*b-d.m1*c)/d.m2;};
+  const est=()=>runs.length?estAfter(runs.length):NaN;
+  function reset(){d=env.ds();runs=[];t=-1;solved=false;revealed=false;guess=NaN;res.value='';tbl.clear();render();}
+  function render(){statLine(stats,[['masses',d.m1+' kg and '+d.m2+' kg'],['runs',String(runs.length)],['your readings imply',runs.length?fmt(est(),2):'—'],['camera',revealed?fmt(d.v2,2):'hidden']]);}
+  function check(){
+    const v=parseFloat(res.value);
+    if(!runs.length){env.msg('Run it at least once first. The gates have nothing to tell you yet.',null);return;}
+    if(!isFinite(v)){env.msg('Type a speed in metres per second first. Total momentum in, minus mass one times the speed cart one left at, divided by mass two.',null);return;}
+    const E=est(),err=Math.abs(v-E);revealed=true;render();
+    const k0=KE(d.m1,d.u1)+KE(d.m2,d.u2),k1=KE(d.m1,d.v1)+KE(d.m2,d.v2);
+    if(err<=Math.abs(E)*0.08){solved=true;
+      env.msg(`Your ${runs.length} run${runs.length>1?'s':''} imply ${fmt(E,2)} metres per second and you said ${fmt(v,2)}. The camera at the far end caught ${fmt(d.v2,2)}, so your reading was ${fmt(100*Math.abs(E-d.v2)/d.v2,1)} percent off the real thing — gate wobble, not an error in the physics. The momentum ledger balanced. The kinetic energy did not: only ${fmt(100*k1/k0,0)} percent of it survived.`,true);}
+    else env.msg(`${fmt(v,2)} does not match what your own readings say, which is ${fmt(E,2)}. Total momentum in is ${d.m1} × ${fmt(mean(runs.map(x=>x[0])),2)} ${d.u2<0?'−':'+'} ${d.m2} × ${fmt(Math.abs(mean(runs.map(x=>x[1]))),2)}. Subtract ${d.m1} × ${fmt(mean(runs.map(x=>x[2])),2)}, then divide by ${d.m2}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Momentum in = ${d.m1} × ${fmt(d.u1,1)} ${d.u2<0?'− '+d.m2+' × '+fmt(-d.u2,1):'+ '+d.m2+' × '+fmt(d.u2,1)}`,fmt(d.m1*d.u1+d.m2*d.u2,2)],[`Cart 1 leaves with ${d.m1} × ${fmt(d.v1,2)}`,fmt(d.m1*d.v1,2)],[`Left for cart 2`,fmt(d.m2*d.v2,2)],[`Divide by ${d.m2}`,fmt(d.v2,2)+' m/s'],['Kinetic energy kept',fmt(100*(KE(d.m1,d.v1)+KE(d.m2,d.v2))/(KE(d.m1,d.u1)+KE(d.m2,d.u2)),0)+'%']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.8));
+      const y=h*0.76,tt=t<0?0:t,HIT=1.0;
+      const pa=tt<HIT?d.u1*(tt-HIT):d.v1*(tt-HIT),pb=tt<HIT?d.u2*(tt-HIT):d.v2*(tt-HIT);
+      const ends=[0,-d.u1,-d.u2,d.v1*(END-HIT)],cam=camera(w,Math.min(...ends),Math.max(...ends),{pad:64,maxScale:22}),mid=cam.x(0);
+      label(ctx,d.m1+' kg at '+fmt(d.u1,1),12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,d.m2+' kg at '+fmt(d.u2,1),12,36,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,'runs '+runs.length,12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      trackSym(ctx,10,w-10,y);
+      const g1=Math.min(cam.x(-Math.max(d.u1,Math.abs(d.u2))*0.8),mid-72),g2=mid+Math.max(46,cartW(d.m2)/2+30);
+      gateSym(ctx,g1,y-62,y+6,t>=0&&tt<HIT,'gate 1');
+      gateSym(ctx,g2,y-62,y+6,t>=0&&tt>HIT,'gate 2');
+      ctx.strokeStyle=TOK.line;ctx.lineWidth=1;ctx.setLineDash([4,5]);
+      ctx.beginPath();ctx.moveTo(w-16,y-56);ctx.lineTo(w-16,y+6);ctx.stroke();ctx.setLineDash([]);
+      label(ctx,'no gate',w-10,y-66,{size:10,mono:true,align:'right',color:TOK.muted});
+      const xA=cam.x(pa)-cartW(d.m1)/2-5,xB=cam.x(pb)+cartW(d.m2)/2+5;
+      cartSym(ctx,xA,y,d.m1,TOK.s1,{cap:'1'});
+      if(xB<w+40)cartSym(ctx,xB,y,d.m2,TOK.s2,{cap:'2'});
+      const va=tt<HIT?d.u1:d.v1,vb=tt<HIT?d.u2:d.v2;
+      if(Math.abs(va)>0.05)arrowOut(ctx,xA,y+18,xA+Math.sign(va)*clamp(14+Math.abs(va)*5,14,40),y+18,TOK.s1,2.5);
+      if(Math.abs(vb)>0.05&&xB<w-30)arrowOut(ctx,xB,y+18,xB+Math.sign(vb)*clamp(14+Math.abs(vb)*5,14,40),y+18,TOK.s2,2.5);
+      if(runs.length){const r=runs[runs.length-1];
+        label(ctx,tt<HIT?'gate 1 reads '+fmt(r[0],2):'gate 2 reads '+fmt(r[2],2),w-14,18,{size:11,mono:true,align:'right',color:TOK.coral});}
+      env.st.setCaption(t<0?'The gates read the speeds going in and cart one coming out. Cart two leaves the track unmeasured.':tt<HIT?'Closing. Gate one is reading cart one.':xB>w-30?'Cart two has gone off the end. Nothing measured it.':'Gate two caught cart one on the way out.');},
+    graph(ctx,w,h){
+      const vals=runs.map((_,i)=>estAfter(i+1)),all=vals.concat(isFinite(guess)?[guess]:[],revealed?[d.v2]:[]);
+      const lo=all.length?Math.min(...all):0,hi=all.length?Math.max(...all):1,pad=Math.max(0.25,(hi-lo)*0.8);
+      const g=graph(ctx,w,h,{xl:'runs averaged',yl:'hidden speed (m/s)',xmin:0,xmax:8,ymin:lo-pad,ymax:hi+pad,xstep:2,ystep:niceStep(hi-lo+2*pad,4),ml:52});
+      g.clip();
+      if(isFinite(guess)){g.hline(guess,TOK.coral);}
+      if(revealed)g.hline(d.v2,TOK.s2);
+      if(vals.length>1)g.line(vals.map((v,i)=>[i+1,v]),TOK.s1,{width:2.5});
+      vals.forEach((v,i)=>g.point(i+1,v,TOK.s1,5));
+      g.unclip();
+      if(isFinite(guess))g.tag(0,guess,'you said '+fmt(guess,2),TOK.coral,6,-10);
+      if(revealed)g.tag(8,d.v2,'the camera saw '+fmt(d.v2,2),TOK.s2,-6,14,'right');
+      if(vals.length)g.tag(vals.length,vals[vals.length-1],fmt(vals[vals.length-1],2),TOK.s1,8,-10);}};
+}
+// ---- runner ----
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp8-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp8-progress',JSON.stringify(progress));}catch(e){}}
+let current=null,active=null;
+function renderStrip(){
+  const host=$('#lessons');host.innerHTML='';
+  LESSONS.forEach((L,i)=>{const c=el('button',{type:'button',class:'chip'+(progress[L.id]?' done':''),role:'tab','aria-current':String(current===L.id),id:'tab-'+L.id},el('b',{},progress[L.id]?'✓':String(i+1)),L.title);c.addEventListener('click',()=>{location.hash=L.id;});host.append(c);});
+  const n=Object.keys(progress).filter(k=>LESSONS.some(L=>L.id===k)).length;$('#count').textContent=`${n} of ${LESSONS.length} done`;
+  const cur=$('#tab-'+current);if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+function show(id){
+  const L=LESSONS.find(x=>x.id===id)||LESSONS[0];
+  if(active){active.stop();active=null;}
+  stopNarration();
+  current=L.id;renderStrip();const i=LESSONS.indexOf(L),nSets=L.datasets.length;
+  const ST={gi:0};const dataset=()=>L.datasets[ST.gi];
+  const host=$('#lesson');host.innerHTML='';
+  const stage=el('canvas',{class:'stage',id:'st-'+L.id,'aria-label':L.title+' scene',role:'img'});
+  const gcan=el('canvas',{class:'graph',id:'gr-'+L.id,'aria-label':L.title+' graph',role:'img'});
+  const caption=el('div',{class:'caption',id:'cap-'+L.id});
+  const SAY={hero:L.title+'. '+L.big,try:'Try this. '+L.tryList.join(' '),saw:'What you saw. '+L.saw,rule:'Ideas to use. '+L.say};
+  const goalLab=el('span',{class:'lab',id:'goalcount'}),goalSay=el('span'),goalTxt=el('p',{class:'goaltext',id:'goaltext'});
+  const newBtn=el('button',{type:'button',class:'btn',id:'newgoal'},'New job');
+  const ruleBtn=listenBtn(L.id+'-rule',SAY.rule);
+  const rules=el('div',{class:'rules'},...L.uses.map(u=>el('div',{class:'rule'},el('span',{class:'from'},u.from),el('code',{},u.f))));
+  const hintBtn=el('button',{type:'button',class:'btn',id:'showsteps'},'Show a hint'),stepsOl=el('ol',{class:'steps',id:'steps'});stepsOl.hidden=true;
+  const controls=el('div',{class:'ctrls',id:'ctrls'}),result=el('p',{class:'result',id:'result'});
+  const st={setCaption:t=>{if(caption.textContent!==t)caption.textContent=t;}};
+  const env={ds:dataset,controls,st,
+    msg(text,ok){result.textContent=text;result.dataset.state=ok===true?'right':ok===false?'wrong':'';
+      if(ok===true){progress[L.id]=1;saveProgress();renderStrip();if(narr.auto)narrate('right',SAY_RIGHT);}else if(ok===false&&narr.auto)narrate('nope',SAY_NOPE);}};
+  const hooks=L.make(env);
+  function renderGoal(){goalLab.textContent=`Step 1 · Your job (${ST.gi+1} of ${nSets})`;goalTxt.textContent=dataset().text;goalSay.replaceChildren(listenBtn(L.id+'-goal'+ST.gi,dataset().text));
+    stepsOl.hidden=true;stepsOl.replaceChildren();hintBtn.textContent='Show a hint';result.textContent='';result.dataset.state='';hooks.reset();}
+  newBtn.addEventListener('click',()=>{stopNarration();ST.gi=(ST.gi+1)%nSets;renderGoal();});
+  hintBtn.addEventListener('click',()=>{if(!stepsOl.hidden){stepsOl.hidden=true;hintBtn.textContent='Show a hint';return;}
+    stepsOl.replaceChildren(...hooks.hint().map(([t,v])=>el('li',{},v?t+' = ':t,v?el('b',{class:'v'},v):null)));stepsOl.hidden=false;hintBtn.textContent='Hide the hint';});
+  const bench=el('div',{class:'bench'},
+    el('div',{class:'step'},el('div',{class:'cardhead'},goalLab,goalSay),goalTxt,el('div',{class:'btnrow'},newBtn)),
+    el('div',{class:'step'},el('div',{class:'cardhead'},el('span',{class:'lab'},'Step 2 · Ideas to use'),ruleBtn),rules,el('div',{class:'btnrow'},hintBtn),stepsOl),
+    el('div',{class:'step'},el('span',{class:'lab'},'Step 3 · Your turn'),controls,result));
+  const heroBtn=listenBtn(L.id+'-hero',SAY.hero),tryBtn=listenBtn(L.id+'-try',SAY.try);
+  const autoBtn=el('button',{type:'button',class:'listen',id:'readaloud','aria-pressed':String(narr.auto),title:'Reads each lesson and its job to you when you open it, and speaks the result'},'Read to me: '+(narr.auto?'on':'off'));
+  const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
+  autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
+  host.append(...[
+    i===0?el('div',{class:'card intro'},el('img',{src:'img8/hero.jpg',alt:'A child and a robot beside a long straight track of toy carts, one pair coupled together, another pair flying apart off a spring, and a crash sled nosing into a padded barrier'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
+    el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'What the ledger says'),gcan)),caption,bench),
+    el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
+    el('div',{class:'nav'},i>0?el('button',{type:'button',class:'btn',id:'prev',onclick:()=>{location.hash=LESSONS[i-1].id;}},'← '+LESSONS[i-1].title):el('span'),i<LESSONS.length-1?el('button',{type:'button',class:'btn primary',id:'next',onclick:()=>{location.hash=LESSONS[i+1].id;}},'Next: '+LESSONS[i+1].title+' →'):el('span'))
+  ].filter(Boolean));
+  renderGoal();
+  if(progress[L.id]){result.dataset.state='right';result.textContent='You have passed this one. Try another job to practise.';}
+  active=runSim((ctx,w,h,dt)=>hooks.scene(ctx,w,h,dt),(ctx,w,h)=>hooks.graph(ctx,w,h),stage,gcan);
+  window.scrollTo({top:0,behavior:'auto'});
+  if(narr.auto)autoRead();
+}
+function runSim(drawScene,drawGraph,stage,gcan){
+  const sctx=stage.getContext('2d'),gctx=gcan.getContext('2d');let sw=0,sh=0,gw=0,gh=0,last=0,stopped=false,raf=0;
+  function fit(c,ctx,ratio,minH,maxH){const r=c.getBoundingClientRect();const cw=r.width;const ch=clamp(cw*ratio,minH,maxH);const dpr=Math.min(2,devicePixelRatio||1);c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return[cw,ch];}
+  function fitAll(){[sw,sh]=fit(stage,sctx,0.6,230,400);[gw,gh]=fit(gcan,gctx,0.62,210,340);}
+  fitAll();const ro=new ResizeObserver(()=>fitAll());ro.observe(stage);ro.observe(gcan);
+  function frame(t){if(stopped)return;const dt=last?Math.min(0.033,(t-last)/1000):0.016;last=t;sctx.clearRect(0,0,sw,sh);drawScene(sctx,sw,sh,dt);gctx.clearRect(0,0,gw,gh);drawGraph(gctx,gw,gh);raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);
+  return{stop(){stopped=true;cancelAnimationFrame(raf);ro.disconnect();}};
+}
+
+// ---- boot ----
+function route(){const id=location.hash.replace('#','');show(LESSONS.some(L=>L.id===id)?id:LESSONS[0].id);}
+window.addEventListener('hashchange',route);
+route();
+</script>
