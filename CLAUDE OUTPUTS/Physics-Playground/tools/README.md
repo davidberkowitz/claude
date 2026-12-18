@@ -1,6 +1,6 @@
-# Build tools for Levels 4 and 5
+# Build tools for Levels 4 to 8
 
-Scripts that made and checked the Level 4 and Level 5 images and narration, and that test the finished pages. They write to paths you pass in, so nothing here touches the project unless you point it there.
+Scripts that made and checked the images and narration for Levels 4 through 8, and that test the finished pages. They write to paths you pass in, so nothing here touches the project unless you point it there.
 
 ## What you need
 
@@ -22,6 +22,10 @@ Scripts that made and checked the Level 4 and Level 5 images and narration, and 
 | `level5/find_seeds.js` | Finds the random seeds that make each Level 5 data set teach what its lesson intends, using the page's own generators. |
 | `shots_level4.js page_dir shots_dir` | Screenshots four scenes mid-run and finished, on desktop and a dark 390 px phone, for checking overlapping labels. |
 | `speech.py`, `transcribe.py` | The two Gemini calls the narration builder uses. |
+| `level6/build.py`, `level7/build.py`, `level8/build.py` | Rebuild Levels 6, 7 and 8 from the fragments beside them. Each takes the previous level's page as its shell, so `level8/build.py` needs the Level 7 page on disk. Each rebuild is byte-identical to the published file. |
+| `test_level6.js`, `test_level7.js`, `test_level8.js` | The same learner simulation as `test_level5.js`, for Levels 6, 7 and 8: every job's intended path accepted, the predictable wrong paths refused, narration and all 51 clips checked, and no sideways scroll at 980 or 390 px. |
+| `shots6.js`, `shots7.js`, `shots8.js` | Scene-canvas screenshots after the interaction that matters, in light and dark, at any width: `node shots8.js page_dir out_dir [width]`. |
+| `prompts_level6.json`, `prompts_level7.json`, `prompts_level8.json` | The seven image prompts and the shared style clause for each level, fed to `gen_images.py --prompts`. |
 
 ## Regenerating narration after a wording change
 
@@ -45,4 +49,5 @@ Delete a clip first if its text changed, because the builder keeps clips that al
 
 - **Scripts for Levels 1 to 3.** They were made in an earlier session on a container that no longer exists, and were never saved. Those levels' clips and images are in the repo, but regenerating them needs new scripts.
 - **The Level 4 assembly sources.** The page was assembled from a set of fragments, then patched directly to fix overlapping labels. The published page is the source of truth, and the old fragments would undo those fixes, so they are deliberately left out. Edit `Physics-Playground-L4_Interactive_v1.html` itself.
-- **Level 5 is the other way round.** Its page was never patched by hand, so its fragments in `level5/` are the source of truth. It also takes its page shell, styles and helpers from the Level 4 page, so `build.py` needs that file.
+- **Level 5 is the other way round.** Its page was never patched by hand, so its fragments in `level5/` are the source of truth. It also takes its page shell, styles and helpers from the Level 4 page, so `build.py` needs that file. Levels 6, 7 and 8 follow the same rule, each building on the page before it. Never hand-edit a built page from Level 5 on: change the fragment and rebuild, or the next rebuild silently throws your fix away.
+- **Scripts for Levels 1 to 3 are still missing**, for the reason below. Everything from Level 4 on is here.

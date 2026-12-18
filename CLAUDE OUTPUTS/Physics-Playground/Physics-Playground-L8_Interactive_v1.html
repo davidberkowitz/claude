@@ -634,7 +634,7 @@ function makeCrumple(env){
       ctx.strokeStyle=TOK.coral;ctx.lineWidth=2;const lx=mx+1.5+(mw-3)*clamp(d.F/lim,0,1);
       ctx.beginPath();ctx.moveTo(lx,my-16);ctx.lineTo(lx,my+2);ctx.stroke();
       label(ctx,t<0?'force meter':fmt(peak,1)+' kN',mx+mw+8,my-7,{size:11,mono:true,align:'left',color:TOK.ink});
-      env.st.setCaption(t<0?'Set how long the nose takes to fold, then crash it.':show<=0?'Closing on the barrier.':show<1?`Folding. The cabin is feeling ${fmt(peak,1)} kilonewtons.`:`Stopped. Peak force ${fmt(peak,1)} kilonewtons against a limit of ${d.F}.`);},
+      env.st.setCaption(t<0?'Set how long the nose takes to fold, then crash it.':show<=0?'Closing on the barrier.':show<1?`Folding. The cabin is feeling ${fmt(peak,1)} kilonewtons.`:`Stopped. Average force ${fmt(peak,1)} kilonewtons against a limit of ${d.F}.`);},
     graph(ctx,w,h){
       const g=graph(ctx,w,h,{xl:'crumple time (ms)',yl:'force on the cabin (kN)',xmin:0,xmax:800,ymin:0,ymax:Math.ceil(d.F*3/10)*10,xstep:200,ystep:niceStep(d.F*3,4),ml:48});
       g.clip();

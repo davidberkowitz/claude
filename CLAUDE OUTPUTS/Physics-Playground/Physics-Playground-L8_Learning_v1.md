@@ -1,134 +1,154 @@
-# What I learned building Level 8
+# Level 8: momentum and collisions — how it got built
 
-David Berkowitz · research from Anthropic Claude · images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech · 17 December 2026 · v1
+David Berkowitz · research from Anthropic Claude · images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech · 18 December 2026 · v1
 
 ---
 
 ## Step 1 — The approach, and why
 
-**Level 8 teaches one idea six times: mass times speed, summed across everything involved, is the same after a collision as before.** That is the whole level. Everything else is scaffolding to make you believe it.
+This level's topic was decided before it was built, and not by me. The Level 7 debrief says, in writing, "**Momentum and collisions** was the strong alternative, and I expect it will be Level 8." So the first decision was already made and the honest job was to keep the promise rather than re-litigate it.
 
-The starting point was not the topic. It was the shape of the ladder. Level 7 ended on heat, and heat is where energy goes to stop being countable. Momentum is the opposite: it never goes anywhere, it never degrades, and you can audit it from outside the system. Putting those two next to each other is the point, and the last lesson says so out loud.
+That freed the real question, which was not *what* but *where does it attach*. Level 7's complaint about momentum was that it is a parallel branch of the mechanics in Levels 1 to 5, not a rung above them. That is true if you teach momentum as another formula to plug numbers into. It stops being true the moment you teach it as a **conservation law** and put it next to energy, which the learner has just spent a whole level watching leak away into warm water and cold rooms.
 
-So the first design decision was the first lesson. Lesson 1 is deliberately the Level 7 water-mixing sum wearing different clothes:
+So the spine of Level 8 is one sentence: *one number survives every crash, and it is not the one you just spent Level 7 on.* Everything is built to make that gap visible.
 
-- Level 7: `final temperature = (m1·T1 + m2·T2) ÷ (m1 + m2)`
-- Level 8: `combined speed = (m1·u1 + m2·u2) ÷ (m1 + m2)`
+The lesson order falls out of that spine almost mechanically:
 
-Identical arithmetic. Different quantity. If you did Level 7 you can do Level 8 Lesson 1 in your head, and that free win buys attention for the five harder lessons. Teaching a new topic by handing someone a sum they already own is cheap and it works.
+1. **Stick together** — two carts couple. The arithmetic is deliberately the *same sum* the learner did in Level 7 lesson 1, pouring hot water into cold. Mass stands in for mass, speed stands in for temperature, the heavier side drags the answer toward it. Starting with a sum they have already done once means the new idea is the quantity, not the algebra.
+2. **Bounce apart** — swap magnets for springs. Now the mass you hit decides whether you carry on, stop dead, or come back. This breaks the assumption lesson 1 quietly installed, that colliding things end up travelling together.
+3. **Push apart** — nothing is moving, a spring lets go, and the total is still zero. This is the cleanest possible demonstration that the law is about the *total*, not about any object.
+4. **Make the crash softer** — the crumple zone. The only lesson in the level with a body stake in it.
+5. **Catch it or bounce it** — a sail hit by balls. Bouncing pushes twice as hard as catching. A genuine design decision with a right answer.
+6. **The momentum ledger** — two light gates, a cart that rolls off the end before anything can measure it, and arithmetic that recovers a speed no instrument read.
 
-The second decision was the last lesson. A capstone should make you do something the earlier lessons only promised. So the ledger lesson hides a number: two carts collide, light gates read the speeds going in and the first cart's speed coming out, and the struck cart rolls off the end of the track where nothing measures it. You compute that speed from conservation alone. **Momentum stops being a formula the moment it tells you something no instrument on the bench could.**
+Lesson 6 is the one the level exists for. It is also where Level 5's skill — every reading carries a wobble, so average several runs — comes back and is *required*, not merely available.
 
-The four lessons in between were picked to vary the shape of the answer rather than the shape of the physics: stick (type a number), bounce (choose a mass), recoil (choose a mass, inverse relationship), crumple (choose a time, 1/t curve), sail (choose a mode *and* a number). Six type-ins in a row would be a worksheet.
+## Step 2 — The roads not taken
 
-## Step 2 — What I considered and threw away
+**Two-dimensional collisions** were the obvious expansion and the first thing I cut. Momentum in 2D is where the subject gets beautiful: glancing blows, the right angle between two equal masses after an elastic hit, the vector triangle that closes. It loses because every lesson in the series has to be solvable with a slider and a number box on a 390 px phone. In 2D, the learner's answer is a vector, and typing one in is either two boxes (clumsy) or a drag on a canvas (unreliable at phone size, which the phonics prototype already taught the hard way). You would also need a vector-addition primer that belongs in its own level.
 
-**Rockets.** The obvious momentum showpiece. Thrown out because a rocket is continuous mass flow, which needs calculus or a lie, and the lie (treat the exhaust as one lump) is exactly the recoil lesson with worse scenery. Recoil does the job with two carts and a spring, and you can see both ends of it at once.
+**Angular momentum** — the spinning-skater level — was rejected for a sharper reason. It needs moment of inertia, which is a second mass-like quantity with a different formula for every shape. That is not one new idea, it is two, and the second one is bookkeeping. If angular momentum ever gets built it should be Level 9 or 10, after the linear version is load-bearing.
 
-**Two-dimensional collisions.** Momentum as a vector is the genuinely new idea, and snooker is the perfect motivating example. Rejected on the phone constraint: a 2D collision needs angles, components, and a scene the reader must rotate mentally, on a 358-pixel-wide canvas. One dimension with signs already carries the conservation idea. The sign convention — leftward is negative — is the smallest possible dose of vector thinking and it appears in two lessons.
+**A free sandbox**, a pool table where you set masses and velocities and watch, was the tempting one, and it is the shape most physics demos take. It loses because the entire series is built on a **checkable verdict**. Every level asks for a number, accepts it or refuses it, and explains the refusal. A sandbox has nothing to refuse. You can watch a sandbox for twenty minutes and leave with a feeling rather than a result. The simulation in each lesson here only ever runs *after* the learner has committed to an answer, which is why Run and Crash are separate from Check.
 
-**Impulse as its own lesson.** Force × time deserves a lesson. It got folded into crumple instead, because crumple is impulse with a reason to care. A lesson called "impulse" teaches a definition; a lesson called "make the crash softer" teaches the same definition and also why airbags exist.
+**Energy-first framing** — teach the elastic case as "energy is conserved too" and derive everything from the pair of equations. Rejected because it inverts the point. The level's claim is that energy is the unreliable one. Lesson 6 measures it: across four collisions the kinetic energy kept runs 33, 61, 72 and 90 percent, and no learner could have predicted any of those. Putting energy in the driver's seat for five lessons and then demoting it in the sixth would be a bait and switch.
 
-**Grading the bounce lesson on the mass.** The learner sets the struck cart's mass, so the obvious check is "is the mass right?" I grade the *outcome* instead — does your cart actually leave at the target speed? The numbers say why. For the job where you want the struck cart to leave at 2 m/s, masses from 2.9 to 3.2 kg all land inside tolerance, and that range is asymmetric around the exact answer of 3.0 because the relationship is nonlinear. Grading the mass would mean inventing a tolerance on the wrong variable. Grading the outcome needs no invention: the outcome is what the job asked for.
+The pattern is the same one that runs through this whole project: each rejection is "good idea, wrong level," not "bad idea."
 
-**Giving the sail lesson both modes as valid.** Each sail job is built so only one of stick/bounce can reach the target at any whole number of balls. That was a choice with a cost — it makes the lesson a puzzle rather than an exploration — but the payoff is that the learner must reason about the factor of two before touching the slider, instead of discovering it by scrubbing.
+## Step 3 — How the pieces connect
 
-## Step 3 — How the pieces fit
+The page is not written. It is **assembled**, and that is the most important structural fact about it.
 
-The level is six fragments and a build script, and the order matters:
+`tools/level8/build.py` opens the *Level 7 page* and uses it as a shell. It slices out the helper functions and the narration engine, swaps `audio7` for `audio8` in one string, rewrites the title, the layout comment and the footer, then concatenates five fragments in a fixed order:
 
 ```
-data8.js      the physics: stickV, elA, elB, collide, gateRead
-lessons8.js   the words and the numbers, one object per lesson
-makers8a.js   controls, drawing helpers, lessons 1 to 3
-makers8b.js   lessons 4 to 6
-runner8.js    the page: tabs, routing, narration wiring, progress
-build.py      lifts the shell out of the Level 7 page and staples these in
+data8.js      pure physics, no DOM: stickV, elA, elB, collide, gateRead, KE
+lessons8.js   the words: titles, big ideas, what each lesson uses, the four datasets, the hint ladder, the payoff
+(narration)   lifted whole from Level 7, one string changed
+makers8a.js   the scene builders for lessons 1 to 3
+makers8b.js   the scene builders for lessons 4 to 6
+runner8.js    the page shell, routing, controls, verdict plumbing
 ```
 
-`build.py` is the load-bearing piece. It opens the published Level 7 file, cuts out two slices by marker — the helpers from `'use strict';` to `// ---- data`, and the narration block from `// ---- narration` to `// ---- small controls ----` — swaps `audio7` for `audio8`, replaces five strings in the head, and writes the result. **The Level 8 page has never been hand-edited.** Every change in this session went into a fragment and came through the builder, which is how I can say the file on disk matches its sources: I rebuilt and compared, twice.
+The ordering is a dependency chain, not a filing preference. `lessons8.js` calls `stickV` and `collide` at module scope to compute its own targets, so `data8.js` must come first. `makers8*.js` read the dataset objects `lessons8.js` built. `runner8.js` reads everything.
 
-Inside a lesson, the contract is four functions:
+The thing worth copying from this arrangement is that **the answer and the question come from the same line of code**. A dataset in `lessons8.js` is written as the physical setup only — two masses, two speeds — and the target is computed by `.map()` calling the same function the page's simulation calls. There is no second copy of the right answer to drift out of date. Change a mass and the prose, the target, the hint ladder and the animation all move together.
 
-```js
-make(env) → { reset, scene(ctx,w,h,dt), graph(ctx,w,h), hint() }
-```
+The other connective tissue is the `uses` array on each lesson, which shows on screen as a list of the facts this job needs and where each came from: `Idea`, `Lesson 1`, `Lesson 2`, `Level 5`, `Level 7`. That array is the ladder made visible. Lesson 6 names Lesson 1 and Level 5 in the same breath, which is the whole pedagogical claim of the level sitting in four lines of data.
 
-`env` hands you `ds()` (the current dataset), `controls` (a DOM node to hang inputs on), `st.setCaption`, and `msg(text, ok)`. That is the whole interface. It has survived four levels unchanged, which is the strongest evidence I have that it was cut in the right place.
+## Step 4 — Tools and why those
 
-The scene and the graph are deliberately not the same picture. The scene shows one run. The graph shows the whole space the run lives in — every mass you could have picked, every crumple time, every number of balls. The scene tells you what happened; the graph tells you why that was the answer and what the other answers would have been. In the bounce lesson the graph is the lesson: one curve crosses zero at exactly equal mass, and once you have seen that crossing you cannot unsee it.
+**Playwright, driving a real Chromium, playing the learner.** Not unit tests. `tools/test_level8.js` opens the page, walks all 24 jobs, and for each one types the right answer, the half-sum, the sign-flipped answer, something far too light and something far too heavy, and records what the page said to each. That is roughly 75 verdicts. Unit-testing `stickV` would prove arithmetic nobody doubted. Testing the *refusals* proves the thing that actually breaks, which is a tolerance so loose that a wrong answer passes or so tight that the slider cannot land on the right one.
 
-## Step 4 — Tools, and why these
+**A seeded RNG, not `Math.random`.** `data8.js` implements a small mulberry-style generator and derives each light-gate reading from `(seed × 769 + k × 6151)`. The learner and the test therefore see the *same* 2 percent wobble on the same run number. Without that, lesson 6 would be untestable, because the correct answer would differ every page load.
 
-**Canvas, not SVG or a chart library.** Six scenes, six graphs, all animating at 60 frames a second in one page, no external resources. Canvas redraws the world each frame from plain numbers; SVG would mean reconciling a DOM tree per frame, and a chart library would add a dependency the artifact format cannot fetch anyway.
+**Gemini Nano Banana 2 for the seven illustrations**, driven from `tools/gen_images.py` with the prompts and a shared style clause in `tools/prompts_level8.json`. The style clause is one string reused across all seven, which is why the set looks like a set. It also says "no text, no letters, no numbers, no equations" — image models put garbled pseudo-equations into anything that looks like a physics scene unless you forbid it explicitly.
 
-**Playwright for grading, not unit tests.** A unit test on `stickV(2,3,1,0) === 2` proves the arithmetic and nothing about the lesson. The suite I actually run drives the real page: it types answers, moves sliders, clicks the segmented control, reads what the page says back, and checks the verdict. That is the only way to catch the class of bug where the physics is right and the page refuses it anyway.
+**Gemini TTS with a transcription round-trip** for the 51 narration clips: speak it, transcribe it back, compare the transcript to the script. This catches a wrong word. It does not catch a flat or mangled reading, and the limits of that check are in the "not done" section below, where they belong.
 
-**Seeded noise, not live randomness.** `rng(seed)` is a mulberry32, so job 1 of the ledger lesson shows the same gate readings to every learner and to the test. Without that, a flaky tolerance would fail one run in twenty and I would never reproduce it.
+**Python for the build, JavaScript for the page, Playwright for the test.** The build is string surgery on an existing HTML file, which Python does without ceremony. Had I made the build a Node script it would have been the same work; had I made it a templating system it would have been more work and a new thing to learn for whoever reads it next.
 
-**Gemini for images and narration, with the words extracted from the running page.** `extract_texts.js` opens the built page in a browser and reads `LESSONS` out of it. The narration cannot drift from the screen because it is generated *from* the screen. Then every clip is transcribed back and compared with its script.
+## Step 5 — The tradeoffs
 
-## Step 5 — The trades
+**One dimension, no friction.** The word "friction" appears nowhere in the Level 8 source. Every cart rolls forever. This is the single biggest simplification and it is the right one: friction would make every answer approximate and would hide the exact conservation the level is about. The cost is that the learner is being shown an idealisation without being told, which Level 5 spent a whole level teaching them to distrust.
 
-**Six lessons, not ten.** Level 1 had ten because each was a single idea with no arithmetic. Level 8 lessons each carry a conservation argument plus a calculation plus a graph to read. Six is already a long sitting. What got cut: two-dimensional collisions, the centre of mass, and rocket thrust. The level is narrower than the topic.
+**Perfect sticking and perfect bouncing as the two endpoints, with the messy middle quarantined in lesson 6.** `collide(m1,u1,m2,u2,e)` takes a coefficient of restitution and handles every case, so the engine could have used real restitution everywhere. It does not, because five lessons with a third free parameter would be five lessons about tuning a parameter. Lesson 6 introduces `e` as 0.4, 0, 0.7 and 0.9 and never names it, which is deliberate: the point is that you *cannot tell* from the outside, so giving the quantity a name would spoil it.
 
-**Idealised bouncing in the sail lesson.** The balls bounce straight back at the same speed, so the sail collects exactly twice the momentum. In reality a ball bouncing off a cart that is already moving comes back slower, and the factor is less than two. I chose the clean version because the factor of two is the entire point and the correction would bury it. The lesson text says the balls "bounce straight back", which is true of the model and is the only hedge I give.
+**Per-lesson tolerances, chosen by hand, not globally.** Lesson 1 takes 0.05 absolute, because the answers are small numbers around 1 or 2. Lessons 3 and 5 take 4 percent, lesson 4 takes 5 percent, lesson 6 takes 8 percent. Lesson 6 is loosest because the learner's answer comes from averaging four noisy gate readings, and a tight tolerance would punish them for the noise the lesson is teaching them to expect. The cost of hand-tuning is that there is no single rule to point at, and a new lesson needs a judgement call.
 
-**Live hints.** Tap Show a hint in the bounce lesson and the first two lines describe *your current slider setting*, not the answer — only the last line gives the answer away. That is more useful and also more confusing: a learner who taps the hint, changes the slider, and taps again sees different numbers. I kept it because a hint that ignores what you just did is not a hint.
+**"Only one of the two choices can hit the target."** In the sail lesson the prose says this outright, and the test verifies it by sweeping every ball count from 1 to 12 in the other mode and checking that none lands inside tolerance. That sentence costs the learner the pleasure of discovering it. It buys a lesson that cannot be passed by fiddling, which matters more.
 
-**Eight runs maximum in the ledger lesson.** Averaging more runs tightens your estimate, and the honest limit is "as many as you like". I capped it at eight because past that the lesson becomes a clicking exercise and the gate wobble is already down to about 2 percent.
+**The ledger is checked against the learner's own readings, not against the hidden truth.** This is the subtlest decision in the level and the one I would defend hardest. The struck cart's real speed is sitting right there in the dataset. Checking against it would be easy and would be wrong, because it would mark a learner down for noise in the gates rather than for an error in their reasoning. So `check` recomputes the answer from the readings that were actually shown and compares against that. Across the four datasets the gap between the two comes to 0.4, 0.5, 1.0 and 1.9 percent, which is exactly the wobble, which is the lesson.
 
 ## Step 6 — The mess
 
-This is where the real learning lives, so I am not hiding any of it.
+**This debrief is late, and that is the mess.** Level 8's page, images, audio, build script and test harness all went in with commit `ba5e971`. The pattern from Levels 4 through 7 is that the level lands and the debrief follows in the next commit — `58e1c4c`, "Add the Level 7 learning debrief", is right there in the log. Level 8 never got that second commit, because the session building it hit an API error and stopped. The level shipped. The explanation of it did not, and for three weeks Level 8 was the only level in the project with no account of itself.
 
-**The ledger lesson was nearly graded against the truth.** My first instinct was the obvious one: the learner computes the hidden speed, I compare it to the number the physics engine actually used, pass within 10 percent. I built a throwaway script to check what a *correct* learner would experience, and it bit me. With 2 percent noise on each gate reading, a single run of the hardest job recovers the hidden speed to within about 15 percent of the real value — worse than the tolerance. A learner who did everything right would be told they were wrong, one time in several, for noise they could not see. The fix was to grade against the learner's *own averaged readings*, not the hidden truth: the lesson now checks that your arithmetic on your data is right, and a camera at the far end tells you afterwards how close your data got you to reality. This is exactly the mistake I made in Level 6 with the battery lesson, caught the same way, fixed the same way. **Grade the learner on what they can observe, never on what you hid from them.**
+Two things made that recoverable rather than fatal:
 
-**The velocity arrows drew on top of the cart labels.** First pass, the "2.00 m/s" speed labels and the mass caption "2 kg" both sat above the rail, and when two carts coupled they overlapped into "2/00 m/s" — you can see it in the first screenshot I took. The fix was structural: mass captions go above the carts, velocity arrows and their numbers go below the rail. Nothing competes for the same strip of pixels.
+1. **The build is byte-reproducible.** `python3 tools/level8/build.py /tmp/out.html` and `cmp` against the published file gives a byte-for-byte match. That one fact means the fragments in `tools/level8/` are the truth, not a stale copy, and anything this document says about how the page was made can be checked against running code.
+2. **The test harness survived with the level.** Re-running `test_level8.js` reproduces all 24 jobs and 75 verdicts in about a minute, so "does it still work" is a question with an answer, not an opinion.
 
-**Every cart scene walked off the edge of the canvas.** The scenes were drawn with a fixed pixels-per-metre scale and a fixed centre. That is fine until the recoil lesson fires a light cart off at 6 m/s and it leaves the frame before the animation ends, or the ledger's struck cart needs to be visible *and* then roll off-screen on cue. I wrote a little `camera(w, lo, hi)` helper that maps the whole span of a run — its leftmost and rightmost reach — onto the canvas with a margin, so the scale adapts to the run. The ledger lesson is the exception that proves it: there the struck cart is *supposed* to leave, so its end point is left out of the camera's span deliberately.
+The project has form for the opposite case, and it is worth putting next to this one. Level 4's page was hand-patched after assembly to fix clipped block labels (commit `477037f`). Its fragments were therefore deliberately *not* committed, because replaying them would silently undo the fix. Level 4 is the level you cannot rebuild. Levels 5 through 8 are the ones you can, and the difference is entirely whether anyone ever edited the output instead of the input.
 
-**The sail read as a dark post, not a sail.** I drew it as a thin bar to the left of the cart. On the phone it looked like a flagpole with no flag. Twice-widened and re-centred over the cart, with horizontal batten lines, before it read as a sail. The ball machine had the same problem — a plain rounded rectangle looked like a second cart — so it got a hopper of waiting balls on top and a stubby barrel, which is the smallest set of marks that says "this thing fires things".
+The other recorded dead ends in this project are the two "Remove the superseded draft" commits around Level 3, where an alternative version was built, judged worse, and deleted rather than left in the tree to confuse the next reader. Deleting your own work is underrated.
 
-**The crumple nose folded invisibly.** The concertina fold was five tiny segments that, at the speed the animation runs, looked like a flat line twitching. I cut it to four larger folds with a growing amplitude, and moved the car's own "1200 kg at 10 m/s" caption up into the readout column because it was colliding with the force meter along the bottom.
+## Step 7 — Pitfalls, if you build something like this
 
-**A silent `reduced is not a function`.** The Level 7 shell defines `reduced` as a *constant* — `matchMedia(...).matches` — but I had written `reduced()` as a call in all six scenes, copying a pattern from somewhere that no longer existed. The page threw on every animation frame. It did not crash the page because the throw was inside a `requestAnimationFrame` callback, so the scenes simply never animated and the console filled with the same line forty times. One `sed` fixed all six. The lesson: a function-vs-value mismatch fails loudly only if you read the console, which is why the test suite now counts page errors and fails on any.
-
-**Doubled `=` in the stick hint.** A hint line read `Total = = 6.00 kg m/s` because the template already had an `=` and the shell's hint renderer adds its own. Small, cosmetic, caught only by actually reading the rendered hint in a screenshot rather than trusting the test's "5 hint lines present" count. A test that counts things is not a test that reads them.
-
-## Step 7 — Pitfalls for next time
-
-- **The test page is a copy, not a symlink to the source.** `make_test_page.py` writes a fresh `index.html`. If you edit a fragment, rebuild the page, but forget to rebuild the *test* page, you test the old bytes and get identical screenshots that fool you into thinking your fix did nothing. Rebuild the test page after every single build. I have now been caught by this on two separate levels.
-- **Assert on every string replacement.** Every `rep(a, b)` in the build and patch scripts asserts the pattern appears exactly once. The one time I skipped it on an earlier level, a `sed` silently matched zero times and I debugged a "broken" page for three screenshots. An assertion that fires on 0 or 2 matches is three characters of insurance against an hour of confusion.
-- **A passing test suite is necessary, not sufficient.** All 88 verdicts were green while the sail still looked like a flagpole and the arrows still overlapped. The suite checks that the physics grades correctly; it cannot check that the picture is legible. Look at the 390-pixel dark screenshots with your own eyes before you believe you are done.
-- **Set tolerances from what the measurement can support, never from what looks tidy.** 10 percent looked like a reasonable round number for the ledger lesson. The noise analysis said a correct learner needs 8 runs to reliably beat it on one run. Every tolerance in this level was set by simulating a correct learner first and reading the worst case off the result.
+- **Find the wrong answer your learner will actually give, and make the page refuse it by name.** The two predictable wrong answers in lesson 1 are the plain average of the two speeds, and the right magnitude with the wrong sign when one cart comes the other way. The test has a named check for each (`halfwayTrap`, `signTrap`) because a page that only knows "right" and "not right" teaches nothing on the second attempt.
+- **Sign conventions will eat you.** Leftward is negative, and it has to be negative in the prose, in the dataset, in the arrow the canvas draws and in the caption after the run. One of those disagreeing is a bug you will chase for an hour and the learner will never report, because they will just assume they are bad at physics.
+- **Never hand-edit the output.** Level 4 is the cautionary tale. The moment you patch the built file, the build script becomes a weapon pointed at your own work.
+- **A tolerance is a pedagogical decision, not a constant.** Ask what noise the learner is being asked to tolerate, and set it to just outside that.
+- **Transcribing speech back is a word check, not a quality check.** It will not hear a flat reading, a wrong emphasis, or "kg" read as "kay gee". Budget time for a human to actually listen, and if nobody has, say so.
+- **Average force wearing the word "peak".** See below. It is the kind of error that passes every test you wrote because you wrote the tests.
 
 ## Step 8 — What an expert notices
 
-A beginner builds the six lessons. An expert notices they are the **same lesson's skeleton six times** and builds the skeleton once. The `make(env)` contract, the seeded RNG, the camera helper, the shared graph — none of these are physics, they are the machine that lets six physics lessons share one page without six copies of the plumbing. The expert spends the first hour on the machine and the next five filling it, and the machine is why Level 8 took a session instead of a week.
+**A beginner teaches momentum. An expert teaches the gap between momentum and energy.** Lesson 6 computes the kinetic energy kept in each collision — 33 to 90 percent across four cases — purely so the learner can see that the number is real, is measurable, and predicts nothing. Momentum balances every time. That contrast is not a footnote to the level, it is the level, and it is why momentum had to come *after* heat rather than before.
 
-An expert also notices the **grading philosophy is the real curriculum**. A collisions page that grades "did you get the engine's number" teaches the student to reverse-engineer the engine. A page that grades "is your arithmetic on your data correct, and here is how reality compares" teaches the student what a conservation law actually buys you: a prediction you can check against an instrument you did not have. The physics is in the formulas; the *pedagogy* is in what you choose to compare the answer to.
+**A beginner tests that the right answer passes. An expert tests that the wrong ones fail.** Of the roughly 75 verdicts the harness collects, the large majority are deliberate wrong answers. The right-answer tests confirm arithmetic. The wrong-answer tests are the ones that have ever caught anything.
 
-And an expert notices the **ladder has a spine**. Lesson 1 is Level 7's sum. The crumple curve is Level 7's insulation curve. The ledger's "average several noisy runs" is Level 5's whole subject. The last lesson's closing line hands off to the heat where the energy went — back to Level 7. The levels are not a stack of topics; they are one argument, and each rung quotes the one below it on purpose.
+**A beginner computes the answer twice.** Once in the prose and once in the simulation, and swears to keep them in sync. An expert makes the prose read the simulation's own function, so drift is structurally impossible.
 
-## Step 9 — Portable lessons
+**An expert notices what a lesson quietly installs.** Lesson 1 teaches the coupling sum, and in doing so teaches the false belief that things that collide travel on together. Lesson 2 exists as much to remove that belief as to teach bouncing. Every lesson leaves a residue; the next one's first job is to clean it up.
 
-- **Teach the new thing with a sum they already own.** The single best move in this level was making Lesson 1 arithmetically identical to a lesson they had already passed. It costs you nothing and it converts a scary topic into "oh, I can already do this". This generalises to any explanation: find the thing the audience already knows that has the same shape, and start there.
-- **Build the jig before the parts.** Whenever you are about to make six (or three, or twenty) of something that vary along one axis, the cost of the shared harness is paid back by the second copy. The temptation is to build the first one fully and then copy-paste; the discipline is to build the first one *as* the harness.
-- **Grade on the observable.** Far beyond physics: any evaluation that scores against hidden ground truth punishes correct process for noise the subject cannot control. Score the process on the inputs the subject actually had, and reveal the truth as feedback, not as the gate.
-- **Your green checkmark covers the axis you tested and no other.** The test proved the physics. It said nothing about legibility, and legibility was where every remaining bug lived. Know which axis your automated check covers, and put human eyes on the axes it does not.
+**An expert recognises the same sum in new clothes.** The whole reason lesson 1 is the mixing-water sum is that transfer is the hardest thing to teach and the cheapest thing to engineer, if you are willing to pick your examples for structural similarity instead of topical variety.
+
+## Step 9 — What carries to other work
+
+- **Make the artefact rebuildable, and prove it with `cmp`.** A build that reproduces the shipped file byte for byte converts "I think this is how it was made" into a fact. It is also the only defence against the slow drift that killed Level 4's reproducibility.
+- **Derive the expected result from the same code that produces it.** Two copies of a number in a system are one copy and one future bug. This applies to pricing pages, report headlines and test fixtures as much as to physics lessons.
+- **Build on the previous deliverable rather than a template.** Level 8's shell *is* Level 7's page. There is no abstraction layer, no shared component library, no versioned design system — and consequently no gap between what the system can express and what the last thing actually looked like.
+- **Test the refusals.** In any system that judges user input — a form, a quiz, a linter, a credit check — the behaviour that matters is what it does when the input is wrong. That is also the behaviour nobody writes tests for.
+- **When a session dies mid-task, the recoverable part is whatever you committed and whatever can be re-run.** This debrief exists because the fragments and the test harness were both in the tree. Everything that lived only in a conversation is gone.
+- **Say the simplification out loud.** A frictionless track is the right choice and an unmentioned frictionless track is a small lie.
 
 ---
 
-**Artifacts shipped this session**
+## What was made
 
-- `Physics-Playground-L8_Interactive_v1.html` — the Level 8 page (momentum and collisions, six lessons with narration). Published at https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD
-- `Physics-Playground-L8_Learning_v1.md` — this debrief
-- `Physics-Playground-L8_Narration-Manifest_v1.json` — the 51 clip scripts
-- `img8/` (7 illustrations), `audio8/` (51 narration clips)
-- `tools/level8/` (the six fragments and `build.py`), `tools/prompts_level8.json`, `tools/test_level8.js`, `tools/shots8.js`
-- The Level 7 page gained a forward link to Level 8 (republished as Version 2)
+| File | What it is |
+|---|---|
+| `Physics-Playground-L8_Interactive_v1.html` | The level, 82 KB, self-contained, assembled not written |
+| `Physics-Playground-L8_Narration-Manifest_v1.json` | Every clip and the exact words it speaks |
+| `tools/level8/` | Five fragments and `build.py`, which reproduces the page byte for byte |
+| `tools/test_level8.js` | 24 jobs, ~75 verdicts, narration checks, overflow checks at 980 and 390 px |
+| `tools/shots8.js` | Scene-canvas screenshots in light and dark at any width |
+| `tools/prompts_level8.json` | The seven image prompts and the shared style clause |
+| `img8/`, `audio8/` | Seven illustrations, fifty-one narration clips |
 
-**What is not done, honestly**
+Published at `claude.ai/artifact/N463SnozdnDcpWpHPRxChD`. Level 7 was republished with a forward link to it.
 
-The layout guard script the house style names (`html_layout_guard.mjs`) still does not exist in this container, so it has never run on any level; the four gates were checked by the browser test suite and by eye instead, as on every level before this. **Nobody has listened to a single Level 8 narration clip by ear** — all 51 were verified only by transcribing them back and comparing text, and the lowest-scoring clip (`sail-goal1`, 0.835) differs from its script only in unit abbreviations the transcriber invents, not in anything misread, but a machine checked that, not an ear. The idealised bounce in the sail lesson (balls return at full speed) is a model, not reality, and the page does not flag it as one. And the collisions are all one-dimensional: a learner who finishes Level 8 can audit a head-on crash but has never seen momentum behave as a vector in a plane, which is the next real rung and is not built.
+## What is not done
+
+**Nobody has listened to a single one of the fifty-one narration clips.** They were checked by transcribing each one and comparing it to the script, which catches a wrong word and would not catch a flat reading. No child, and no adult, has used this page. Every claim here about whether the lessons teach anything is my judgement.
+
+**The crumple lesson still treats the force as flat.** `forceN()` is `mass × speed ÷ crumple time`, which is the *average* force over the stop. The caption after a crash used to call that a "Peak force", which was wrong: in a real crumple the peak is substantially higher than the average, and the shape of the force curve is most of what crash engineering is about. That one string in `makers8b.js` now reads "Average force" and the page was rebuilt. The deeper simplification stands — the lesson models a constant-force stop, and a learner who takes the number as the worst thing the cabin felt will be under-estimating it.
+
+**The published artifact has not been updated.** The repository and `claude.ai/artifact/N463SnozdnDcpWpHPRxChD` now differ by that one caption. Republishing is a manual step.
+
+**The track has no friction, nothing is said about that, and nothing rotates.** Carts roll forever, coupling is instantaneous, the sail's balls arrive as discrete lumps of momentum with no spin, and every collision is head-on. Level 5 exists to teach the learner to distrust exactly this kind of idealisation, and Level 8 does not flag its own.
+
+**The gate noise is a pure 2 percent Gaussian with no bias.** Real light gates have systematic error as well as random error, and averaging does nothing about the systematic part. The lesson teaches "average several runs and the wobble shrinks", which is true of the model and only half true of the instrument.
+
+**The layout guard (`html_layout_guard.mjs`) does not exist in this container and has not been run on Level 8.** Its job is partly covered by the browser checks — no horizontal overflow and no element escaping the scene canvas at 360, 390, 414, 540, 699, 700, 720, 759, 760, 820, 980 and 1280 px in both colour schemes, no console errors, no failed requests — and partly not covered at all.
