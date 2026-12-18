@@ -83,3 +83,43 @@ Before building anything I rebuilt Level 8 with its own script and compared byte
 When a new topic looks like two ideas, ask whether you can fix one of them in place. Fixing the shape of the object turned "moment of inertia" from a catalogue into a sum. That trick works anywhere a subject has a heavy bookkeeping part: hold the bookkeeping still and teach the idea.
 
 And when you plan a series, write the "if ever built" notes in each debrief. This level took ten minutes to choose because two earlier debriefs had already done the thinking.
+
+---
+
+## What was made
+
+| File | What it is |
+|---|---|
+| `Physics-Playground-L9_Interactive_v1.html` | The level, 78 KB, self-contained, assembled not written |
+| `Physics-Playground-L9_Narration-Manifest_v1.json` | All 51 clips and the exact words each one speaks |
+| `tools/level9/` | Five fragments and `build.py`, which takes the Level 8 page as its shell and reproduces this page byte for byte |
+| `tools/test_level9.js` | 24 jobs, the named wrong paths refused, narration and overflow checks at 980 and 390 px |
+| `tools/shots9.js` | Scene screenshots in light and dark at any width, each one in its solved state |
+| `tools/prompts_level9.json` | The seven image prompts and the shared style clause |
+| `img9/`, `audio9/` | Seven illustrations, fifty-one narration clips |
+
+Verified on the branch: `python3 tools/level9/build.py` and the shipped page have the same md5 at 77,871 bytes; `test_level9.js` passes all 24 jobs with no errors; and there is no horizontal overflow, no element escaping the scene canvas, no console error and no failed request at 360, 390, 414, 540, 699, 700, 720, 759, 760, 820, 980 and 1280 px in both colour schemes.
+
+### Fixed after the first review
+
+- **`shots9.js` was screenshotting two of the six scenes in a failing state.** It drove the slider to a hard-coded 1.2 for `inertia` and 1.4 for `push`, but job 1's answers are 0.5 and 0.5, so the evidence images read "I now 5.76" against "target I 1.00" and "8.40 rad/s" against "target 3.00". It now reads each lesson's own answer out of the page's `LESSONS` data, and counts any scene the page has not marked right, printing `NOT SOLVED` and exiting non-zero. A screenshot of a refused answer is not evidence of anything, and the only reliable guard is to make the script check rather than to remember.
+- **The skater scene was drawn at a fixed metres-to-pixels scale** set by the slider's maximum, so the arms-in state — the one the lesson exists to show — drew at under a quarter of the frame. It now scales to each job's own span, which roughly doubles the settled figure and lets the start fill the frame, so the scene reads as big-then-small the way the physics does.
+- **The `orbit` hint ladder had three lines** where the other five lessons have five or six. It now has five, with the conservation step named explicitly instead of assumed.
+
+## What is not done
+
+**Nobody has listened to a single one of the fifty-one narration clips.** They were checked by transcribing each one and comparing it to the script, which catches a wrong word and will not catch a flat reading. No child, and no adult, has used this page. Every claim about whether the lessons teach anything is judgement, not evidence.
+
+**The level is not published, so Level 8 carries no forward link to it.** Every earlier level in this series was republished with a link to its successor once that successor went live. Level 9 has no artifact URL, so that chain is broken at 8 for the first time. Publishing is a manual step, and the forward link has to follow it.
+
+**Nothing here has a shape.** Every object is point masses on a light frame, which is what keeps moment of inertia a single sum. The price is that a learner finishing Level 9 still cannot work out the moment of inertia of a disc, a hoop or a sphere, and those are the objects the world is actually made of. Rolling — where a body's moment of inertia decides a race down a ramp — is the obvious Level 10 and needs those formulas.
+
+**The pictures spin slower than the numbers say.** `turn()` clamps the drawn spin to ±14 rad/s and then scales it by 0.55, so a wheel labelled 89 rad/s turns at the same visible rate as one labelled 20. The readouts are true; the animation is a cartoon of them.
+
+**The skater is still the smallest of the six scenes**, even after the fix, because its job is to end up small. That is the physics, but it means the lesson is the hardest to read at phone width, and it is the one most worth redrawing if anyone revisits this level.
+
+**The orbit lesson never says "torque-free".** It teaches that speed × distance holds because nothing twists the orbit, which is true, and it quietly treats the sun as nailed in place. It also works in speed × distance rather than angular momentum per kilogram, so the connection to the other five lessons is made in words and not in the arithmetic on screen.
+
+**The tachometer noise is a pure 2 percent Gaussian with no bias.** Real instruments have systematic error as well as random error, and averaging does nothing about the systematic part. The ledger lesson teaches "average several runs and the wobble shrinks", which is true of the model and half true of the instrument.
+
+**The layout guard (`html_layout_guard.mjs`) does not exist in this container and has not been run.** Its job is partly covered by the browser checks listed above and partly not covered at all.

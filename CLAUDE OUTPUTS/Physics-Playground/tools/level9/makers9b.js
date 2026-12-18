@@ -68,7 +68,7 @@ function makeOrbit(env){
     else env.msg(`${fmt(v,2)} does not keep speed × distance fixed. At the first point it is ${d.v1} × ${d.r1} = ${fmt(d.v1*d.r1,0)}. At the second point it has to be the same, so divide by ${d.r2}.`,false);
   }
   return{reset,
-    hint:()=>[[`Speed × distance = ${fmt(d.v1,1)} × ${d.r1}`,fmt(d.v1*d.r1,0)],[`Divide by the new distance ${d.r2}`,fmt(d.target,2)+' km/s'],['Closer or farther?',d.r2<d.r1?'closer, so faster':'farther, so slower']],
+    hint:()=>[[`Speed × distance at the first point = ${fmt(d.v1,1)} × ${d.r1}`,fmt(d.v1*d.r1,0)],['Nothing twists the orbit, so that product is the same everywhere','it cannot change'],['Distance at the second point',d.r2+' M km'],[`Speed there = ${fmt(d.v1*d.r1,0)} ÷ ${d.r2}`,fmt(d.target,2)+' km/s'],['Closer or farther?',d.r2<d.r1?'closer, so faster':'farther, so slower']],
     scene(ctx,w,h,dt){
       ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
       const a=(rmax()+rmin())/2,b=a*Math.sqrt(1-ecc()*ecc()),pad=44;

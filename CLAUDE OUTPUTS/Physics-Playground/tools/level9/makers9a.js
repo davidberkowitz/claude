@@ -102,7 +102,9 @@ function makeSkater(env){
       ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
       if(t>=0)t+=dt*(reduced?MV:1);
       const rr=rNow(),sp=wAt(rr);ang=turn(ang,sp,dt);
-      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/1.7;
+      // scale to this job's own span, not to the slider's maximum, or the arms-in state
+      // — the one the lesson is about — draws at a quarter of the frame and cannot be read
+      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/(Math.max(d.r1,d.ans,r2)*1.08);
       label(ctx,'angular momentum '+fmt(L(),2),12,18,{size:12,mono:true,align:'left',color:TOK.s1});
       label(ctx,'target spin '+fmt(d.target,2),12,36,{size:12,mono:true,align:'left',color:TOK.coral});
       label(ctx,'arms at '+fmt(rr,2)+' m',12,54,{size:12,mono:true,align:'left',color:TOK.muted});
