@@ -98,6 +98,8 @@ And when you plan a series, write the "if ever built" notes in each debrief. Thi
 | `tools/prompts_level9.json` | The seven image prompts and the shared style clause |
 | `img9/`, `audio9/` | Seven illustrations, fifty-one narration clips |
 
+Published at `claude.ai/artifact/YNNwu9FFr1PgKcFJHoWJwA`, as the page plus its seven illustrations and fifty-one clips. Level 8 was rebuilt with a forward link to it, which keeps the chain from Level 1 unbroken.
+
 Verified on the branch: `python3 tools/level9/build.py` and the shipped page have the same md5 at 77,871 bytes; `test_level9.js` passes all 24 jobs with no errors; and there is no horizontal overflow, no element escaping the scene canvas, no console error and no failed request at 360, 390, 414, 540, 699, 700, 720, 759, 760, 820, 980 and 1280 px in both colour schemes.
 
 ### Fixed after the first review
@@ -110,7 +112,7 @@ Verified on the branch: `python3 tools/level9/build.py` and the shipped page hav
 
 **Nobody has listened to a single one of the fifty-one narration clips.** They were checked by transcribing each one and comparing it to the script, which catches a wrong word and will not catch a flat reading. No child, and no adult, has used this page. Every claim about whether the lessons teach anything is judgement, not evidence.
 
-**The level is not published, so Level 8 carries no forward link to it.** Every earlier level in this series was republished with a link to its successor once that successor went live. Level 9 has no artifact URL, so that chain is broken at 8 for the first time. Publishing is a manual step, and the forward link has to follow it.
+**The artifact and the repository can drift apart.** Level 9 lives at `claude.ai/artifact/YNNwu9FFr1PgKcFJHoWJwA` as 59 files — the page plus `img9/` and `audio9/` — and the Level 8 page now carries a forward link to it. Nothing keeps the two copies in step: a change to a fragment here needs a rebuild *and* a re-upload, and only the repository will tell you which is stale.
 
 **Nothing here has a shape.** Every object is point masses on a light frame, which is what keeps moment of inertia a single sum. The price is that a learner finishing Level 9 still cannot work out the moment of inertia of a disc, a hoop or a sphere, and those are the objects the world is actually made of. Rolling — where a body's moment of inertia decides a race down a ramp — is the obvious Level 10 and needs those formulas.
 
