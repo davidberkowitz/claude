@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Build the Level 9 page from the Level 8 shell plus the Level 9 fragments.
+
+The page is never hand-edited: every change goes in a fragment and comes
+through here, so the file on disk always matches the sources beside it.
+"""
+import io, os, sys
+S = os.path.dirname(os.path.abspath(__file__))
+P = os.environ.get('PP_PROJECT') or os.path.dirname(os.path.dirname(S))
+src = io.open(f'{P}/Physics-Playground-L8_Interactive_v1.html', encoding='utf-8').read()
+
+head, script = src.split('<script>\n', 1)
+script = script.rsplit('</script>', 1)[0]
+helpers = script[script.index("'use strict';"):script.index('// ---- data: seeded noise')]
+narr = script[script.index('// ---- narration'):script.index('// ---- small controls ----')] \
+    .replace("const AUDIO_DIR='audio8';", "const AUDIO_DIR='audio9';")
+assert 'audio9' in narr and 'o.mr||20' in helpers, 'shell slices look wrong'
+
+
+def rep(s, a, b):
+    assert s.count(a) == 1, (a[:70], s.count(a))
+    return s.replace(a, b)
+
+
+head = rep(head, '<title>Physics Playground Level 8</title>', '<title>Physics Playground Level 9</title>')
+head = rep(head, '<em>Level 8</em>', '<em>Level 9</em>')
+head = rep(head, '/* level 5 to 8: messy data, meters, circuits, heat and collisions */',
+           '/* level 5 to 9: messy data, meters, circuits, heat, collisions and spin */')
+i0 = head.index('/* Layout:'); i1 = head.index('*/', i0) + 2
+head = head[:i0] + ('/* Layout: a top-down view of something that turns. Sticky lesson strip; each lesson is picture + big idea, '
+                    'then one panel: the spinner on the left and what the ledger says on the right (stacked on a phone), '
+                    'then three steps: your job, the ideas to use, and your own controls with the page\'s verdict. */') + head[i1:]
+f0 = head.index('<p><strong>Physics Playground, Level 8</strong>'); f1 = head.index('</p>', f0) + 4
+head = head[:f0] + ('<p><strong>Physics Playground, Level 9</strong> by David Berkowitz, with research from Anthropic Claude, '
+                    'images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on moment of inertia, '
+                    'spin and the one number that survives a squash. Earlier levels: '
+                    '<a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, '
+                    '<a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, '
+                    '<a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, '
+                    '<a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, '
+                    '<a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, '
+                    '<a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a>, '
+                    '<a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a> and '
+                    '<a href="https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD">Level 8</a>.</p>') + head[f1:]
+
+body = ''.join(io.open(f'{S}/{f}', encoding='utf-8').read() for f in ['data9.js', 'lessons9.js']) \
+    + narr \
+    + ''.join(io.open(f'{S}/{f}', encoding='utf-8').read() for f in ['makers9a.js', 'makers9b.js', 'runner9.js'])
+out = head + '<script>\n' + helpers + body + '</script>\n'
+dest = sys.argv[1] if len(sys.argv) > 1 else f'{P}/Physics-Playground-L9_Interactive_v1.html'
+io.open(dest, 'w', encoding='utf-8').write(out)
+print(f'{dest}  {len(out)} bytes')
