@@ -1,0 +1,850 @@
+<title>Physics Playground Level 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a kitchen bench with a thermometer. Sticky lesson strip; each lesson is picture + big idea, then one panel: the apparatus on the left and what the numbers say on the right (stacked on a phone), then three steps: your job, the ideas to use, and your own controls with the page's verdict. */
+:root{
+  --bg:#f1f4ef; --panel:#ffffff; --panel2:#e9eee9; --ink:#172529; --muted:#55666b; --line:#d2dbd6;
+  --teal:#0e7c73; --amber:#d99a2b; --coral:#dd5f44; --sky:#bfe0e8;
+  --s1:#0a8f80; --s2:#bf6f00; --s1-soft:rgba(10,143,128,.16);
+  --good:#2a8a4a; --bad:#c2452c;
+  --display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --body:"Nunito","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:62ch}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:-18px 0 0 -2px var(--amber),-34px 0 0 -4px var(--teal);margin-left:34px}
+.brand em{font-style:normal;color:var(--muted);font-weight:600;font-size:.9rem}
+.count{font-size:.85rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.lessons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lessons::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.chip b{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.chip.done b{background:var(--good);color:#fff}
+.chip[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-current="true"] b{background:rgba(255,255,255,.25);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.lesson{display:grid;gap:18px}
+.hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:1.1fr 1fr}}
+.hero img{width:100%;max-width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover;background:var(--panel2);display:block}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.big{font-size:1.15rem;color:var(--muted);font-weight:600}
+.hero .txt{display:grid;gap:10px}
+.intro{grid-template-columns:1fr;gap:14px;padding:0;overflow:hidden}
+.intro img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.intro>div{padding:4px 18px 18px;display:grid;gap:8px}
+@media(min-width:700px){.intro{grid-template-columns:1fr 1fr;align-items:center}.intro img{aspect-ratio:4/3;height:100%}.intro>div{padding:18px}}
+
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.panes{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.panes{grid-template-columns:1.25fr 1fr}.panes .gwrap{border-left:1px solid var(--line)}}
+.panes canvas{display:block;width:100%;height:auto;touch-action:none;background:var(--panel2)}
+.stage{cursor:grab}.stage.grabbing{cursor:grabbing}
+.gwrap{display:grid;grid-template-rows:auto 1fr;background:var(--panel)}
+.gwrap .gtitle{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 12px 0}
+.graph{background:var(--panel)!important}
+.caption{padding:8px 14px;font-size:.9rem;color:var(--muted);font-weight:600;border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl .lab,.seg .lab,.data .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ctl input[type=range]{width:min(220px,60vw);accent-color:var(--teal)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+.seg{display:grid;gap:4px}
+.seg .row{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:.92rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.tog[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.hold:active,.btn.hold[data-down="1"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.data{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.data .tw{overflow-x:auto}
+.data table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.data th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.data td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+.data td:first-child{color:var(--muted)}
+.data .empty{color:var(--muted);font-size:.9rem;font-weight:600}
+
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 span{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.card ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.saw{font-size:1rem}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;line-height:1.35}
+.opt[data-state="right"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.opt[data-state="wrong"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.why{font-size:.95rem;color:var(--muted);font-weight:600;min-height:1.4em}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:.85rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+/* formula bench */
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.k.line{width:16px;height:3px;border-radius:2px;background:var(--s2)}
+.k.ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--s2)}
+.bench{display:grid;border-top:1px solid var(--line)}
+.bench .step{padding:12px 14px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+.bench .step:last-child{border-bottom:0}
+.bench .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.words{font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.4vw,1.5rem);font-weight:700;background:var(--panel2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--ink);border-bottom:3px solid var(--s2);padding:0 3px}
+.short{font-size:.88rem;color:var(--muted);font-weight:600}
+#fit{width:100%;max-width:440px;accent-color:var(--s2)}
+.fitmsg{font-size:.92rem;font-weight:800;color:var(--muted)}
+.fitmsg[data-state="good"]{color:var(--good)}
+.predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.predrow input{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.unit{font-weight:800;color:var(--muted);margin-right:6px}
+.work{font-family:var(--mono);font-size:.95rem;min-height:1.3em}
+.result{font-weight:700;min-height:1.4em}
+.result[data-state="right"]{color:var(--good)}
+.result[data-state="wrong"]{color:var(--bad)}
+/* narration */
+.listen{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--panel2);color:var(--teal);padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;justify-self:start;white-space:nowrap;flex:0 0 auto}
+.listen svg{flex:0 0 auto}
+.listen[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sayhint{font-size:.8rem;color:var(--muted);font-weight:600}
+/* level 4: goal, rules, steps, setting */
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:8px 12px;min-width:0}
+.rule .from{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rule code{font-family:var(--mono);font-weight:700;font-size:.95rem;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-family:var(--mono);font-size:.9rem}
+.steps li{padding-left:.2em;overflow-wrap:anywhere}
+.steps .v{color:var(--teal)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.setrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:6.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
+.goaltext{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* level 5 to 7: messy data, meters, circuits and heat */
+.ctrls{display:grid;gap:10px}
+.rrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rrow .lab{min-width:9.5em}
+.rrow input[type=range]{width:min(300px,80vw);accent-color:var(--s2)}
+.rrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.val{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:.88rem;margin:0}
+.stat b{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.rule code{white-space:normal;overflow-wrap:anywhere;font-size:.9rem}
+.scroll{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.scroll table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.scroll th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:5px 10px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.scroll td{padding:3px 10px;border-top:1px solid var(--line)}
+.scroll tr.bad td{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="top">
+      <div class="brand"><i></i>Physics Playground <em>Level 7</em></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
+  </div>
+  <section class="lesson" id="lesson" aria-live="polite"></section>
+  <footer>
+    <p><strong>Physics Playground, Level 7</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on heat, temperature and where the energy goes. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, <a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a> and <a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a>. Next: <a href="https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD">Level 8</a>, where the energy turns into a collision.</p>
+    <p>Your progress is saved only on this device.</p>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k));}return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+let TOK={};function readTokens(){const cs=getComputedStyle(document.documentElement);TOK={};for(const k of['bg','panel','panel2','ink','muted','line','teal','amber','coral','sky','s1','s2','s1-soft','good','bad'])TOK[k.replace('-soft','Soft')]=cs.getPropertyValue('--'+k).trim();}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- controls ----
+function slider(parent,{id,label,lo,hi,min=0,max=1,step=0.01,value,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value});
+  parent.append(el('div',{class:'ctl'},el('label',{class:'lab',for:id},label),inp,el('div',{class:'ends'},el('span',{},lo),el('span',{},hi))));
+  inp.addEventListener('input',()=>onInput(+inp.value));return inp;
+}
+function seg(parent,{id,label,options,value,onChange}){
+  const row=el('div',{class:'row',role:'group','aria-label':label});
+  const btns=options.map(o=>{const b=el('button',{type:'button',id:id+'-'+o.v,'aria-pressed':String(o.v===value)},o.l);b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onChange(o.v);});return b;});
+  row.append(...btns);parent.append(el('div',{class:'seg'},el('span',{class:'lab'},label),row));
+  return {set(v){btns.forEach(x=>x.setAttribute('aria-pressed',String(x.id===id+'-'+v)));}};
+}
+function button(parent,label,onClick,{primary=false,id}={}){const b=el('button',{type:'button',class:'btn'+(primary?' primary':''),id:id||('b-'+label.replace(/\W+/g,'-').toLowerCase())},label);b.addEventListener('click',onClick);parent.append(b);return b;}
+function toggle(parent,{id,label,checked=false,onChange}){const b=el('button',{type:'button',class:'btn tog',id,'aria-pressed':String(checked)},label);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));onChange(on);});parent.append(b);return b;}
+function holdButton(parent,{id,label,onChange}){const b=el('button',{type:'button',class:'btn hold',id},label);let down=false;const set=v=>{if(down===v)return;down=v;b.dataset.down=v?'1':'';onChange(v);};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>set(false)));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true);}});b.addEventListener('keyup',()=>set(false));b.addEventListener('blur',()=>set(false));parent.append(b);return b;}
+function dataTable(host,cols,{label='Measurements',empty='Nothing measured yet.'}={}){
+  const tw=el('div',{class:'tw'});host.append(el('span',{class:'lab'},label),tw);const rows=[];
+  function render(){tw.innerHTML='';if(!rows.length){tw.append(el('p',{class:'empty'},empty));return;}
+    const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(v=>el('td',{},String(v)))))));tw.append(t);}
+  render();return{rows,add(r){rows.push(r);if(rows.length>10)rows.shift();render();},clear(){rows.length=0;render();}};
+}
+
+// ---- drawing ----
+function circle(ctx,x,y,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function label(ctx,text,x,y,{size=14,color,align='center',weight=800,mono=false,base='middle'}={}){ctx.font=`${weight} ${size}px ${mono?'"JetBrains Mono", Menlo, monospace':'Nunito, sans-serif'}`;ctx.fillStyle=color||TOK.ink;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(text,x,y);}
+function stopwatch(ctx,x,y,t,running){ // a readout, right-aligned at x
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=running?TOK.coral:TOK.line;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-108,y-16,108,32,8);ctx.fill();ctx.stroke();
+  label(ctx,fmt(t,2)+' s',x-10,y,{align:'right',size:16,mono:true,color:TOK.ink});circle(ctx,x-94,y,5,running?TOK.coral:TOK.muted);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function graph(ctx,w,h,o){
+  const ml=o.ml||48,mr=o.mr||20,mt=12,mb=34;const pw=w-ml-mr,ph=h-mt-mb;
+  const px=x=>ml+(x-o.xmin)/(o.xmax-o.xmin)*pw,py=y=>mt+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=TOK.panel;ctx.fillRect(0,0,w,h);
+  const xs=o.xstep||niceStep(o.xmax-o.xmin,5),ys=o.ystep||niceStep(o.ymax-o.ymin,4);
+  ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+  for(let x=o.xmin;x<=o.xmax+1e-9;x+=xs){const X=px(x);ctx.beginPath();ctx.moveTo(X,mt);ctx.lineTo(X,mt+ph);ctx.stroke();label(ctx,String(+x.toFixed(2)),X,mt+ph+10,{size:11,color:TOK.muted,weight:700,mono:true});}
+  for(let y=o.ymin;y<=o.ymax+1e-9;y+=ys){const Y=py(y);ctx.beginPath();ctx.moveTo(ml,Y);ctx.lineTo(ml+pw,Y);ctx.stroke();label(ctx,String(+y.toFixed(2)),ml-6,Y,{size:11,color:TOK.muted,weight:700,align:'right',mono:true});}
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  label(ctx,o.xl,ml+pw/2,h-6,{size:12,color:TOK.muted,weight:800});
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);label(ctx,o.yl,0,0,{size:12,color:TOK.muted,weight:800});ctx.restore();
+  return{px,py,ml,mt,pw,ph,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();},unclip(){ctx.restore();},
+    point(x,y,c,r=5,ring=true){circle(ctx,px(x),py(y),r,ring?c:TOK.panel,ring?TOK.panel:c,2);},
+    line(pts,c,{dash,width=2.5}={}){if(pts.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](px(p[0]),py(p[1])));ctx.stroke();ctx.setLineDash([]);},
+    area(pts,c){if(pts.length<2)return;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(px(pts[0][0]),py(o.ymin));pts.forEach(p=>ctx.lineTo(px(p[0]),py(p[1])));ctx.lineTo(px(pts[pts.length-1][0]),py(o.ymin));ctx.closePath();ctx.fill();},
+    vline(x,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px(x),mt);ctx.lineTo(px(x),mt+ph);ctx.stroke();ctx.setLineDash([]);},
+    hline(y,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ml,py(y));ctx.lineTo(ml+pw,py(y));ctx.stroke();ctx.setLineDash([]);},
+    tag(x,y,text,c,dx=8,dy=-10,align='left'){label(ctx,text,px(x)+dx,py(y)+dy,{size:12,color:c,align});}};
+}
+
+// ---- data: seeded noise, so every learner and every test sees the same measurements ----
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+function lsq(pts){const mx=mean(pts.map(p=>p[0])),my=mean(pts.map(p=>p[1]));let sxx=0,sxy=0,syy=0;for(const p of pts){sxx+=(p[0]-mx)*(p[0]-mx);sxy+=(p[0]-mx)*(p[1]-my);syy+=(p[1]-my)*(p[1]-my);}const slope=sxy/sxx;return{slope,icpt:my-slope*mx,mx,my,r2:sxy*sxy/(sxx*syy)};}
+// how much energy one gram of each thing needs to warm by one degree, in joules
+const CAP={water:4.2,oil:2.0,aluminium:0.90,copper:0.39,ice:2.1};
+// joules to melt one gram of ice, all of it spent with no temperature change at all
+const LAT=334;
+// a thermometer reads the truth plus a wobble of a few tenths of a degree, the same wobble every time for a given reading
+function therm(seed,k,T,sd){const r=rng((seed*613+k*7717)>>>0);return T+(sd||0.3)*gauss(r);}
+// 1. pour two lots of water together: the energy one loses is the energy the other gains
+const mixT=(m1,T1,m2,T2)=>(m1*T1+m2*T2)/(m1+m2);
+// 5. cooling to the room: the gap left over halves every `half` minutes, whatever it started at
+const coolAt=(T0,room,half,t)=>room+(T0-room)*Math.pow(0.5,t/half);
+// 6. heat leaking through a wall: thicker wall, slower leak, in exact proportion
+const leakW=(k,A,dT,mm)=>k*A*dT/(mm/1000);
+// ---- lessons ----
+// Heat is energy on the move. Temperature only tells you how hot, never how much, so every lesson makes you count the joules.
+const LESSONS=[
+{id:'mix',title:'Hot plus cold',big:'Pour hot water into cold and you land somewhere in between. Where in between depends on how much of each you had, not on which felt hotter.',
+ img:'img7/mix.jpg',alt:'A child pouring a small jug of steaming water into a large bowl of cold water while a robot holds a thermometer in the bowl',
+ uses:[{from:'Idea',f:'the energy the hot water loses is the energy the cold water gains'},{from:'Idea',f:'final temperature = (mass1 × temp1 + mass2 × temp2) ÷ (mass1 + mass2)'}],
+ say:'The energy the hot water loses is the energy the cold water gains. The final temperature is mass one times temperature one, plus mass two times temperature two, all divided by the two masses added together.',
+ datasets:[{m1:200,T1:80,m2:300,T2:20},{m1:100,T1:90,m2:100,T2:10},{m1:400,T1:70,m2:100,T2:20},{m1:150,T1:95,m2:450,T2:15}]
+   .map((d,i)=>({...d,target:mixT(d.m1,d.T1,d.m2,d.T2),text:`Pour ${i+1}: ${d.m1} grams of water at ${d.T1} degrees and ${d.m2} grams at ${d.T2} degrees. Work out the temperature they settle at, within 1 degree, then pour them together and watch.`})),
+ make:makeMix,
+ tryList:['Read the two amounts and the two temperatures. Which one is there more of?','Multiply each mass by its temperature, add the two, and divide by the total mass.','Type your answer and tap Check. Then tap Pour and watch the thermometer settle.','Try the pour with equal amounts. Where does it land? Now try one with four times as much cold water.'],
+ saw:'Equal amounts settle exactly halfway between. Unequal amounts settle nearer the temperature of whichever there was more of, because that side had more energy to give or take. The hot water did not win by being hot. Four hundred grams at 70 degrees beats a hundred at 20 because it carries four times as many grams, each holding its own heat. This is the first sign that temperature tells you how hot a thing is and never how much heat is in it.'},
+{id:'capacity',title:'Not everything heats the same',big:'Give the same energy to the same mass of two different things and they do not warm by the same amount. Each substance has its own price per degree.',
+ img:'img7/capacity.jpg',alt:'Four identical beakers on identical heating plates, holding water, oil, aluminium pellets and copper pellets, each with a thermometer reading a different height',
+ uses:[{from:'Idea',f:'energy = mass × heat number × temperature rise'},{from:'Idea',f:'heat number = energy ÷ (mass × temperature rise)'}],
+ say:'Energy equals mass times the heat number times the temperature rise. So the heat number is the energy divided by the mass times the rise.',
+ datasets:[{c:CAP.water,seed:81},{c:CAP.oil,seed:82},{c:CAP.aluminium,seed:83},{c:CAP.copper,seed:84}]
+   .map((d,i)=>({...d,m:200,P:100,T0:20,text:`Sample ${i+1}: 200 grams of something, in a cup with a 100 watt heater and a thermometer. Heat it for a while, read the temperature, and work out its heat number in joules per gram per degree, within 8 percent.`})),
+ make:makeCapacity,
+ tryList:['Set the heating time to 20 seconds and tap Heat. Read the thermometer.','Heat it again, and again. The total seconds add up along the bottom of the graph.','Energy in equals 100 watts times the total seconds. Divide that by 200 grams times the rise so far.','Try the next sample. Some of them take five times as much energy per degree as others.'],
+ saw:'Water is the expensive one: 4.2 joules to warm a single gram by a single degree, roughly ten times the price of copper. That is why a copper pan is hot the moment the ring comes on while the water in it takes minutes, and why the sea is still cold in June. Your readings fall on a straight line because energy in is proportional to time, and the slope of that line is one divided by mass times the heat number, so the cheap substances climb steeply and the expensive ones crawl.'},
+{id:'heater',title:'From watts to degrees',big:'A resistor turns electrical push into heat. Level 6 told you its power. This tells you what that power does to the water around it.',
+ img:'img7/heater.jpg',alt:'A coiled resistor glowing dull orange inside a small beaker of water, wires running to a dial marked in volts, a thermometer and a stopwatch beside it',
+ uses:[{from:'Level 6',f:'power = voltage × voltage ÷ resistance'},{from:'Idea',f:'energy = power × time'},{from:'Lesson 2',f:'energy = mass × heat number × temperature rise'}],
+ say:'Power equals voltage times voltage divided by resistance. Energy equals power times time. Energy equals mass times the heat number times the temperature rise.',
+ datasets:[{R:10,m:50,t:90,rise:8.4},{R:20,m:100,t:120,rise:5.7},{R:4,m:50,t:180,rise:30.9},{R:15,m:25,t:45,rise:2.3}]
+   .map((d,i)=>({...d,text:`Job ${i+1}: a ${d.R} ohm heating coil in ${d.m} grams of water. Choose a voltage that raises the water by ${d.rise} degrees in ${d.t} seconds, within 5 percent. Water takes 4.2 joules per gram per degree. The thermometer stays dark until you run it.`})),
+ make:makeHeater,
+ tryList:['Work out the energy the water needs: mass times 4.2 times the rise you want.','Divide that energy by the seconds you are given. That is the power the coil must deliver.','Turn that power into a voltage: power equals voltage times voltage divided by resistance, so the voltage is the square root of power times resistance.','Set the dial and tap Run. Then try half that voltage and see how far short it falls.'],
+ saw:'Power grows with the voltage squared, so the degrees do too. Halve the voltage and you do not get half the heating, you get a quarter of it. That squared term is why a small change on the dial swings the result so hard, and why the first lesson of electric heating is that it is slow: a 20 watt coil pours 1200 joules into a cup in a minute, and a hundred grams of water swallows 420 joules for every single degree.'},
+{id:'melt',title:'Where the temperature stops',big:'Keep heating ice and the thermometer climbs to zero, then stops dead and stays there while the block turns to water. The energy has not gone anywhere. It is doing a different job.',
+ img:'img7/melt.jpg',alt:'A block of ice half melted in a metal pan over a steady burner, a thermometer stuck in it reading zero, a robot watching a stopwatch',
+ uses:[{from:'Lesson 2',f:'warming ice: energy = mass × 2.1 × temperature rise'},{from:'Idea',f:'melting: energy = mass × 334, with no temperature change at all'}],
+ say:'Warming ice takes mass times 2.1 times the rise. Melting takes mass times 334 joules for every gram, and none of it shows on the thermometer.',
+ datasets:[{m:100,T0:-20,P:200},{m:50,T0:-10,P:150},{m:200,T0:-5,P:400},{m:20,T0:-40,P:100}]
+   .map((d,i)=>({...d,target:(d.m*CAP.ice*(-d.T0)+d.m*LAT)/d.P,text:`Block ${i+1}: ${d.m} grams of ice at ${d.T0} degrees, on a steady ${d.P} watt plate. Work out how many seconds pass before the last of the ice is gone, within 4 percent, then run it and watch.`})),
+ make:makeMelt,
+ tryList:['First warm the ice to zero: mass times 2.1 times how many degrees below zero it starts.','Then melt it: mass times 334 joules, with nothing to show for it on the thermometer.','Add the two energies and divide by the watts. Type the seconds and tap Check.','Run it and watch the flat part. Compare how long the climb takes with how long the flat takes.'],
+ saw:'The flat part dwarfs the climb. Warming a gram of ice from 20 below to zero costs 42 joules; melting that same gram costs 334, eight times more, for no change in temperature whatsoever. The energy is going into pulling the molecules out of their lattice, not into making them move faster. That is why ice in a drink keeps it cold so long after the ice itself has reached zero, and why a freezer works so hard on the last stage of making a cube.'},
+{id:'cool',title:'Losing it to the room',big:'A hot cup does not cool by so many degrees a minute. It cools by the same fraction of whatever gap is left, so the cooling slows down as it goes.',
+ img:'img7/cool.jpg',alt:'A steaming mug on a kitchen table with a thermometer in it and a clock on the wall, faint wisps of heat drifting off toward a cold window',
+ uses:[{from:'Idea',f:'the gap to the room halves every so many minutes, whatever the gap started at'},{from:'Level 5',f:'a curve that will not straighten may be hiding a halving rule'}],
+ say:'The gap to the room halves every so many minutes, whatever the gap started at. A curve that will not straighten may be hiding a halving rule.',
+ datasets:[{T0:90,room:20,half:8,seed:91},{T0:70,room:22,half:5,seed:92},{T0:95,room:18,half:12,seed:93},{T0:60,room:25,half:4,seed:94}]
+   .map((d,i)=>({...d,text:`Cup ${i+1}: starts at ${d.T0} degrees in a room at ${d.room} degrees. Wait and watch, then work out how many minutes it takes for the gap to the room to halve, within 10 percent.`})),
+ make:makeCool,
+ tryList:['Tap Wait a minute a few times and watch the readings pile up.','Work out the gap at the start: the cup temperature minus the room temperature.','Find a reading where the gap is about half of that. How many minutes did it take to get there?','Tap Plot the gap to switch the graph over. A halving rule draws a straight line on that scale and nothing else does.'],
+ saw:'On the ordinary graph the curve flattens and never quite reaches the room, which makes a halving time hard to read off. Switch the axis to the gap and the same readings fall on a straight line, and the slope of that line is the halving time. Every halving takes the same number of minutes: 90 to 55 takes as long as 55 to 37 and 37 to 28. The cup is not running out of heat, it is running out of gap, and the flow of heat is driven by that gap alone.'},
+{id:'insulate',title:'Slow the leak',big:'Heat leaks out of a warm box through its walls, and the thicker the wall the slower it leaks. A heater holds the temperature only when its power matches the leak exactly.',
+ img:'img7/insulate.jpg',alt:'A cutaway of a small insulated box with a thick foam wall, a small heater glowing inside and a thermometer, snow falling outside the window behind it',
+ uses:[{from:'Idea',f:'leak power = wall number × area × temperature gap ÷ thickness'},{from:'Lesson 3',f:'a heater holds a temperature when its power matches the leak'}],
+ say:'The leak power equals the wall number times the area times the temperature gap divided by the thickness. A heater holds a temperature when its power matches the leak.',
+ datasets:[{mat:'foam',k:0.03,A:2,Tin:40,room:10,P:9},{mat:'wool',k:0.04,A:1.5,Tin:60,room:20,P:16},{mat:'foam',k:0.03,A:3,Tin:25,room:-5,P:9},{mat:'plywood',k:0.13,A:0.8,Tin:70,room:20,P:52}]
+   .map((d,i)=>({...d,target:d.k*d.A*(d.Tin-d.room)/d.P*1000,text:`Box ${i+1}: ${d.A} square metres of ${d.mat} wall, held at ${d.Tin} degrees in a room at ${d.room} degrees, with only a ${d.P} watt heater. ${d.mat==='foam'?'Foam':d.mat==='wool'?'Wool':'Plywood'} leaks ${d.k} watts per square metre for every degree of gap across every metre of thickness. Choose a wall thickness that makes the leak match the heater, within 5 percent. The leak meter stays dark until you check it.`})),
+ make:makeInsulate,
+ tryList:['Work out the leak through a one metre thick wall: the wall number times the area times the gap.','Divide that by the watts you have. The answer is the thickness in metres, so multiply by 1000 for millimetres.','Set the slider and tap Check the leak.','Now double your thickness and check again. The leak halves exactly, every time.'],
+ saw:'The leak is proportional to one divided by the thickness, so the curve dives steeply and then crawls. Going from 25 to 50 millimetres halves the leak; going from 200 to 400 halves it again but saves you a tenth as many watts for eight times the foam. That is the whole economics of insulation in one curve. The wall number matters more than the thickness ever will, though: plywood leaks four times as fast as foam, so the same job takes four times the wall.'},
+];
+const WELCOME_TITLE='Level 7: heat and energy';
+const WELCOME='Temperature tells you how hot a thing is. It never tells you how much heat is in it. This level is about the difference. You will pour hot water into cold and land where the masses say you will, find the hidden price per degree of four different substances, turn a Level 6 resistor into a measured temperature rise, watch a thermometer stop dead while a block of ice melts, catch a cooling cup halving its gap to the room, and work out how thick a wall has to be before a nine watt heater can hold a room against the cold.';
+const SAY_RIGHT='Yes. The energy adds up the way you said it would.';
+const SAY_NOPE='Not yet. Read the message, check the thermometer, and try again.';
+// ---- narration: recorded clips, with the device's own voice as a fallback ----
+const AUDIO_DIR='audio7';
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const narr={audio:null,btn:null,queue:[],auto:false};
+try{narr.auto=localStorage.getItem('pp-readaloud')==='1';}catch(e){}
+function setBtn(b,playing){if(!b)return;b.innerHTML=(playing?ICON_STOP:ICON_PLAY)+'<span>'+(playing?'Stop':b.dataset.label)+'</span>';b.setAttribute('aria-pressed',String(playing));}
+function stopNarration(){narr.queue=[];if(narr.audio){narr.audio.onended=narr.audio.onerror=null;narr.audio.pause();narr.audio=null;}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(narr.btn){setBtn(narr.btn,false);narr.btn=null;}}
+function playClip(key,text,btn){
+  const a=new Audio(AUDIO_DIR+'/'+key+'.mp3');narr.audio=a;narr.btn=btn||null;setBtn(btn,true);let fell=false;
+  const done=()=>{if(narr.audio!==a)return;narr.audio=null;setBtn(narr.btn,false);narr.btn=null;const next=narr.queue.shift();if(next)playClip(...next);};
+  const quit=()=>{if(narr.audio!==a)return;narr.queue=[];done();};
+  const fallback=()=>{if(narr.audio!==a||fell)return;fell=true;try{const u=new SpeechSynthesisUtterance(typeof text==='function'?text():text);u.rate=0.95;u.onend=done;u.onerror=quit;speechSynthesis.speak(u);}catch(e){quit();}};
+  a.onended=done;a.onerror=fallback;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')quit();else fallback();});
+}
+function narrate(key,text,btn){const same=btn&&narr.btn===btn;stopNarration();if(!same)playClip(key,text,btn);}
+function narrateSeq(list){stopNarration();narr.queue=list.slice(1);playClip(...list[0]);}
+function listenBtn(key,text,label='Listen'){const b=el('button',{type:'button',class:'listen',id:'say-'+key,'aria-pressed':'false'});b.dataset.label=label;setBtn(b,false);b.addEventListener('click',()=>narrate(key,text,b));return b;}
+function cardHead(title,btn){return el('div',{class:'cardhead'},el('h3',{},el('span'),title),btn);}
+
+// ---- small controls ----
+function rangeRow(parent,{id,label,min,max,step,value,show,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value,'aria-label':label}),out=el('output',{class:'val',for:id},show(+value));
+  inp.addEventListener('input',()=>{out.textContent=show(+inp.value);onInput(+inp.value);});
+  parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,out));
+  return{inp,out,set(v){inp.value=v;out.textContent=show(+inp.value);}};
+}
+function numRow(parent,{id,label,unit,step='any',value=''}){const inp=el('input',{type:'number',id,inputmode:'decimal',step,value,'aria-label':label});parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,el('span',{class:'unit'},unit||'')));return inp;}
+function statLine(box,items){box.replaceChildren(...items.map(([k,v])=>el('span',{class:'stat'},k+' ',el('b',{},v))));}
+
+// ---- heat drawing: a thermometer you can read, water you can see, and a coil that glows ----
+function mixc(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(t,0,1))).join(',')+')';}
+function ramp3(a,m,b,t){t=clamp(t,0,1);return t<0.5?mixc(a,m,t*2):mixc(m,b,t*2-1);}
+const FLU=T=>ramp3('#3f7fc4','#f2f2ee','#dd5f44',Math.pow(clamp((T-5)/95,0,1),1.35));  // thermometer fluid: cold blue, through neutral, to hot coral
+const WAT=T=>ramp3('#9ec9ec','#eef1ec','#edaa96',Math.pow(clamp((T-15)/85,0,1),1.6));   // the water itself, paler than the fluid
+function thermo(ctx,x,y,hgt,T,{lo=0,hi=100,wd=13,cap=null,dark=false,ticks=true}={}){
+  const tubeTop=y-hgt,br=10,inner=hgt-wd;
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=dark?TOK.line:TOK.ink;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(x-wd/2,tubeTop,wd,hgt,wd/2);ctx.fill();ctx.stroke();
+  circle(ctx,x,y+br-1,br,TOK.panel,dark?TOK.line:TOK.ink,2);
+  if(!dark){const col=FLU(T),f=clamp((T-lo)/(hi-lo),0,1),fh=f*inner;
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-wd/2+3.5,y-wd/2-fh,wd-7,fh+wd/2,(wd-7)/2);ctx.fill();
+    circle(ctx,x,y+br-1,br-3,col);}
+  if(ticks){ctx.strokeStyle=TOK.muted;ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const Y=y-wd/2-inner*i/4;ctx.beginPath();ctx.moveTo(x+wd/2+1,Y);ctx.lineTo(x+wd/2+5,Y);ctx.stroke();
+      label(ctx,String(Math.round(lo+(hi-lo)*i/4)),x+wd/2+8,Y,{size:10,align:'left',color:TOK.muted,mono:true,weight:700});}}
+  if(cap!=null)label(ctx,cap,x,tubeTop-13,{size:13,mono:true,color:dark?TOK.muted:TOK.ink});
+}
+function beaker(ctx,x,y,wd,hgt,frac,col,{lip=false}={}){
+  const fh=hgt*clamp(frac,0,1);
+  if(fh>1){ctx.fillStyle=col;ctx.fillRect(x-wd/2+2.5,y-fh,wd-5,fh);}
+  ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-wd/2,y-hgt);ctx.lineTo(x-wd/2,y-3);ctx.quadraticCurveTo(x-wd/2,y,x-wd/2+3,y);ctx.lineTo(x+wd/2-3,y);ctx.quadraticCurveTo(x+wd/2,y,x+wd/2,y-3);ctx.lineTo(x+wd/2,y-hgt);ctx.stroke();
+  if(lip){ctx.beginPath();ctx.moveTo(x+wd/2,y-hgt);ctx.lineTo(x+wd/2+7,y-hgt-4);ctx.stroke();}
+}
+function coilSym(ctx,x,y,wd,hot){
+  if(hot>0.05){const g=ctx.createRadialGradient(x,y,2,x,y,wd*0.7);g.addColorStop(0,'rgba(232,122,60,'+(0.45*hot).toFixed(3)+')');g.addColorStop(1,'rgba(232,122,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,wd*0.7,0,Math.PI*2);ctx.fill();}
+  const n=8,sw=wd/n;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='rgb('+Math.round(140+110*hot)+','+Math.round(110+85*hot)+','+Math.round(105+25*hot)+')';
+  ctx.beginPath();ctx.moveTo(x-wd/2,y);for(let i=0;i<n;i++)ctx.lineTo(x-wd/2+sw*(i+0.5),y+(i%2?1:-1)*7);ctx.lineTo(x+wd/2,y);ctx.stroke();
+}
+function plateSym(ctx,x,y,wd,hot){
+  if(hot>0.05){const g=ctx.createRadialGradient(x,y+11,3,x,y+11,wd*0.55);g.addColorStop(0,'rgba(232,122,60,'+(0.5*hot).toFixed(3)+')');g.addColorStop(1,'rgba(232,122,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y+11,wd*0.55,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-wd/2,y+3,wd,19,4);ctx.fill();ctx.stroke();
+  coilSym(ctx,x,y+12.5,wd*0.62,hot);
+}
+function steam(ctx,x,y,ph,n,amt){if(amt<=0.02)return;ctx.strokeStyle=TOK.muted;ctx.lineWidth=2;ctx.lineCap='round';
+  for(let i=0;i<n;i++){const o=((ph*0.35+i*0.41)%1),X=x+(i-(n-1)/2)*12+Math.sin((ph+i)*1.6)*4,Y=y-o*28;
+    ctx.globalAlpha=amt*(1-o)*0.65;ctx.beginPath();ctx.moveTo(X,Y);ctx.quadraticCurveTo(X+6,Y-8,X,Y-15);ctx.stroke();}
+  ctx.globalAlpha=1;}
+function wire(ctx,pts,color,wd){ctx.strokeStyle=color||TOK.muted;ctx.lineWidth=wd||3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p[0],p[1]));ctx.stroke();}
+function arrowOut(ctx,x0,y0,x1,y1,color,wd){const a=Math.atan2(y1-y0,x1-x0);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=wd||2.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*7,y1-Math.sin(a)*7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-Math.cos(a-0.5)*10,y1-Math.sin(a-0.5)*10);ctx.lineTo(x1-Math.cos(a+0.5)*10,y1-Math.sin(a+0.5)*10);ctx.closePath();ctx.fill();}
+
+// 1. mix: pour hot water into cold and land where the masses say
+function makeMix(env){
+  let d=null,guess=NaN,pouring=false,f=0,solved=false,ph=0;
+  const res=numRow(env.controls,{id:'settle',label:'Settling temperature',unit:'°C'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Check my answer',check,{primary:true,id:'check'});
+  button(row,'Pour it',()=>{if(f>=1){env.msg('It is already poured. Tap Start over to fill the cups again.',null);return;}pouring=true;},{id:'pour'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const nowT=()=>{const m=f*d.m1;return(d.m2*d.T2+m*d.T1)/(d.m2+m);};
+  function reset(){d=env.ds();guess=NaN;pouring=false;f=0;solved=false;res.value='';render();}
+  function render(){statLine(stats,[['hot',d.m1+' g at '+d.T1+'°'],['cold',d.m2+' g at '+d.T2+'°'],['poured so far',Math.round(f*d.m1)+' g'],['bowl reads',fmt(nowT(),1)+'°']]);}
+  function check(){
+    const v=parseFloat(res.value);
+    if(!isFinite(v)){env.msg('Type a temperature in degrees first. Multiply each mass by its temperature, add them, and divide by the total mass.',null);return;}
+    const err=Math.abs(v-d.target);
+    if(err<=1){solved=true;env.msg(`They settle at ${fmt(d.target,1)} degrees, and you said ${fmt(v,1)}. The ${d.m1>d.m2?'hot':'cold'} side had more grams, so the answer sits nearer ${d.m1>d.m2?d.T1:d.T2} than ${d.m1>d.m2?d.T2:d.T1}.`,true);}
+    else if(Math.abs(v-(d.T1+d.T2)/2)<=0.6&&err>1)env.msg(`${fmt(v,1)} degrees is halfway between the two temperatures, which is only right when the two masses match. Here there are ${d.m1} grams against ${d.m2}, so weigh each temperature by its mass.`,false);
+    else env.msg(`${fmt(v,1)} degrees is ${fmt(err,1)} degrees out. Multiply ${d.m1} by ${d.T1}, add ${d.m2} times ${d.T2}, and divide by ${d.m1+d.m2}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Energy in the hot side = ${d.m1} × ${d.T1}`,fmt(d.m1*d.T1,0)],[`Energy in the cold side = ${d.m2} × ${d.T2}`,fmt(d.m2*d.T2,0)],[`Total mass = ${d.m1} + ${d.m2}`,(d.m1+d.m2)+' g'],[`Settling temperature = ${fmt(d.m1*d.T1+d.m2*d.T2,0)} ÷ ${d.m1+d.m2}`,fmt(d.target,1)+' °C']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;if(pouring){f=Math.min(1,f+dt*0.55);if(f>=1){pouring=false;render();}else if(Math.random()<0.3)render();}
+      const bx=w*0.40,by=h*0.86,bw=Math.min(w*0.56,196),bh=h*0.34;
+      const jw=Math.max(34,Math.min(66,Math.sqrt(d.m1)*3.0)),jh=jw*1.05,jx=w*0.26,jy=h*0.36;
+      const T=nowT();
+      // the jug of hot water, tipping as it empties
+      ctx.save();ctx.translate(jx,jy);ctx.rotate(-0.38*Math.min(1,f*2.2));
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(-jw/2-5,-jh*0.5,11,1.75,4.53);ctx.stroke();
+      beaker(ctx,0,0,jw,jh,1-f,WAT(d.T1),{lip:true});
+      ctx.restore();
+      label(ctx,d.m1+' g at '+d.T1+'°',jx,jy-jh-18,{size:12,mono:true,color:TOK.coral});
+      // the bowl, which already held the cold water
+      const frac=(d.m2+f*d.m1)/(d.m2+d.m1);
+      if(f>0&&f<1){const sx=jx+jw*0.52,sy=jy-2,ey=by-frac*bh*0.92;ctx.strokeStyle=WAT(d.T1);ctx.lineWidth=5;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx+18,(sy+ey)/2,bx-bw*0.1,ey);ctx.stroke();}
+      beaker(ctx,bx,by,bw,bh,frac*0.92,WAT(T));
+      label(ctx,d.m2+' g at '+d.T2+'° to start',bx,by+14,{size:11,mono:true,color:TOK.muted});
+      steam(ctx,bx,by-bh*frac-6,ph,4,clamp((T-40)/50,0,1));
+      thermo(ctx,w-40,h*0.82,h*0.62,T,{lo:0,hi:100,cap:fmt(T,1)+'°'});
+      env.st.setCaption(f<=0?'The bowl holds the cold water. Work out where it lands, then tap Pour it.':f<1?'Pouring. Watch the thermometer climb.':`All poured. The bowl sits at ${fmt(d.target,1)} degrees.`);},
+    graph(ctx,w,h){
+      const lo=Math.min(d.T1,d.T2),hi=Math.max(d.T1,d.T2),pad=(hi-lo)*0.15;
+      const g=graph(ctx,w,h,{xl:'grams of hot water poured in',yl:'bowl temperature (°C)',xmin:0,xmax:d.m1,ymin:Math.floor((lo-pad)/10)*10,ymax:Math.ceil((hi+pad)/10)*10,xstep:niceStep(d.m1,4),ystep:niceStep(hi-lo+2*pad,4),ml:52});
+      g.clip();
+      const pts=[];for(let i=0;i<=60;i++){const m=d.m1*i/60;pts.push([m,(d.m2*d.T2+m*d.T1)/(d.m2+m)]);}
+      g.line(pts,TOK.s1,{dash:[5,5],width:2});
+      g.hline(d.target,TOK.s2);
+      if(f>0)g.line(pts.filter(p=>p[0]<=f*d.m1),TOK.s1,{width:3});
+      if(isFinite(guess))g.hline(guess,TOK.coral);
+      g.point(f*d.m1,nowT(),TOK.s1,6);
+      g.unclip();
+      g.tag(d.m1,d.target,'settles here',TOK.s2,-6,-12,'right');
+      if(isFinite(guess))g.tag(0,guess,'you said '+fmt(guess,1)+'°',TOK.coral,6,-12);}};
+}
+
+// 2. capacity: find the hidden price per degree
+function makeCapacity(env){
+  let d=null,rows=[],k=0,secs=20,tot=0,heating=0,ph=0,solved=false;
+  const tr=rangeRow(env.controls,{id:'htime',label:'Heat it for',min:10,max:120,step:10,value:20,show:v=>fmt(v,0)+' s',onInput:v=>{secs=v;}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Heat it',heat,{primary:true,id:'measure'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const tw=el('div',{class:'scroll'});env.controls.append(tw);
+  const res=numRow(env.controls,{id:'heatnum',label:'Heat number of the sample',unit:'J/g/°C'});
+  button(env.controls,'Check my answer',check,{primary:true,id:'check'});
+  const trueT=t=>d.T0+d.P*t/(d.m*d.c);
+  function render(){
+    const rise=rows.length>1?rows[rows.length-1][1]-rows[0][1]:0;
+    statLine(stats,[['total time',fmt(tot,0)+' s'],['energy in',fmt(d.P*tot,0)+' J'],['rise so far',fmt(rise,1)+' °C']]);
+    tw.replaceChildren(el('table',{id:'captable'},el('thead',{},el('tr',{},el('th',{},'seconds'),el('th',{},'temperature (°C)'))),
+      el('tbody',{},...rows.map(r=>el('tr',{},el('td',{},fmt(r[0],0)),el('td',{},fmt(r[1],1)))))));
+  }
+  function heat(){if(tot>=600){env.msg('Ten minutes of heating is plenty. Work the heat number out from what you have.',null);return;}
+    tot+=secs;k++;rows.push([tot,therm(d.seed,k,trueT(tot))]);heating=1;render();}
+  function reset(){d=env.ds();k=0;tot=0;secs=20;tr.set(20);heating=0;solved=false;res.value='';rows=[[0,therm(d.seed,0,d.T0)]];render();}
+  function check(){
+    if(rows.length<2){env.msg('You have only the starting temperature. Heat it at least once before you decide.',false);return;}
+    const v=parseFloat(res.value);
+    if(!isFinite(v)||v<=0){env.msg('Type a heat number first. Divide the energy you put in by the mass times the rise you got.',null);return;}
+    const rise=rows[rows.length-1][1]-rows[0][1],own=d.P*tot/(d.m*rise),err=Math.abs(v-d.c)/d.c*100;
+    if(err<=8){solved=true;env.msg(`The sample takes ${fmt(d.c,2)} joules per gram per degree, and your ${fmt(v,2)} is ${fmt(err,1)} percent off. Your own readings put it at ${fmt(own,2)}.`,true);}
+    else env.msg(`${fmt(v,2)} is ${fmt(err,0)} percent away. Energy in is ${d.P} watts times ${fmt(tot,0)} seconds, which is ${fmt(d.P*tot,0)} joules; divide that by ${d.m} grams times your rise of ${fmt(rise,1)} degrees.`,false);
+  }
+  return{reset,
+    hint:()=>{const rise=rows.length>1?rows[rows.length-1][1]-rows[0][1]:0;
+      return[[`Energy in = ${d.P} W × ${fmt(tot,0)} s`,fmt(d.P*tot,0)+' J'],['Rise = last reading − first reading',fmt(rise,1)+' °C'],[`Heat number = ${fmt(d.P*tot,0)} ÷ (${d.m} × ${fmt(rise,1)})`,rise>0?fmt(d.P*tot/(d.m*rise),2)+' J/g/°C':'heat it first']];},
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;heating=Math.max(0,heating-dt*0.55);
+      const T=rows.length?rows[rows.length-1][1]:d.T0;
+      const bx=w*0.36,by=h*0.76,bw=Math.min(w*0.36,118),bh=h*0.44;
+      plateSym(ctx,bx,by,bw+28,heating);
+      beaker(ctx,bx,by,bw,bh,0.72,WAT(T));
+      steam(ctx,bx,by-bh*0.72-6,ph,4,clamp((T-45)/55,0,1)*0.9);
+      label(ctx,d.m+' g sample',bx,by+34,{size:11,mono:true,color:TOK.muted});
+      label(ctx,'?',bx,by-bh*0.36,{size:26,color:TOK.line});
+      label(ctx,d.P+' W heater',12,18,{align:'left',size:12,mono:true});
+      label(ctx,'energy in '+fmt(d.P*tot,0)+' J',12,36,{align:'left',size:12,mono:true,color:tot?TOK.teal:TOK.muted});
+      label(ctx,'total '+fmt(tot,0)+' s',12,54,{align:'left',size:12,mono:true,color:TOK.muted});
+      const hi=Math.max(100,Math.ceil(T/50)*50);
+      thermo(ctx,w-40,h*0.84,h*0.66,T,{lo:0,hi,cap:fmt(T,1)+'°'});
+      env.st.setCaption(rows.length<2?`It starts at ${fmt(rows[0][1],1)} degrees. Choose a time and tap Heat it.`:`${rows.length-1} heating${rows.length===2?'':'s'}, ${fmt(tot,0)} seconds, ${fmt(d.P*tot,0)} joules in.`);},
+    graph(ctx,w,h){
+      const Ts=rows.map(r=>r[1]),hiT=Math.max(...Ts,d.T0+5),ys=niceStep(hiT-10,4);
+      const gx=Math.max(120,Math.ceil(tot/60)*60);
+      const g=graph(ctx,w,h,{xl:'total seconds of heating',yl:'temperature (°C)',xmin:0,xmax:gx,ymin:0,ymax:Math.ceil(hiT/ys+0.6)*ys,xstep:niceStep(gx,4),ystep:ys,ml:52});
+      g.clip();
+      if(rows.length>1){const f=lsq(rows);g.line([[0,f.icpt],[gx,f.icpt+f.slope*gx]],TOK.s2,{dash:[6,5],width:2});}
+      rows.forEach(r=>g.point(r[0],r[1],TOK.s1,5));
+      g.unclip();
+      if(rows.length>1)g.tag(0,rows[rows.length-1][1],fmt((rows[rows.length-1][1]-rows[0][1])/tot*60,1)+'° per minute',TOK.s2,8,-12);}};
+}
+
+// 3. heater: turn a Level 6 resistor into a measured temperature rise
+function makeHeater(env){
+  let d=null,V=8,run=0,done=false,solved=false,ph=0,shown=0;
+  const vr=rangeRow(env.controls,{id:'volts',label:'Dial',min:2,max:24,step:0.5,value:8,show:v=>fmt(v,1)+' V',onInput:v=>{V=v;if(done){done=false;run=0;shown=0;}}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Run the heater',go,{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const P=()=>V*V/d.R,riseOf=v=>v*v/d.R*d.t/(d.m*CAP.water);
+  function render(){statLine(stats,[['coil',d.R+' Ω'],['power',fmt(P(),1)+' W'],['energy over '+d.t+' s',fmt(P()*d.t,0)+' J'],['water',d.m+' g']]);}
+  function reset(){d=env.ds();V=8;vr.set(8);run=0;done=false;solved=false;shown=0;render();}
+  function go(){
+    run=0;done=false;shown=0;
+    const r=riseOf(V),err=Math.abs(r-d.rise)/d.rise*100;
+    done=true;
+    if(err<=5){solved=true;env.msg(`${fmt(V,1)} volts puts ${fmt(P(),1)} watts through the coil, which is ${fmt(P()*d.t,0)} joules in ${d.t} seconds and raises ${d.m} grams of water by ${fmt(r,2)} degrees. The job asked for ${d.rise}.`,true);}
+    else env.msg(`${fmt(V,1)} volts gives ${fmt(P(),1)} watts and a rise of ${fmt(r,2)} degrees, ${fmt(err,0)} percent ${r<d.rise?'short of':'past'} the ${d.rise} you wanted. Work out the energy the water needs first, then the power, then the voltage.`,false);
+  }
+  return{reset,
+    hint:()=>{const E=d.m*CAP.water*d.rise,Pw=E/d.t;return[[`Energy the water needs = ${d.m} × 4.2 × ${d.rise}`,fmt(E,0)+' J'],[`Power = ${fmt(E,0)} ÷ ${d.t} s`,fmt(Pw,2)+' W'],[`Voltage = √(power × resistance) = √(${fmt(Pw,2)} × ${d.R})`,fmt(Math.sqrt(Pw*d.R),1)+' V']];},
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;if(done&&run<1)run=Math.min(1,run+dt*0.45);
+      const live=done,rise=riseOf(V),T=20+(live?rise*run:0);
+      shown+=((live?Math.min(1,P()/25):0)-shown)*Math.min(1,dt*3);
+      const bx=w*0.40,by=h*0.88,bw=Math.min(w*0.34,112),bh=h*0.42;
+      beaker(ctx,bx,by,bw,bh,0.74,WAT(T));
+      coilSym(ctx,bx,by-bh*0.3,bw*0.58,shown);
+      label(ctx,d.m+' g water',bx,by+14,{size:11,mono:true,color:TOK.muted});
+      // the dial and its wires, feeding the coil
+      const dx=w*0.13,dy=h*0.46;
+      circle(ctx,dx,dy,17,TOK.panel,TOK.ink,2.5);
+      const a=-Math.PI*0.75+(V-2)/22*Math.PI*1.5;
+      ctx.strokeStyle=TOK.coral;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+Math.cos(a)*12,dy+Math.sin(a)*12);ctx.stroke();
+      label(ctx,fmt(V,1)+' V',dx,dy+30,{size:12,mono:true,color:TOK.coral});
+      wire(ctx,[[dx+17,dy],[bx-bw*0.26,dy],[bx-bw*0.26,by-bh*0.3]],TOK.muted,2.5);
+      wire(ctx,[[dx,dy-17],[dx,dy-34],[bx+bw*0.26,dy-34],[bx+bw*0.26,by-bh*0.3]],TOK.muted,2.5);
+      label(ctx,d.R+' Ω coil',bx+bw*0.55,by-bh*0.3,{size:11,mono:true,align:'left',color:TOK.muted});
+      steam(ctx,bx,by-bh*0.74-6,ph,3,clamp((T-50)/50,0,1));
+      thermo(ctx,w-40,h*0.84,h*0.66,T,{lo:0,hi:Math.max(60,Math.ceil((20+d.rise*1.3)/20)*20),cap:live?fmt(T,1)+'°':'- -',dark:!live});
+      label(ctx,live?'power '+fmt(P(),1)+' W':'power - -',12,18,{align:'left',size:12,mono:true,color:live?TOK.teal:TOK.muted});
+      label(ctx,live?'rise '+fmt(rise*run,2)+'°':'rise - -',12,36,{align:'left',size:12,mono:true,color:live?TOK.teal:TOK.muted});
+      label(ctx,'target rise '+d.rise+'°',12,54,{align:'left',size:12,mono:true,color:TOK.s2});
+      env.st.setCaption(!done?'Plan it on paper, set the dial, then run the heater. Nothing reads until you do.':run<1?'Running. The coil is pouring joules into the water.':`Done. ${fmt(V,1)} volts raised it by ${fmt(rise,2)} degrees.`);},
+    graph(ctx,w,h){
+      const ymax=Math.max(d.rise*2,riseOf(24)*0.4,1),ys=niceStep(ymax,4);
+      const g=graph(ctx,w,h,{xl:'dial setting (V)',yl:'temperature rise (°C)',xmin:0,xmax:24,ymin:0,ymax:Math.ceil(ymax/ys)*ys,xstep:4,ystep:ys,ml:52});
+      g.clip();
+      g.hline(d.rise,TOK.s2);
+      if(done){const pts=[];for(let i=0;i<=72;i++){const v=24*i/72;pts.push([v,riseOf(v)]);}g.line(pts,TOK.s1,{width:2.5});g.point(V,riseOf(V),TOK.coral,6);}
+      else g.vline(V,TOK.coral);
+      g.unclip();
+      g.tag(24,d.rise,'asked for '+d.rise+'°',TOK.s2,-6,-12,'right');
+      if(done)g.tag(V,riseOf(V),fmt(riseOf(V),2)+'°',TOK.coral,8,-12);}};
+}
+// 4. melt: the temperature stops dead while the block turns to water
+function makeMelt(env){
+  let d=null,guess=NaN,s=0,playing=false,solved=false,ph=0,t1=0,t2=0,span=0;
+  const res=numRow(env.controls,{id:'seconds',label:'Seconds until the ice is gone',unit:'s'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Check and run it',check,{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const tempAt=x=>x<t1?d.T0+d.P*x/(d.m*CAP.ice):x<t2?0:d.P*(x-t2)/(d.m*CAP.water);
+  const iceLeft=x=>x<t1?1:x<t2?1-(x-t1)/(t2-t1):0;
+  function render(){statLine(stats,[['ice',d.m+' g at '+d.T0+'°'],['plate',d.P+' W'],['clock',fmt(s,1)+' s'],['ice left',fmt(iceLeft(s)*100,0)+'%']]);}
+  function reset(){d=env.ds();t1=d.m*CAP.ice*(-d.T0)/d.P;t2=t1+d.m*LAT/d.P;span=t2*1.4;s=0;playing=false;solved=false;guess=NaN;res.value='';render();}
+  function check(){
+    const v=parseFloat(res.value);
+    s=0;playing=true;
+    if(!isFinite(v)||v<=0){env.msg('Type a number of seconds first, then it will run. Warm the ice to zero, then melt it, and divide the total energy by the watts.',null);return;}
+    const err=Math.abs(v-d.target)/d.target*100;
+    if(err<=4){solved=true;env.msg(`The last of the ice goes at ${fmt(d.target,0)} seconds and you said ${fmt(v,0)}. Warming it to zero took ${fmt(t1,0)} seconds; the melt alone took ${fmt(t2-t1,0)}.`,true);}
+    else env.msg(`${fmt(v,0)} seconds is ${fmt(err,0)} percent out. Warming ${d.m} grams of ice by ${-d.T0} degrees costs ${fmt(d.m*CAP.ice*(-d.T0),0)} joules; melting it costs ${d.m} × 334 = ${fmt(d.m*LAT,0)} joules. Add them, then divide by ${d.P} watts.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Warm the ice to zero = ${d.m} × 2.1 × ${-d.T0}`,fmt(d.m*CAP.ice*(-d.T0),0)+' J'],[`Melt it = ${d.m} × 334`,fmt(d.m*LAT,0)+' J'],['Add the two',fmt(d.m*CAP.ice*(-d.T0)+d.m*LAT,0)+' J'],[`Seconds = ${fmt(d.m*CAP.ice*(-d.T0)+d.m*LAT,0)} ÷ ${d.P} W`,fmt(d.target,0)+' s']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;if(playing){s=Math.min(span,s+dt*span/11);if(s>=span)playing=false;if(Math.random()<0.25)render();}
+      const T=tempAt(s),left=iceLeft(s),melting=s>=t1&&s<t2;
+      const px=w*0.38,py=h*0.74,pw=Math.min(w*0.4,134),phh=h*0.40;
+      plateSym(ctx,px,py,pw+30,playing||s>0?1:0.3);
+      // the pan, with water pooling under a shrinking block of ice
+      const wf=(1-left)*0.6;
+      beaker(ctx,px,py,pw,phh,wf,WAT(Math.max(T,0)));
+      if(left>0.01){const iw=pw*0.62*Math.pow(left,0.34),ih=phh*0.62*Math.pow(left,0.52),iy=py-wf*phh;
+        ctx.fillStyle=mixc('#cfe8f5','#eaf6fb',clamp((T+40)/40,0,1));ctx.strokeStyle='#7fa8c0';ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(px-iw/2,iy-ih,iw,ih,5);ctx.fill();ctx.stroke();
+        ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(px-iw/2+5,iy-ih*0.65);ctx.lineTo(px-iw/2+iw*0.4,iy-ih*0.65);ctx.stroke();
+        if(melting)for(let i=0;i<3;i++){const o=((ph*0.6+i*0.33)%1);circle(ctx,px+(i-1)*iw*0.3,iy-ih+o*ih,2,'#9fc7ea');}}
+      label(ctx,d.m+' g of ice',px,py+34,{size:11,mono:true,color:TOK.muted});
+      label(ctx,d.P+' W plate',12,18,{align:'left',size:12,mono:true});
+      label(ctx,'clock '+fmt(s,1)+' s',12,36,{align:'left',size:12,mono:true,color:s?TOK.teal:TOK.muted});
+      label(ctx,melting?'melting — temperature stuck at 0°':s<t1?'warming the ice':s>0?'warming the water':'ready',12,54,{align:'left',size:12,color:melting?TOK.s2:TOK.muted});
+      thermo(ctx,w-40,h*0.84,h*0.66,T,{lo:d.T0,hi:Math.max(20,Math.ceil(tempAt(span)/10)*10),cap:fmt(T,1)+'°'});
+      env.st.setCaption(s<=0?'Work out the seconds first, then check and watch it run.':melting?`Stuck at zero with ${fmt(left*100,0)} percent of the ice still solid.`:s>=t2?`All water now, ${fmt(s,0)} seconds in.`:'Warming the ice up to zero.');},
+    graph(ctx,w,h){
+      const hiT=Math.max(10,tempAt(span)),ys=niceStep(hiT-d.T0,5);
+      const g=graph(ctx,w,h,{xl:'seconds on the plate',yl:'temperature (°C)',xmin:0,xmax:Math.ceil(span/10)*10,ymin:Math.floor(d.T0/ys)*ys,ymax:Math.ceil(hiT/ys)*ys,xstep:niceStep(span,4),ystep:ys,ml:52});
+      g.clip();
+      const full=[[0,d.T0],[t1,0],[t2,0],[span,tempAt(span)]];
+      g.line(full,TOK.line,{width:6});
+      const upto=[[0,d.T0]];
+      if(s>t1)upto.push([t1,0]);else upto.push([s,tempAt(s)]);
+      if(s>t2){upto.push([t2,0]);upto.push([s,tempAt(s)]);}else if(s>t1)upto.push([s,0]);
+      if(s>0)g.line(upto,TOK.s1,{width:3});
+      g.vline(t2,TOK.s2);
+      if(isFinite(guess)&&guess>0)g.vline(guess,TOK.coral);
+      if(s>0)g.point(s,tempAt(s),TOK.s1,5);
+      g.unclip();
+      g.tag(t2,0,'ice gone',TOK.s2,6,-16);
+      if(isFinite(guess)&&guess>0)g.tag(guess,tempAt(span),'you said '+fmt(guess,0)+' s',TOK.coral,-6,0,'right');}};
+}
+
+// 5. cool: the gap to the room halves on a fixed clock
+function makeCool(env){
+  let d=null,rows=[],t=0,guess=NaN,gapMode=false,solved=false,ph=0;
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Wait a minute',waitOne,{primary:true,id:'measure'});
+  button(row,'Wait five',()=>{for(let i=0;i<5;i++)waitOne();},{id:'wait5'});
+  const gb=el('button',{type:'button',class:'btn tog',id:'gapmode','aria-pressed':'false'},'Plot the gap');
+  gb.addEventListener('click',()=>{gapMode=!gapMode;gb.setAttribute('aria-pressed',String(gapMode));gb.textContent=gapMode?'Plot the temperature':'Plot the gap';});
+  row.append(gb);
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const tw=el('div',{class:'scroll'});env.controls.append(tw);
+  const res=numRow(env.controls,{id:'halftime',label:'Minutes for the gap to halve',unit:'min'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  button(env.controls,'Check my answer',check,{primary:true,id:'check'});
+  const gap=T=>Math.max(0.05,T-d.room);
+  function waitOne(){if(t>=60){env.msg('An hour is long enough. The gap is nearly gone.',null);return;}t++;rows.push([t,therm(d.seed,t,coolAt(d.T0,d.room,d.half,t),0.4)]);render();}
+  function render(){
+    const g0=gap(rows[0][1]),gn=gap(rows[rows.length-1][1]);
+    statLine(stats,[['room',d.room+'°'],['now',fmt(rows[rows.length-1][1],1)+'°'],['gap at the start',fmt(g0,1)+'°'],['gap now',fmt(gn,1)+'°'],['halvings',fmt(Math.log2(g0/gn),2)]]);
+    tw.replaceChildren(el('table',{id:'cooltable'},el('thead',{},el('tr',{},el('th',{},'minutes'),el('th',{},'temperature (°C)'),el('th',{},'gap (°C)'))),
+      el('tbody',{},...rows.slice().reverse().map(r=>el('tr',{},el('td',{},fmt(r[0],0)),el('td',{},fmt(r[1],1)),el('td',{},fmt(gap(r[1]),1)))))));
+  }
+  function ownHalf(){const pts=rows.map(r=>[r[0],Math.log2(gap(r[1]))]);const f=lsq(pts);return-1/f.slope;}
+  function reset(){d=env.ds();t=0;rows=[[0,therm(d.seed,0,d.T0,0.4)]];guess=NaN;gapMode=false;gb.setAttribute('aria-pressed','false');gb.textContent='Plot the gap';solved=false;res.value='';render();}
+  function check(){
+    if(rows.length<5){env.msg(`You have ${rows.length} reading${rows.length===1?'':'s'}. Wait at least four minutes before you decide.`,false);return;}
+    const g0=gap(rows[0][1]),gn=gap(rows[rows.length-1][1]);
+    if(g0/gn<1.45){env.msg(`The gap has only gone from ${fmt(g0,1)} to ${fmt(gn,1)} degrees, not yet close to half. Wait longer.`,false);return;}
+    const v=parseFloat(res.value);
+    if(!isFinite(v)||v<=0){env.msg('Type a number of minutes first. Find the reading where the gap is about half what it started at.',null);return;}
+    const err=Math.abs(v-d.half)/d.half*100;
+    if(err<=10){solved=true;env.msg(`The gap halves every ${d.half} minutes and you said ${fmt(v,1)}. Your own ${rows.length} readings put it at ${fmt(ownHalf(),1)} minutes.`,true);}
+    else env.msg(`${fmt(v,1)} minutes is ${fmt(err,0)} percent out. The gap started at ${fmt(g0,1)} degrees; look for the minute where the table says about ${fmt(g0/2,1)}. Your readings as they stand point to ${fmt(ownHalf(),1)} minutes.`,false);
+  }
+  return{reset,
+    hint:()=>{const g0=gap(rows[0][1]),gn=gap(rows[rows.length-1][1]);
+      return[['Gap at the start = first reading − room',fmt(g0,1)+' °C'],[`Half of that`,fmt(g0/2,1)+' °C'],[`Gap after ${t} minutes`,fmt(gn,1)+' °C'],[`Halvings so far = log2(${fmt(g0,1)} ÷ ${fmt(gn,1)})`,fmt(Math.log2(g0/gn),2)],[`Halving time = ${t} ÷ ${fmt(Math.log2(g0/gn),2)}`,t&&gn<g0?fmt(t/Math.log2(g0/gn),1)+' min':'wait longer']];},
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;
+      const T=rows[rows.length-1][1],g0=gap(rows[0][1]),gn=gap(T);
+      // the room, and a mug losing its gap to it
+      const mx=w*0.36,my=h*0.80,mw=Math.min(w*0.32,104),mh=h*0.40;
+      ctx.fillStyle=TOK.panel;ctx.strokeStyle=TOK.ink;ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.roundRect(mx-mw/2,my-mh,mw,mh,[4,4,14,14]);ctx.fill();ctx.stroke();
+      ctx.fillStyle=WAT(T);ctx.fillRect(mx-mw/2+3,my-mh*0.82,mw-6,mh*0.82-4);
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(mx-mw/2+2,my-mh*0.52,14,1.75,4.53);ctx.stroke();
+      steam(ctx,mx,my-mh-4,ph,4,clamp(gn/40,0,1));
+      for(let i=0;i<4;i++){const o=clamp(gn/g0,0,1);if(o>0.12)arrowOut(ctx,mx+mw/2+4,my-mh*0.72+i*14,mx+mw/2+16+o*22,my-mh*0.80+i*14-7,TOK.coral,1.5+o*1.5);}
+      label(ctx,'cup '+fmt(T,1)+'°',mx,my+17,{size:12,mono:true,color:TOK.coral});
+      label(ctx,'minute '+t,12,22,{align:'left',size:12,mono:true});
+      label(ctx,'gap '+fmt(gn,1)+'° of '+fmt(g0,1)+'°',12,40,{align:'left',size:12,mono:true,color:TOK.teal});
+      label(ctx,'room '+d.room+'°',12,58,{align:'left',size:12,mono:true,color:TOK.muted});
+      thermo(ctx,w-40,h*0.84,h*0.66,T,{lo:Math.min(0,d.room-10),hi:100,cap:fmt(T,1)+'°'});
+      env.st.setCaption(t===0?'The cup is full and hot. Tap Wait a minute and watch the gap shrink.':`${t} minute${t===1?'':'s'} in. The gap has shrunk to ${fmt(gn/g0*100,0)} percent of what it was.`);},
+    graph(ctx,w,h){
+      const xmax=Math.max(10,Math.ceil((t+2)/5)*5);
+      if(!gapMode){
+        const g=graph(ctx,w,h,{xl:'minutes',yl:'temperature (°C)',xmin:0,xmax,ymin:Math.floor((d.room-6)/10)*10,ymax:Math.ceil((d.T0+4)/10)*10,xstep:niceStep(xmax,4),ystep:niceStep(d.T0-d.room,4),ml:52});
+        g.clip();g.hline(d.room,TOK.s2);
+        const pts=[];for(let i=0;i<=80;i++){const x=xmax*i/80;pts.push([x,coolAt(d.T0,d.room,d.half,x)]);}
+        if(solved)g.line(pts,TOK.line,{width:5});
+        rows.forEach(r=>g.point(r[0],r[1],TOK.s1,4.5));
+        g.unclip();g.tag(xmax,d.room,'the room',TOK.s2,-6,-12,'right');
+      }else{
+        const g0=gap(rows[0][1]),hv=rows.map(r=>[r[0],Math.log2(g0/gap(r[1]))]);
+        const top=Math.max(1,Math.ceil(hv[hv.length-1][1]+0.5));
+        const g=graph(ctx,w,h,{xl:'minutes',yl:'halvings of the gap so far',xmin:0,xmax,ymin:0,ymax:top,xstep:niceStep(xmax,4),ystep:1,ml:52});
+        g.clip();
+        if(rows.length>2){const f=lsq(hv);g.line([[0,f.icpt],[xmax,f.icpt+f.slope*xmax]],TOK.s2,{dash:[6,5],width:2});}
+        hv.forEach(p=>g.point(p[0],p[1],TOK.s1,4.5));
+        g.unclip();
+        if(rows.length>2)g.tag(0,top,'straight line: one halving every '+fmt(ownHalf(),1)+' min',TOK.s2,4,14);
+      }}};
+}
+
+// 6. insulate: a heater holds a temperature only when its power matches the leak
+function makeInsulate(env){
+  let d=null,mm=100,checked=false,solved=false,ph=0,shown=0;
+  const tr=rangeRow(env.controls,{id:'thick',label:'Wall thickness',min:20,max:400,step:5,value:100,show:v=>fmt(v,0)+' mm',onInput:v=>{mm=v;checked=false;}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Check the leak',check,{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const leak=()=>leakW(d.k,d.A,d.Tin-d.room,mm);
+  function render(){statLine(stats,[['wall',d.mat+', '+d.k+' W/m/°C'],['area',d.A+' m²'],['gap',(d.Tin-d.room)+' °C'],['heater',d.P+' W'],['leak',checked?fmt(leak(),2)+' W':'- -']]);}
+  function reset(){d=env.ds();mm=100;tr.set(100);checked=false;solved=false;shown=0;render();}
+  function check(){
+    checked=true;const L=leak(),err=Math.abs(L-d.P)/d.P*100;render();
+    if(err<=5){solved=true;env.msg(`At ${fmt(mm,0)} millimetres the wall leaks ${fmt(L,2)} watts and the heater makes ${d.P}. They match, so the box holds ${d.Tin} degrees.`,true);}
+    else if(L>d.P)env.msg(`${fmt(mm,0)} millimetres leaks ${fmt(L,2)} watts, more than the ${d.P} watt heater can replace, so the box cools. The wall needs to be ${fmt(L/d.P,2)} times thicker.`,false);
+    else env.msg(`${fmt(mm,0)} millimetres leaks only ${fmt(L,2)} watts, less than the ${d.P} watt heater, so the box overheats. ${fmt(d.k*d.A*(d.Tin-d.room)/d.P*1000,0)} millimetres is the thickness that matches.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Leak through a one metre wall = ${d.k} × ${d.A} × ${d.Tin-d.room}`,fmt(d.k*d.A*(d.Tin-d.room),2)+' W'],[`Thickness in metres = ${fmt(d.k*d.A*(d.Tin-d.room),2)} ÷ ${d.P} W`,fmt(d.k*d.A*(d.Tin-d.room)/d.P,3)+' m'],['In millimetres',fmt(d.target,0)+' mm']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      ph+=dt;shown+=((checked?clamp(leak()/d.P,0,2):0)-shown)*Math.min(1,dt*3);
+      const bx=w*0.42,by=h*0.56,bw=Math.min(w*0.54,186),bh=h*0.56;
+      const wall=clamp(mm/400*26+4,5,30);
+      // a cutaway box: the wall band thickens as you turn the slider up
+      ctx.fillStyle=mixc('#e9d9b8','#cfe0e4',d.mat==='plywood'?0:0.8);
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=2;
+      ctx.beginPath();ctx.rect(bx-bw/2,by-bh/2,bw,bh);ctx.fill();ctx.stroke();
+      ctx.fillStyle=mixc(TOK.panel,'#dd5f44',0.12);ctx.beginPath();ctx.rect(bx-bw/2+wall,by-bh/2+wall,bw-2*wall,bh-2*wall);ctx.fill();ctx.stroke();
+      ctx.strokeStyle=TOK.s2;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx+bw/2-wall,by-bh/2-7);ctx.lineTo(bx+bw/2,by-bh/2-7);ctx.stroke();ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx+bw/2-wall,by-bh/2-11);ctx.lineTo(bx+bw/2-wall,by-bh/2-3);ctx.moveTo(bx+bw/2,by-bh/2-11);ctx.lineTo(bx+bw/2,by-bh/2-3);ctx.stroke();
+      label(ctx,fmt(mm,0)+' mm of '+d.mat,bx,by+bh/2+15,{size:11,mono:true,color:TOK.s2});
+      coilSym(ctx,bx+bw*0.14,by+bh*0.26,Math.min(bw*0.3,46),clamp(1-shown*0.4,0.3,1));
+      label(ctx,d.P+' W',bx+bw*0.14,by+bh*0.26+19,{size:11,mono:true,color:TOK.coral});
+      thermo(ctx,bx-bw*0.18,by+bh*0.12,bh*0.46,d.Tin,{lo:Math.min(0,d.room-10),hi:100,wd:11,cap:null,ticks:false});
+      label(ctx,d.Tin+'° inside',bx+bw*0.1,by-bh*0.22,{size:12,mono:true});
+      if(shown>0.05){const n=Math.max(1,Math.round(clamp(shown,0,2)*4));
+        for(let i=0;i<n;i++){const y=by-bh*0.3+i*(bh*0.6/Math.max(1,n-1||1)),o=((ph*0.8+i*0.3)%1);
+          ctx.globalAlpha=clamp(shown,0,1)*(0.35+0.5*(1-o));
+          arrowOut(ctx,bx+bw/2-wall,y,bx+bw/2+10+o*18,y,TOK.coral,2);ctx.globalAlpha=1;}}
+      label(ctx,checked?'leak '+fmt(leak(),2)+' W':'leak - -',12,22,{align:'left',size:12,mono:true,color:checked?TOK.coral:TOK.muted});
+      label(ctx,'heater '+d.P+' W',12,40,{align:'left',size:12,mono:true,color:TOK.s2});
+      label(ctx,'room '+d.room+'°',12,58,{align:'left',size:12,mono:true,color:TOK.muted});
+      env.st.setCaption(!checked?'Work out the thickness, set the slider, then check the leak.':leak()>d.P*1.05?'Leaking faster than the heater can keep up. Thicker wall.':leak()<d.P*0.95?'Leaking slower than the heater. Thinner wall, or you are wasting foam.':'Matched. The box holds its temperature.');},
+    graph(ctx,w,h){
+      const ymax=Math.max(d.P*2.2,leakW(d.k,d.A,d.Tin-d.room,20)*0.35),ys=niceStep(ymax,4);
+      const g=graph(ctx,w,h,{xl:'wall thickness (mm)',yl:'leak (W)',xmin:0,xmax:400,ymin:0,ymax:Math.ceil(ymax/ys)*ys,xstep:100,ystep:ys,ml:52});
+      g.clip();
+      const pts=[];for(let i=0;i<=120;i++){const x=20+380*i/120;pts.push([x,leakW(d.k,d.A,d.Tin-d.room,x)]);}
+      g.line(pts,TOK.s1,{width:2.5});
+      g.hline(d.P,TOK.s2);
+      if(checked)g.point(mm,leak(),TOK.coral,6);else g.vline(mm,TOK.coral);
+      g.unclip();
+      g.tag(400,d.P,'heater '+d.P+' W',TOK.s2,-6,-12,'right');
+      if(checked)g.tag(mm,leak(),fmt(leak(),2)+' W',TOK.coral,8,-12);}};
+}
+// ---- runner ----
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp7-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp7-progress',JSON.stringify(progress));}catch(e){}}
+let current=null,active=null;
+function renderStrip(){
+  const host=$('#lessons');host.innerHTML='';
+  LESSONS.forEach((L,i)=>{const c=el('button',{type:'button',class:'chip'+(progress[L.id]?' done':''),role:'tab','aria-current':String(current===L.id),id:'tab-'+L.id},el('b',{},progress[L.id]?'✓':String(i+1)),L.title);c.addEventListener('click',()=>{location.hash=L.id;});host.append(c);});
+  const n=Object.keys(progress).filter(k=>LESSONS.some(L=>L.id===k)).length;$('#count').textContent=`${n} of ${LESSONS.length} done`;
+  const cur=$('#tab-'+current);if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+function show(id){
+  const L=LESSONS.find(x=>x.id===id)||LESSONS[0];
+  if(active){active.stop();active=null;}
+  stopNarration();
+  current=L.id;renderStrip();const i=LESSONS.indexOf(L),nSets=L.datasets.length;
+  const ST={gi:0};const dataset=()=>L.datasets[ST.gi];
+  const host=$('#lesson');host.innerHTML='';
+  const stage=el('canvas',{class:'stage',id:'st-'+L.id,'aria-label':L.title+' scene',role:'img'});
+  const gcan=el('canvas',{class:'graph',id:'gr-'+L.id,'aria-label':L.title+' graph',role:'img'});
+  const caption=el('div',{class:'caption',id:'cap-'+L.id});
+  const SAY={hero:L.title+'. '+L.big,try:'Try this. '+L.tryList.join(' '),saw:'What you saw. '+L.saw,rule:'Ideas to use. '+L.say};
+  const goalLab=el('span',{class:'lab',id:'goalcount'}),goalSay=el('span'),goalTxt=el('p',{class:'goaltext',id:'goaltext'});
+  const newBtn=el('button',{type:'button',class:'btn',id:'newgoal'},'New job');
+  const ruleBtn=listenBtn(L.id+'-rule',SAY.rule);
+  const rules=el('div',{class:'rules'},...L.uses.map(u=>el('div',{class:'rule'},el('span',{class:'from'},u.from),el('code',{},u.f))));
+  const hintBtn=el('button',{type:'button',class:'btn',id:'showsteps'},'Show a hint'),stepsOl=el('ol',{class:'steps',id:'steps'});stepsOl.hidden=true;
+  const controls=el('div',{class:'ctrls',id:'ctrls'}),result=el('p',{class:'result',id:'result'});
+  const st={setCaption:t=>{if(caption.textContent!==t)caption.textContent=t;}};
+  const env={ds:dataset,controls,st,
+    msg(text,ok){result.textContent=text;result.dataset.state=ok===true?'right':ok===false?'wrong':'';
+      if(ok===true){progress[L.id]=1;saveProgress();renderStrip();if(narr.auto)narrate('right',SAY_RIGHT);}else if(ok===false&&narr.auto)narrate('nope',SAY_NOPE);}};
+  const hooks=L.make(env);
+  function renderGoal(){goalLab.textContent=`Step 1 · Your job (${ST.gi+1} of ${nSets})`;goalTxt.textContent=dataset().text;goalSay.replaceChildren(listenBtn(L.id+'-goal'+ST.gi,dataset().text));
+    stepsOl.hidden=true;stepsOl.replaceChildren();hintBtn.textContent='Show a hint';result.textContent='';result.dataset.state='';hooks.reset();}
+  newBtn.addEventListener('click',()=>{stopNarration();ST.gi=(ST.gi+1)%nSets;renderGoal();});
+  hintBtn.addEventListener('click',()=>{if(!stepsOl.hidden){stepsOl.hidden=true;hintBtn.textContent='Show a hint';return;}
+    stepsOl.replaceChildren(...hooks.hint().map(([t,v])=>el('li',{},v?t+' = ':t,v?el('b',{class:'v'},v):null)));stepsOl.hidden=false;hintBtn.textContent='Hide the hint';});
+  const bench=el('div',{class:'bench'},
+    el('div',{class:'step'},el('div',{class:'cardhead'},goalLab,goalSay),goalTxt,el('div',{class:'btnrow'},newBtn)),
+    el('div',{class:'step'},el('div',{class:'cardhead'},el('span',{class:'lab'},'Step 2 · Ideas to use'),ruleBtn),rules,el('div',{class:'btnrow'},hintBtn),stepsOl),
+    el('div',{class:'step'},el('span',{class:'lab'},'Step 3 · Your turn'),controls,result));
+  const heroBtn=listenBtn(L.id+'-hero',SAY.hero),tryBtn=listenBtn(L.id+'-try',SAY.try);
+  const autoBtn=el('button',{type:'button',class:'listen',id:'readaloud','aria-pressed':String(narr.auto),title:'Reads each lesson and its job to you when you open it, and speaks the result'},'Read to me: '+(narr.auto?'on':'off'));
+  const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
+  autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
+  host.append(...[
+    i===0?el('div',{class:'card intro'},el('img',{src:'img7/hero.jpg',alt:'A child and a robot at a kitchen bench of beakers, a kettle, a block of ice and thermometers, with faint heat rising from a hot plate between them'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
+    el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'What the numbers say'),gcan)),caption,bench),
+    el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
+    el('div',{class:'nav'},i>0?el('button',{type:'button',class:'btn',id:'prev',onclick:()=>{location.hash=LESSONS[i-1].id;}},'← '+LESSONS[i-1].title):el('span'),i<LESSONS.length-1?el('button',{type:'button',class:'btn primary',id:'next',onclick:()=>{location.hash=LESSONS[i+1].id;}},'Next: '+LESSONS[i+1].title+' →'):el('span'))
+  ].filter(Boolean));
+  renderGoal();
+  if(progress[L.id]){result.dataset.state='right';result.textContent='You have passed this one. Try another job to practise.';}
+  active=runSim((ctx,w,h,dt)=>hooks.scene(ctx,w,h,dt),(ctx,w,h)=>hooks.graph(ctx,w,h),stage,gcan);
+  window.scrollTo({top:0,behavior:'auto'});
+  if(narr.auto)autoRead();
+}
+function runSim(drawScene,drawGraph,stage,gcan){
+  const sctx=stage.getContext('2d'),gctx=gcan.getContext('2d');let sw=0,sh=0,gw=0,gh=0,last=0,stopped=false,raf=0;
+  function fit(c,ctx,ratio,minH,maxH){const r=c.getBoundingClientRect();const cw=r.width;const ch=clamp(cw*ratio,minH,maxH);const dpr=Math.min(2,devicePixelRatio||1);c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return[cw,ch];}
+  function fitAll(){[sw,sh]=fit(stage,sctx,0.6,230,400);[gw,gh]=fit(gcan,gctx,0.62,210,340);}
+  fitAll();const ro=new ResizeObserver(()=>fitAll());ro.observe(stage);ro.observe(gcan);
+  function frame(t){if(stopped)return;const dt=last?Math.min(0.033,(t-last)/1000):0.016;last=t;sctx.clearRect(0,0,sw,sh);drawScene(sctx,sw,sh,dt);gctx.clearRect(0,0,gw,gh);drawGraph(gctx,gw,gh);raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);
+  return{stop(){stopped=true;cancelAnimationFrame(raf);ro.disconnect();}};
+}
+
+// ---- boot ----
+function route(){const id=location.hash.replace('#','');show(LESSONS.some(L=>L.id===id)?id:LESSONS[0].id);}
+window.addEventListener('hashchange',route);
+route();
+</script>

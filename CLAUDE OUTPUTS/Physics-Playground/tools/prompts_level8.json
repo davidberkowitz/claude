@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A curious child and a friendly rounded robot crouching beside a long straight wooden track that runs across the whole scene, carrying small bright toy carts: two coupled nose to nose in the middle, two flying apart off a coiled spring on the left, and on the right a little crash sled nosing into a padded barrier. Wide three-quarter view of the whole track.",
+  "stick": "Two bright toy carts on a straight track, the left one rolling into the right one, round magnets on their facing bumpers just about to snap them into a single train, a child watching along the line of the track at eye level. Low side-on view level with the track.",
+  "bounce": "A small bright cart with a coiled spring bumper rebounding backwards off a much larger heavier cart on the same straight track, both carts moving away from each other with the spring still half compressed, a robot watching from the side. Side-on view level with the track.",
+  "recoil": "A compressed coiled spring between two carts on a straight track just released, shoving a small cart quickly to the right and a much larger cart slowly to the left, the spring springing open between them, a child's hand lifting away from the release catch. Side-on view level with the track.",
+  "crumple": "A cutaway side view of a toy car nosing into a padded barrier, its whole front end folding like a concertina while the passenger cabin behind stays square and intact, a tiny seated figure safe inside, a robot crouching to watch the fold. Side-on cutaway view.",
+  "sail": "A cart on a straight track carrying a tall flat upright sail, a small machine on the left firing a stream of little balls at the sail, some of the balls sticking to it and some rebounding away back toward the machine, the cart starting to roll. Side-on view level with the track.",
+  "ledger": "Two carts on a very long straight track between a pair of tall slim light-gate posts with a thin beam across each, the struck cart rolling on past the last post and off the far end of the track into empty space, a child and a robot looking after it. Long side-on view down the track."
+ }
+}

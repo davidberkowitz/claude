@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A curious child and a friendly rounded robot stand at a workbench covered in batteries, coiled wires and round dial meters, watching a big loop of thick wire between them in which glowing amber dots race around like traffic. Wide three-quarter view of the whole bench.",
+  "ohm": "A child turns a large dial on a chunky battery box while a friendly rounded robot leans in to read a round needle meter, and between them sits a sealed cream-colored box with a bold question mark on its lid, wired into the loop. Eye-level composition, the sealed box centered.",
+  "series": "A child clips short striped cylinders end to end along one single wire stretched across a workbench board, making a long chain, while a friendly rounded robot holds up a round needle meter whose needle sits low. Side view along the chain.",
+  "parallel": "Two glowing amber lamps hang side by side from the same pair of long horizontal wires, and a child is reaching up to hook a third lamp onto the same pair while a friendly rounded robot points at a round meter whose needle has swung high. Flat front view.",
+  "power": "A tightly coiled wire glows hot orange inside a glass jar of water with a tall thermometer standing in it, its red column high, while a child adjusts a chunky battery and a friendly rounded robot holds a stopwatch. Close three-quarter view of the jar.",
+  "battery": "A large cream and teal battery sits with a round needle meter clipped across its two terminals, and a row of small amber lamps is being switched on one after another along the wires, the meter needle sagging lower, while a friendly rounded robot writes in a notebook. Front view, the sagging needle prominent.",
+  "divider": "A tall upright board carries two striped cylinders stacked one directly above the other on a single wire, with a round needle meter clipped across only the lower one, while a child slides a knob and a friendly rounded robot marks a tall scale beside it. Straight-on view of the upright board."
+ }
+}
