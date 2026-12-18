@@ -1,0 +1,765 @@
+<title>Physics Playground Level 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a top-down view of something that turns. Sticky lesson strip; each lesson is picture + big idea, then one panel: the spinner on the left and what the ledger says on the right (stacked on a phone), then three steps: your job, the ideas to use, and your own controls with the page's verdict. */
+:root{
+  --bg:#f1f4ef; --panel:#ffffff; --panel2:#e9eee9; --ink:#172529; --muted:#55666b; --line:#d2dbd6;
+  --teal:#0e7c73; --amber:#d99a2b; --coral:#dd5f44; --sky:#bfe0e8;
+  --s1:#0a8f80; --s2:#bf6f00; --s1-soft:rgba(10,143,128,.16);
+  --good:#2a8a4a; --bad:#c2452c;
+  --display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --body:"Nunito","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --panel:#16252a; --panel2:#1e3035; --ink:#e7efed; --muted:#9db1ad; --line:#2a3d42;
+  --teal:#2cc2b2; --amber:#f0b84e; --coral:#f2816a; --sky:#27515c;
+  --s1:#1fa093; --s2:#c4862a; --s1-soft:rgba(31,160,147,.2);
+  --good:#5ccc82; --bad:#f08a76; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.1rem}
+p{margin:0;max-width:62ch}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:-18px 0 0 -2px var(--amber),-34px 0 0 -4px var(--teal);margin-left:34px}
+.brand em{font-style:normal;color:var(--muted);font-weight:600;font-size:.9rem}
+.count{font-size:.85rem;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.lessons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.lessons::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.chip b{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.chip.done b{background:var(--good);color:#fff}
+.chip[aria-current="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-current="true"] b{background:rgba(255,255,255,.25);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.lesson{display:grid;gap:18px}
+.hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:1.1fr 1fr}}
+.hero img{width:100%;max-width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover;background:var(--panel2);display:block}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.big{font-size:1.15rem;color:var(--muted);font-weight:600}
+.hero .txt{display:grid;gap:10px}
+.intro{grid-template-columns:1fr;gap:14px;padding:0;overflow:hidden}
+.intro img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.intro>div{padding:4px 18px 18px;display:grid;gap:8px}
+@media(min-width:700px){.intro{grid-template-columns:1fr 1fr;align-items:center}.intro img{aspect-ratio:4/3;height:100%}.intro>div{padding:18px}}
+
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.panes{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.panes{grid-template-columns:1.25fr 1fr}.panes .gwrap{border-left:1px solid var(--line)}}
+.panes canvas{display:block;width:100%;height:auto;touch-action:none;background:var(--panel2)}
+.stage{cursor:grab}.stage.grabbing{cursor:grabbing}
+.gwrap{display:grid;grid-template-rows:auto 1fr;background:var(--panel)}
+.gwrap .gtitle{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 12px 0}
+.graph{background:var(--panel)!important}
+.caption{padding:8px 14px;font-size:.9rem;color:var(--muted);font-weight:600;border-top:1px solid var(--line);min-height:38px;display:flex;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl .lab,.seg .lab,.data .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ctl input[type=range]{width:min(220px,60vw);accent-color:var(--teal)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+.seg{display:grid;gap:4px}
+.seg .row{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-weight:800;font-size:.85rem;border:0;background:transparent;color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.btn{font:inherit;font-weight:800;font-size:.92rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.tog[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.hold:active,.btn.hold[data-down="1"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.data{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.data .tw{overflow-x:auto}
+.data table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.data th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.data td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+.data td:first-child{color:var(--muted)}
+.data .empty{color:var(--muted);font-size:.9rem;font-weight:600}
+
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 span{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.card ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.saw{font-size:1rem}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;line-height:1.35}
+.opt[data-state="right"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.opt[data-state="wrong"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.why{font-size:.95rem;color:var(--muted);font-weight:600;min-height:1.4em}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:.85rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+/* formula bench */
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.k.line{width:16px;height:3px;border-radius:2px;background:var(--s2)}
+.k.ring{width:10px;height:10px;border-radius:50%;border:2px solid var(--s2)}
+.bench{display:grid;border-top:1px solid var(--line)}
+.bench .step{padding:12px 14px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+.bench .step:last-child{border-bottom:0}
+.bench .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.words{font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.4vw,1.5rem);font-weight:700;background:var(--panel2);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--ink);border-bottom:3px solid var(--s2);padding:0 3px}
+.short{font-size:.88rem;color:var(--muted);font-weight:600}
+#fit{width:100%;max-width:440px;accent-color:var(--s2)}
+.fitmsg{font-size:.92rem;font-weight:800;color:var(--muted)}
+.fitmsg[data-state="good"]{color:var(--good)}
+.predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.predrow input{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.unit{font-weight:800;color:var(--muted);margin-right:6px}
+.work{font-family:var(--mono);font-size:.95rem;min-height:1.3em}
+.result{font-weight:700;min-height:1.4em}
+.result[data-state="right"]{color:var(--good)}
+.result[data-state="wrong"]{color:var(--bad)}
+/* narration */
+.listen{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--panel2);color:var(--teal);padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;justify-self:start;white-space:nowrap;flex:0 0 auto}
+.listen svg{flex:0 0 auto}
+.listen[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sayhint{font-size:.8rem;color:var(--muted);font-weight:600}
+/* level 4: goal, rules, steps, setting */
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:8px 12px;min-width:0}
+.rule .from{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rule code{font-family:var(--mono);font-weight:700;font-size:.95rem;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:6px;font-family:var(--mono);font-size:.9rem}
+.steps li{padding-left:.2em;overflow-wrap:anywhere}
+.steps .v{color:var(--teal)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.setrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:6.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
+.goaltext{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* level 5 to 9: messy data, meters, circuits, heat, collisions and spin */
+.ctrls{display:grid;gap:10px}
+.rrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rrow .lab{min-width:9.5em}
+.rrow input[type=range]{width:min(300px,80vw);accent-color:var(--s2)}
+.rrow input[type=number]{font:inherit;font-family:var(--mono);font-weight:700;width:7em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.val{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:.88rem;margin:0}
+.stat b{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.rule code{white-space:normal;overflow-wrap:anywhere;font-size:.9rem}
+.scroll{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.scroll table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.scroll th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:5px 10px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.scroll td{padding:3px 10px;border-top:1px solid var(--line)}
+.scroll tr.bad td{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="top">
+      <div class="brand"><i></i>Physics Playground <em>Level 9</em></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
+  </div>
+  <section class="lesson" id="lesson" aria-live="polite"></section>
+  <footer>
+    <p><strong>Physics Playground, Level 9</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on moment of inertia, spin and the one number that survives a squash. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, <a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, <a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a>, <a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a> and <a href="https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD">Level 8</a>.</p>
+    <p>Your progress is saved only on this device.</p>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k));}return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=(v,d=1)=>Number(v).toFixed(d);
+let TOK={};function readTokens(){const cs=getComputedStyle(document.documentElement);TOK={};for(const k of['bg','panel','panel2','ink','muted','line','teal','amber','coral','sky','s1','s2','s1-soft','good','bad'])TOK[k.replace('-soft','Soft')]=cs.getPropertyValue('--'+k).trim();}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTokens);
+new MutationObserver(readTokens).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- controls ----
+function slider(parent,{id,label,lo,hi,min=0,max=1,step=0.01,value,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value});
+  parent.append(el('div',{class:'ctl'},el('label',{class:'lab',for:id},label),inp,el('div',{class:'ends'},el('span',{},lo),el('span',{},hi))));
+  inp.addEventListener('input',()=>onInput(+inp.value));return inp;
+}
+function seg(parent,{id,label,options,value,onChange}){
+  const row=el('div',{class:'row',role:'group','aria-label':label});
+  const btns=options.map(o=>{const b=el('button',{type:'button',id:id+'-'+o.v,'aria-pressed':String(o.v===value)},o.l);b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onChange(o.v);});return b;});
+  row.append(...btns);parent.append(el('div',{class:'seg'},el('span',{class:'lab'},label),row));
+  return {set(v){btns.forEach(x=>x.setAttribute('aria-pressed',String(x.id===id+'-'+v)));}};
+}
+function button(parent,label,onClick,{primary=false,id}={}){const b=el('button',{type:'button',class:'btn'+(primary?' primary':''),id:id||('b-'+label.replace(/\W+/g,'-').toLowerCase())},label);b.addEventListener('click',onClick);parent.append(b);return b;}
+function toggle(parent,{id,label,checked=false,onChange}){const b=el('button',{type:'button',class:'btn tog',id,'aria-pressed':String(checked)},label);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));onChange(on);});parent.append(b);return b;}
+function holdButton(parent,{id,label,onChange}){const b=el('button',{type:'button',class:'btn hold',id},label);let down=false;const set=v=>{if(down===v)return;down=v;b.dataset.down=v?'1':'';onChange(v);};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>set(false)));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true);}});b.addEventListener('keyup',()=>set(false));b.addEventListener('blur',()=>set(false));parent.append(b);return b;}
+function dataTable(host,cols,{label='Measurements',empty='Nothing measured yet.'}={}){
+  const tw=el('div',{class:'tw'});host.append(el('span',{class:'lab'},label),tw);const rows=[];
+  function render(){tw.innerHTML='';if(!rows.length){tw.append(el('p',{class:'empty'},empty));return;}
+    const t=el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{},c)))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(v=>el('td',{},String(v)))))));tw.append(t);}
+  render();return{rows,add(r){rows.push(r);if(rows.length>10)rows.shift();render();},clear(){rows.length=0;render();}};
+}
+
+// ---- drawing ----
+function circle(ctx,x,y,r,fill,stroke,lw=2){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function label(ctx,text,x,y,{size=14,color,align='center',weight=800,mono=false,base='middle'}={}){ctx.font=`${weight} ${size}px ${mono?'"JetBrains Mono", Menlo, monospace':'Nunito, sans-serif'}`;ctx.fillStyle=color||TOK.ink;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(text,x,y);}
+function stopwatch(ctx,x,y,t,running){ // a readout, right-aligned at x
+  ctx.fillStyle=TOK.panel;ctx.strokeStyle=running?TOK.coral:TOK.line;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-108,y-16,108,32,8);ctx.fill();ctx.stroke();
+  label(ctx,fmt(t,2)+' s',x-10,y,{align:'right',size:16,mono:true,color:TOK.ink});circle(ctx,x-94,y,5,running?TOK.coral:TOK.muted);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function graph(ctx,w,h,o){
+  const ml=o.ml||48,mr=o.mr||20,mt=12,mb=34;const pw=w-ml-mr,ph=h-mt-mb;
+  const px=x=>ml+(x-o.xmin)/(o.xmax-o.xmin)*pw,py=y=>mt+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=TOK.panel;ctx.fillRect(0,0,w,h);
+  const xs=o.xstep||niceStep(o.xmax-o.xmin,5),ys=o.ystep||niceStep(o.ymax-o.ymin,4);
+  ctx.strokeStyle=TOK.line;ctx.lineWidth=1;
+  for(let x=o.xmin;x<=o.xmax+1e-9;x+=xs){const X=px(x);ctx.beginPath();ctx.moveTo(X,mt);ctx.lineTo(X,mt+ph);ctx.stroke();label(ctx,String(+x.toFixed(2)),X,mt+ph+10,{size:11,color:TOK.muted,weight:700,mono:true});}
+  for(let y=o.ymin;y<=o.ymax+1e-9;y+=ys){const Y=py(y);ctx.beginPath();ctx.moveTo(ml,Y);ctx.lineTo(ml+pw,Y);ctx.stroke();label(ctx,String(+y.toFixed(2)),ml-6,Y,{size:11,color:TOK.muted,weight:700,align:'right',mono:true});}
+  ctx.strokeStyle=TOK.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+ph);ctx.lineTo(ml+pw,mt+ph);ctx.stroke();
+  label(ctx,o.xl,ml+pw/2,h-6,{size:12,color:TOK.muted,weight:800});
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);label(ctx,o.yl,0,0,{size:12,color:TOK.muted,weight:800});ctx.restore();
+  return{px,py,ml,mt,pw,ph,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();},unclip(){ctx.restore();},
+    point(x,y,c,r=5,ring=true){circle(ctx,px(x),py(y),r,ring?c:TOK.panel,ring?TOK.panel:c,2);},
+    line(pts,c,{dash,width=2.5}={}){if(pts.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](px(p[0]),py(p[1])));ctx.stroke();ctx.setLineDash([]);},
+    area(pts,c){if(pts.length<2)return;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(px(pts[0][0]),py(o.ymin));pts.forEach(p=>ctx.lineTo(px(p[0]),py(p[1])));ctx.lineTo(px(pts[pts.length-1][0]),py(o.ymin));ctx.closePath();ctx.fill();},
+    vline(x,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px(x),mt);ctx.lineTo(px(x),mt+ph);ctx.stroke();ctx.setLineDash([]);},
+    hline(y,c){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ml,py(y));ctx.lineTo(ml+pw,py(y));ctx.stroke();ctx.setLineDash([]);},
+    tag(x,y,text,c,dx=8,dy=-10,align='left'){label(ctx,text,px(x)+dx,py(y)+dy,{size:12,color:c,align});}};
+}
+
+// ---- data: seeded noise, so every learner and every test sees the same measurements ----
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+// moment of inertia of point masses on a light frame: add up mass x distance squared, for every mass
+const inertia=(ms,rs)=>sum(ms.map((m,i)=>m*rs[i]*rs[i]));
+// angular momentum is moment of inertia times spin rate
+const angMom=(I,w)=>I*w;
+const KEr=(I,w)=>0.5*I*w*w;
+// 1. two equal weights on a light bar, each a distance r from the middle
+const barI=(m,r)=>2*m*r*r;
+// 2. a skater: a body plus two weights in the hands, pulled in or pushed out
+const skaterI=(Ib,m,r)=>Ib+2*m*r*r;
+const skaterW=(Ib,m,r1,w1,r2)=>skaterI(Ib,m,r1)*w1/skaterI(Ib,m,r2);
+// 3. a steady push at a distance from the axle for a time: spin gained = force x distance x time / inertia
+const pushW=(I,F,r,t)=>F*r*t/I;
+// 4. a lump of clay dropped onto a turntable and sticking at radius r
+const clayW=(I0,w0,m,r)=>I0*w0/(I0+m*r*r);
+// 5. an orbit: speed x distance from the sun stays the same
+const orbitV=(r1,v1,r2)=>v1*r1/r2;
+// 6. two discs clutched together: the unknown disc's inertia from the spin before and after
+const clutchW=(I1,w0,I2)=>I1*w0/(I1+I2);
+// a tachometer reads a spin rate to about 2 percent, the same wobble every time for a given reading
+function gateRead(seed,k,v){const r=rng((seed*769+k*6151)>>>0);return v*(1+0.02*gauss(r));}
+// ---- lessons ----
+// Spin has a conserved quantity too: moment of inertia times spin rate. Moment of inertia is just mass times distance squared, added up. Distance counts twice. That is the whole level.
+const LESSONS=[
+{id:'inertia',title:'Hard to spin',big:'Two weights on a light bar. Slide them out and the bar gets much harder to spin up, though nothing about the weights changed. Distance counts twice.',
+ img:'img9/inertia.jpg',alt:'A child on a swivel stool holding a heavy weight in each outstretched hand, a robot beside them trying to turn the stool',
+ uses:[{from:'Idea',f:'moment of inertia = mass × distance², added up for every mass'},{from:'Level 8',f:'momentum is mass × speed; the spin version swaps mass for moment of inertia'}],
+ say:'Moment of inertia is mass times distance squared, added up for every mass. It is the spin version of mass: how hard something is to get turning.',
+ datasets:[{m:2,ans:0.5},{m:1,ans:1.2},{m:3,ans:0.8},{m:0.5,ans:1.5}]
+   .map((d,i)=>({...d,target:barI(d.m,d.ans),text:`Bar ${i+1}: two ${d.m} kilogram weights sit on a light bar, one each side of the middle, the same distance out. Set that distance so the bar's moment of inertia is ${fmt(barI(d.m,d.ans),2)} kilogram metres squared, within 5 percent. Then give it a standard push and watch.`})),
+ make:makeInertia,
+ tryList:['Slide the distance slider and watch the moment of inertia in the readout.','Double the distance. The moment of inertia does not double, it goes up fourfold.','Give the bar its standard push. The farther the weights, the slower it gets going.','Work out distance squared first, then multiply by both masses.'],
+ saw:'Moment of inertia is not a new kind of stuff. It is mass again, but weighted by how far out it sits, and the weighting is the distance squared. So the same two weights are four times as hard to turn at twice the distance and nine times as hard at three times. That is why a long pole helps a tightrope walker, why a flywheel keeps its mass at the rim, and why a figure skater can change how hard she is to spin without gaining or losing a gram.'},
+{id:'skater',title:'Pull your arms in',big:'A skater spins with arms out, then pulls them in, and spins faster. Nobody pushed her. The spin she has is moment of inertia times spin rate, and it stays put.',
+ img:'img9/skater.jpg',alt:'A skater in a tight spin on ice with her arms pulled in close, a faint ghost of the same skater with arms stretched wide behind her',
+ uses:[{from:'Lesson 1',f:'moment of inertia of the skater = body + 2 × weight × distance²'},{from:'Idea',f:'angular momentum = moment of inertia × spin rate, and no push means it does not change'},{from:'Level 8',f:'the same conservation, on a turn instead of a track'}],
+ say:'The skater has a moment of inertia from her body plus the two weights in her hands. Angular momentum is moment of inertia times spin rate, and with no push it does not change. So the new spin rate is the old moment of inertia times the old spin rate, divided by the new moment of inertia.',
+ datasets:[{Ib:2,m:2,r1:1.0,w1:2,r2:0.4},{Ib:1.5,m:1.5,r1:0.8,w1:3,r2:0.3},{Ib:3,m:2,r1:1.2,w1:1.5,r2:0.6},{Ib:2,m:1,r1:0.4,w1:6,r2:1.2}]
+   .map((d,i)=>({...d,ans:d.r2,target:skaterW(d.Ib,d.m,d.r1,d.w1,d.r2),text:`Skater ${i+1}: a body worth ${d.Ib} kilogram metres squared, a ${d.m} kilogram weight in each hand held ${fmt(d.r1,1)} metres out, spinning at ${d.w1} radians per second. Move the weights to the distance that makes her spin at ${fmt(skaterW(d.Ib,d.m,d.r1,d.w1,d.r2),2)} radians per second, within 4 percent. Then let her move her arms.`})),
+ make:makeSkater,
+ tryList:['Work out her moment of inertia now and her angular momentum: moment of inertia times spin rate.','Set the new arm distance and tap Move arms. The spin rate changes, the angular momentum does not.','Pull the weights in as far as they go and read the spin rate. Then push them out and read it again.','Look at the energy readout. Pulling in raised it. Where did the extra come from?'],
+ saw:'Angular momentum stayed exactly where it started and the spin rate did all the changing. Pulling the weights in shrinks the moment of inertia, so the spin rate has to grow to keep the product the same. The kinetic energy did not stay put: it went up when she pulled in, because her arms did work against the pull of the weights. Momentum is the number you can count on. Energy is the one that depends on what the muscles are doing.'},
+{id:'push',title:'Spin it up',big:'To get a wheel turning you push, but where you push matters. A push out at the rim does far more than the same push near the axle.',
+ img:'img9/push.jpg',alt:'A heavy wheel on a fixed axle, a child pushing at the rim with a robot pushing the same strength near the hub, only the rim wheel starting to turn',
+ uses:[{from:'Idea',f:'torque = force × distance from the axle'},{from:'Idea',f:'spin gained = torque × time ÷ moment of inertia'},{from:'Level 8',f:'force × time was the momentum you delivered; torque × time is the angular version'}],
+ say:'Torque is the force times the distance from the axle. The spin you gain is the torque times the time you push, divided by the moment of inertia.',
+ datasets:[{I:2,F:4,t:3,ans:0.5},{I:5,F:10,t:2,ans:1.0},{I:1.2,F:6,t:1.5,ans:0.8},{I:8,F:5,t:4,ans:1.4}]
+   .map((d,i)=>({...d,target:pushW(d.I,d.F,d.ans,d.t),text:`Wheel ${i+1}: a wheel with a moment of inertia of ${d.I} kilogram metres squared, standing still. You push with a steady ${d.F} newtons for ${d.t} seconds. Choose how far from the axle you push so the wheel ends up spinning at ${fmt(pushW(d.I,d.F,d.ans,d.t),2)} radians per second, within 4 percent. Then push.`})),
+ make:makePush,
+ tryList:['Work out the torque: force times the distance from the axle.','Multiply by the time and divide by the moment of inertia. That is the spin you will get.','Set the distance and tap Push. Watch the spin rate climb along a straight line.','Double the distance and push again. Unlike the weights in Lesson 1, this one only doubles the answer.'],
+ saw:'Here the distance counts once, not twice, because it is the lever and not the load. Pushing twice as far out gives twice the torque and so twice the spin, but putting twice as much distance into the load would have cost four times as much. That split is why a door has its handle far from the hinge, why a long spanner loosens a stubborn nut, and why you never push a revolving door near the middle.'},
+{id:'clay',title:'Drop clay on a turntable',big:'A spinning turntable, and a lump of clay dropped on it. The clay sticks and the whole thing slows. How much depends on where the clay lands.',
+ img:'img9/clay.jpg',alt:'A spinning turntable seen from above, a lump of clay falling onto it near the rim, motion streaks showing it slowing',
+ uses:[{from:'Lesson 1',f:'the clay adds mass × distance² to the moment of inertia'},{from:'Lesson 2',f:'angular momentum before = angular momentum after'},{from:'Level 8',f:'this is the sticking collision again: carts coupling, now on a turn'}],
+ say:'The clay adds its mass times its distance squared to the moment of inertia. Angular momentum before equals angular momentum after, so the new spin rate is the turntable\'s moment of inertia times its old spin rate, divided by the new total moment of inertia.',
+ datasets:[{I0:2,w0:6,m:1,ans:1.0},{I0:4,w0:5,m:2,ans:0.6},{I0:1.5,w0:8,m:0.5,ans:1.2},{I0:6,w0:3,m:3,ans:0.5}]
+   .map((d,i)=>({...d,target:clayW(d.I0,d.w0,d.m,d.ans),text:`Turntable ${i+1}: a turntable with a moment of inertia of ${d.I0} kilogram metres squared spins at ${d.w0} radians per second. A ${d.m} kilogram lump of clay will land on it and stick. Choose how far from the middle it lands so the pair ends up at ${fmt(clayW(d.I0,d.w0,d.m,d.ans),2)} radians per second, within 4 percent. Then drop it.`})),
+ make:makeClay,
+ tryList:['Work out the turntable\'s angular momentum: its moment of inertia times its spin rate.','Pick a landing distance and work out the clay\'s share: mass times distance squared.','Divide the angular momentum by the new total moment of inertia. That is the new spin.','Drop the clay at the very middle. Almost nothing changes. Drop it at the rim and it slows a lot.'],
+ saw:'Clay at the centre has almost no distance, so it adds almost no moment of inertia and the turntable hardly notices it. Clay at the rim adds the most, so the spin falls the most. The same two lines of arithmetic as the coupled carts in Level 8, only with mass swapped for moment of inertia and speed for spin rate. And as with the carts, the kinetic energy did not survive the stick: the readout shows the part that went into squashing the clay.'},
+{id:'orbit',title:'Closer means faster',big:'A planet swings round the sun on a stretched orbit. It is fastest when it is closest and slowest when it is farthest, and the reason is the same one that spins the skater up.',
+ img:'img9/orbit.jpg',alt:'A stretched elliptical orbit around a glowing sun, a small planet fast and blurred near the sun and slow and sharp far away',
+ uses:[{from:'Idea',f:'angular momentum of an orbit = mass × speed × distance from the sun'},{from:'Lesson 2',f:'nothing pushes it round, so that number stays the same'},{from:'Idea',f:'so speed × distance is the same at the near point and the far point'}],
+ say:'The angular momentum of an orbit is mass times speed times distance from the sun. Nothing pushes the planet round, so that number stays the same. So the speed times the distance is the same at the near point and the far point.',
+ datasets:[{r1:150,v1:30,r2:100},{r1:300,v1:12,r2:75},{r1:80,v1:25,r2:200},{r1:152,v1:29.3,r2:147}]
+   .map((d,i)=>({...d,target:orbitV(d.r1,d.v1,d.r2),text:`Orbit ${i+1}: a world passes ${d.r1} million kilometres from its sun at ${fmt(d.v1,1)} kilometres per second. Later it passes ${d.r2} million kilometres from the sun. Work out its speed there, within 2 percent, then run the orbit and watch.`})),
+ make:makeOrbit,
+ tryList:['Multiply the speed by the distance at the first point. That product is the orbit\'s angular momentum per kilogram.','Divide that product by the second distance. Type the speed in and tap Check.','Run the orbit. Watch the planet speed up on the way in and slow on the way out.','Watch the shaded wedge. It sweeps out the same area every second, near or far.'],
+ saw:'The planet is not being pushed round, so speed times distance holds the whole way. Halve the distance and the speed doubles, which is exactly what you saw with the skater, only with gravity pulling the arms in. That one fact also explains why the shaded wedge sweeps out the same area every second, which Kepler found by staring at tables of planet positions long before anyone knew why. Earth is a tiny bit closer to the sun in January than in July, and it runs about three percent faster for it.'},
+{id:'ledger',title:'The spin ledger',big:'A mystery disc has a moment of inertia nobody has measured. Drop it on a spinning disc of known size, read the spin before and after, and the arithmetic hands you its size.',
+ img:'img9/ledger.jpg',alt:'A small spinning disc with a tachometer beam, a second unmarked disc being lowered onto it, a child writing numbers in a notebook while a robot reads the dial',
+ uses:[{from:'Lesson 4',f:'angular momentum before = angular momentum after, when two discs lock together'},{from:'Idea',f:'so the mystery inertia = known inertia × (spin before − spin after) ÷ spin after'},{from:'Level 5',f:'every reading carries a wobble of about 2 percent, so average several runs before you trust one'}],
+ say:'Angular momentum before equals angular momentum after. So the mystery moment of inertia is the known one, times the spin before minus the spin after, divided by the spin after. Every reading carries a wobble of about 2 percent, so average several runs before you trust one.',
+ datasets:[{I1:2,w0:10,I2:3,seed:201},{I1:1.5,w0:8,I2:1.0,seed:202},{I1:4,w0:6,I2:2,seed:203},{I1:0.8,w0:12,I2:2.4,seed:204}]
+   .map((d,i)=>({...d,w1:clutchW(d.I1,d.w0,d.I2),text:`Disc ${i+1}: a known disc with a moment of inertia of ${d.I1} kilogram metres squared spins up and has a mystery disc dropped on it. A tachometer reads the spin before and after. Run it a few times, then work out the mystery disc's moment of inertia from your own readings, within 8 percent. The ledger is checked against the numbers your own tachometer gave you, not against a hidden truth.`})),
+ make:makeSpinLedger,
+ tryList:['Tap Run a few times. Each run gives you fresh readings with their own small wobble.','Average the before readings and the after readings separately.','Work out the spin lost, divide by the spin after, and multiply by the known inertia.','Watch your running estimate settle as the runs pile up, then tap Check. The maker\'s label on the disc will tell you what it really was.'],
+ saw:'Angular momentum let you weigh something the equipment never weighed. Across four different discs the ledger balances to within the wobble of the tachometer every single time, while the kinetic energy kept runs from 25 percent up to 67 percent and tells you nothing you could have predicted. It is the same finding as Level 8, one dimension up: the conserved number holds, the energy does not, and the heavier the mystery disc, the more of the energy was lost. Level 5 comes back too. The difference between before and after is a small number made of two big ones, so the wobble matters, and averaging is not optional.'},
+];
+const WELCOME_TITLE='Level 9: spin';
+const WELCOME='Anything that turns has its own version of mass, and its own version of momentum. The mass is called moment of inertia and it is just mass times distance squared, added up. The momentum is that times the spin rate, and with no outside push it never changes. This level makes you use it: to size up a bar, to spin a skater up by pulling her arms in, to choose where to push a wheel, to predict what a lump of clay does to a turntable, to find a planet\'s speed at its closest, and finally to weigh a disc you never put on a scale.';
+const SAY_RIGHT='Yes. The spin added up the way you said it would.';
+const SAY_NOPE='Not yet. Read the message, check the ledger, and try again.';
+// ---- narration: recorded clips, with the device's own voice as a fallback ----
+const AUDIO_DIR='audio9';
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const narr={audio:null,btn:null,queue:[],auto:false};
+try{narr.auto=localStorage.getItem('pp-readaloud')==='1';}catch(e){}
+function setBtn(b,playing){if(!b)return;b.innerHTML=(playing?ICON_STOP:ICON_PLAY)+'<span>'+(playing?'Stop':b.dataset.label)+'</span>';b.setAttribute('aria-pressed',String(playing));}
+function stopNarration(){narr.queue=[];if(narr.audio){narr.audio.onended=narr.audio.onerror=null;narr.audio.pause();narr.audio=null;}try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(narr.btn){setBtn(narr.btn,false);narr.btn=null;}}
+function playClip(key,text,btn){
+  const a=new Audio(AUDIO_DIR+'/'+key+'.mp3');narr.audio=a;narr.btn=btn||null;setBtn(btn,true);let fell=false;
+  const done=()=>{if(narr.audio!==a)return;narr.audio=null;setBtn(narr.btn,false);narr.btn=null;const next=narr.queue.shift();if(next)playClip(...next);};
+  const quit=()=>{if(narr.audio!==a)return;narr.queue=[];done();};
+  const fallback=()=>{if(narr.audio!==a||fell)return;fell=true;try{const u=new SpeechSynthesisUtterance(typeof text==='function'?text():text);u.rate=0.95;u.onend=done;u.onerror=quit;speechSynthesis.speak(u);}catch(e){quit();}};
+  a.onended=done;a.onerror=fallback;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')quit();else fallback();});
+}
+function narrate(key,text,btn){const same=btn&&narr.btn===btn;stopNarration();if(!same)playClip(key,text,btn);}
+function narrateSeq(list){stopNarration();narr.queue=list.slice(1);playClip(...list[0]);}
+function listenBtn(key,text,label='Listen'){const b=el('button',{type:'button',class:'listen',id:'say-'+key,'aria-pressed':'false'});b.dataset.label=label;setBtn(b,false);b.addEventListener('click',()=>narrate(key,text,b));return b;}
+function cardHead(title,btn){return el('div',{class:'cardhead'},el('h3',{},el('span'),title),btn);}
+
+// ---- small controls ----
+function rangeRow(parent,{id,label,min,max,step,value,show,onInput}){
+  const inp=el('input',{type:'range',id,min,max,step,value,'aria-label':label}),out=el('output',{class:'val',for:id},show(+value));
+  inp.addEventListener('input',()=>{out.textContent=show(+inp.value);onInput(+inp.value);});
+  parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,out));
+  return{inp,out,set(v){inp.value=v;out.textContent=show(+inp.value);}};
+}
+function numRow(parent,{id,label,unit,step='any',value=''}){const inp=el('input',{type:'number',id,inputmode:'decimal',step,value,'aria-label':label});parent.append(el('div',{class:'rrow'},el('label',{class:'lab',for:id},label),inp,el('span',{class:'unit'},unit||'')));return inp;}
+function statLine(box,items){box.replaceChildren(...items.map(([k,v])=>el('span',{class:'stat'},k+' ',el('b',{},v))));}
+function arrowOut(ctx,x0,y0,x1,y1,color,wd){
+  const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(11,Math.hypot(x1-x0,y1-y0)*0.55);
+  ctx.strokeStyle=color;ctx.lineWidth=wd||3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-Math.cos(a)*hl*0.5,y1-Math.sin(a)*hl*0.5);ctx.stroke();
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-Math.cos(a-0.42)*hl,y1-Math.sin(a-0.42)*hl);
+  ctx.lineTo(x1-Math.cos(a+0.42)*hl,y1-Math.sin(a+0.42)*hl);ctx.closePath();ctx.fill();
+}
+
+// ---- spin drawing: everything is seen from above, with spokes so you can see the turn ----
+// a spoked disc; ang is how far it has turned, so the picture shows spin rate as well as direction
+function discSym(ctx,x,y,R,ang,col,{spokes=4,fill=TOK.panel}={}){
+  circle(ctx,x,y,R,fill,TOK.ink,2.4);
+  ctx.strokeStyle=col||TOK.line;ctx.lineWidth=2;ctx.lineCap='round';
+  for(let i=0;i<spokes;i++){const a=ang+i*Math.PI*2/spokes;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*R*0.14,y+Math.sin(a)*R*0.14);ctx.lineTo(x+Math.cos(a)*(R-4),y+Math.sin(a)*(R-4));ctx.stroke();}
+  circle(ctx,x,y,R*0.1+2,TOK.ink,TOK.ink,1);
+}
+const wMassR=m=>clamp(5+3.2*Math.cbrt(m),6,13);
+// a spin arrow around a hub: the curl turns with the spin rate and its length shows how fast
+function spinArrow(ctx,x,y,R,w,col){
+  if(Math.abs(w)<0.05)return;const sg=Math.sign(w),span=clamp(Math.abs(w)*0.28,0.5,4.4),a0=-Math.PI/2;
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,R,a0,a0+sg*span,sg<0);ctx.stroke();
+  const a1=a0+sg*span,tx=x+Math.cos(a1)*R,ty=y+Math.sin(a1)*R,dx=-Math.sin(a1)*sg,dy=Math.cos(a1)*sg;
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(tx+dx*9,ty+dy*9);ctx.lineTo(tx-dy*5,ty+dx*5);ctx.lineTo(tx+dy*5,ty-dx*5);ctx.closePath();ctx.fill();
+}
+// the angle a spinner has turned: drawn slowly enough to read, whatever the true rate is
+const turn=(ang,w,dt)=>ang+clamp(w,-14,14)*dt*(reduced?0:0.55);
+
+// 1. inertia: the same weights, twice as far out, four times as hard to turn
+function makeInertia(env){
+  let d=null,r=1,t=-1,ang=0,solved=false;
+  const sl=rangeRow(env.controls,{id:'r',label:'Distance of each weight from the middle',min:0.2,max:2,step:0.05,value:1,show:v=>fmt(v,2)+' m',onInput:v=>{r=v;t=-1;ang=0;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Give it a push',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const TQ=4,TT=2,I=()=>barI(d.m,r),wEnd=()=>TQ*TT/I();
+  function reset(){d=env.ds();r=1;sl.set(1);t=-1;ang=0;solved=false;render();}
+  function render(){statLine(stats,[['each weight',d.m+' kg'],['distance',fmt(r,2)+' m'],['moment of inertia',fmt(I(),2)+' kg m²'],['spin after a 4 N m push for 2 s',fmt(wEnd(),1)+' rad/s']]);}
+  function check(){
+    const v=I(),err=Math.abs(v-d.target);render();
+    if(err<=d.target*0.05){solved=true;env.msg(`At ${fmt(r,2)} metres the bar's moment of inertia is ${fmt(v,2)} kilogram metres squared, which is the target. The distance counted twice: ${fmt(r,2)} × ${fmt(r,2)}, then both weights.`,true);}
+    else if(Math.abs(2*d.m*r-d.target)<=d.target*0.05)env.msg(`You multiplied by the distance once. It has to be squared: ${fmt(r,2)} × ${fmt(r,2)}, then times the mass, then both weights.`,false);
+    else if(Math.abs(d.m*r*r-d.target)<=d.target*0.05)env.msg(`That is the moment of inertia of one weight. There are two, one each side, so double it.`,false);
+    else env.msg(`${fmt(r,2)} metres gives ${fmt(v,2)} and you want ${fmt(d.target,2)}. ${v>d.target?'Slide the weights in':'Slide the weights out'}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Distance squared = ${fmt(r,2)} × ${fmt(r,2)}`,fmt(r*r,3)],[`One weight = ${d.m} × ${fmt(r*r,3)}`,fmt(d.m*r*r,3)],['Two weights',fmt(I(),2)+' kg m²'],['Target',fmt(d.target,2)+' kg m²'],['Distance that does it',fmt(d.ans,2)+' m']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0)t+=dt*(reduced?TT:1);
+      const sp=t<0?0:(t<TT?TQ*t/I():wEnd());ang=turn(ang,sp,dt);
+      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/2.1;
+      label(ctx,'two '+d.m+' kg weights',12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'target I '+fmt(d.target,2),12,36,{size:12,mono:true,align:'left',color:TOK.coral});
+      label(ctx,'I now '+fmt(I(),2),12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      ctx.strokeStyle=TOK.line;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(cx,cy,r*sc,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-Math.cos(ang)*2.05*sc,cy-Math.sin(ang)*2.05*sc);ctx.lineTo(cx+Math.cos(ang)*2.05*sc,cy+Math.sin(ang)*2.05*sc);ctx.stroke();
+      for(const sg of[-1,1])circle(ctx,cx+Math.cos(ang)*sg*r*sc,cy+Math.sin(ang)*sg*r*sc,wMassR(d.m),sg<0?TOK.s1:TOK.s2,TOK.ink,2.2);
+      circle(ctx,cx,cy,6,TOK.panel,TOK.ink,2.2);
+      spinArrow(ctx,cx,cy,Math.min(R*0.3,40),sp,TOK.coral);
+      if(t>=0&&sp>0)label(ctx,fmt(sp,1)+' rad/s',cx,cy+R+14,{size:11,mono:true,color:TOK.coral});
+      env.st.setCaption(t<0?'Set how far out the weights sit, then give the bar its standard push.':t<TT?'Pushing with the same torque every time.':`Spinning at ${fmt(wEnd(),1)} radians per second. Same push, same time, same weights.`);},
+    graph(ctx,w,h){
+      const top=barI(d.m,2)*1.05;
+      const g=graph(ctx,w,h,{xl:'distance of each weight (m)',yl:'moment of inertia (kg m²)',xmin:0,xmax:2,ymin:0,ymax:top,xstep:0.5,ystep:niceStep(top,4),ml:52});
+      g.clip();const pts=[];for(let i=0;i<=80;i++){const x=2*i/80;pts.push([x,barI(d.m,x)]);}
+      g.hline(d.target,TOK.coral);g.line(pts,TOK.s1,{width:2.5});g.vline(r,TOK.muted);g.point(r,I(),TOK.s1,6);g.unclip();
+      g.tag(0,d.target,'target',TOK.coral,6,-10);
+      g.tag(2,barI(d.m,2),'a curve, not a line',TOK.s1,-6,14,'right');}};
+}
+
+// 2. skater: pull in and spin up, with the angular momentum held fixed
+function makeSkater(env){
+  let d=null,r2=1,t=-1,ang=0,solved=false;
+  const sl=rangeRow(env.controls,{id:'r2',label:'Where the weights end up',min:0.2,max:1.6,step:0.05,value:1,show:v=>fmt(v,2)+' m',onInput:v=>{r2=v;t=-1;ang=0;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Move the arms',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const MV=1.4,I=r=>skaterI(d.Ib,d.m,r),L=()=>angMom(I(d.r1),d.w1),wAt=r=>L()/I(r),wNew=()=>wAt(r2);
+  const rNow=()=>t<0?d.r1:d.r1+(r2-d.r1)*Math.min(1,t/MV);
+  function reset(){d=env.ds();r2=d.r1;sl.set(d.r1);t=-1;ang=0;solved=false;render();}
+  function render(){statLine(stats,[['angular momentum',fmt(L(),2)+' kg m²/s'],['moment of inertia',fmt(I(d.r1),2)+' → '+fmt(I(r2),2)],['spin',fmt(d.w1,2)+' → '+fmt(wNew(),2)+' rad/s'],['energy',fmt(KEr(I(d.r1),d.w1),1)+' → '+fmt(KEr(I(r2),wNew()),1)+' J']]);}
+  function check(){
+    const v=wNew(),err=Math.abs(v-d.target);render();
+    if(err<=d.target*0.04){solved=true;env.msg(`At ${fmt(r2,2)} metres she spins at ${fmt(v,2)} radians per second. Her angular momentum is ${fmt(L(),2)} before and ${fmt(I(r2)*v,2)} after, the same. Her energy went from ${fmt(KEr(I(d.r1),d.w1),1)} to ${fmt(KEr(I(r2),v),1)} joules, because her arms did work.`,true);}
+    else env.msg(`With the weights at ${fmt(r2,2)} metres she spins at ${fmt(v,2)}, and you want ${fmt(d.target,2)}. ${v>d.target?'That is too fast. Put the weights out a little farther':'That is too slow. Pull the weights in a little more'}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Moment of inertia now = ${d.Ib} + 2 × ${d.m} × ${fmt(d.r1,1)}²`,fmt(I(d.r1),2)],[`Angular momentum = ${fmt(I(d.r1),2)} × ${d.w1}`,fmt(L(),2)],['Target spin',fmt(d.target,2)+' rad/s'],['Moment of inertia it needs = angular momentum ÷ target',fmt(L()/d.target,2)],['Weights at',fmt(d.ans,2)+' m']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0)t+=dt*(reduced?MV:1);
+      const rr=rNow(),sp=wAt(rr);ang=turn(ang,sp,dt);
+      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/1.7;
+      label(ctx,'angular momentum '+fmt(L(),2),12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'target spin '+fmt(d.target,2),12,36,{size:12,mono:true,align:'left',color:TOK.coral});
+      label(ctx,'arms at '+fmt(rr,2)+' m',12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      ctx.strokeStyle=TOK.line;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(cx,cy,r2*sc,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle=TOK.ink;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-Math.cos(ang)*rr*sc,cy-Math.sin(ang)*rr*sc);ctx.lineTo(cx+Math.cos(ang)*rr*sc,cy+Math.sin(ang)*rr*sc);ctx.stroke();
+      circle(ctx,cx,cy,clamp(10+3*Math.cbrt(d.Ib),11,19),TOK.panel,TOK.ink,2.4);
+      for(const sg of[-1,1])circle(ctx,cx+Math.cos(ang)*sg*rr*sc,cy+Math.sin(ang)*sg*rr*sc,wMassR(d.m),sg<0?TOK.s1:TOK.s2,TOK.ink,2.2);
+      spinArrow(ctx,cx,cy,Math.min(R*0.3,38),sp,TOK.coral);
+      label(ctx,fmt(sp,2)+' rad/s',cx,cy+R+14,{size:11,mono:true,color:TOK.coral});
+      env.st.setCaption(t<0?'Set where the weights end up, then let her move her arms.':t<MV?'Moving the arms. Nothing pushes her round.':`Weights at ${fmt(r2,2)} metres, spinning at ${fmt(sp,2)} radians per second.`);},
+    graph(ctx,w,h){
+      const top=wAt(0.2)*1.05;
+      const g=graph(ctx,w,h,{xl:'distance of the weights (m)',yl:'spin rate (rad/s)',xmin:0,xmax:1.6,ymin:0,ymax:top,xstep:0.4,ystep:niceStep(top,4),ml:48});
+      g.clip();const pts=[];for(let i=0;i<=80;i++){const x=0.2+1.4*i/80;pts.push([x,wAt(x)]);}
+      g.hline(d.target,TOK.coral);g.line(pts,TOK.s1,{width:2.5});g.vline(r2,TOK.muted);g.point(d.r1,d.w1,TOK.s2,5);g.point(r2,wNew(),TOK.s1,6);g.unclip();
+      g.tag(0.2,d.target,'target',TOK.coral,6,-10);
+      g.tag(d.r1,d.w1,'start',TOK.s2,8,-10);}};
+}
+
+// 3. push: the distance counts once, because it is the lever and not the load
+function makePush(env){
+  let d=null,r=1,t=-1,ang=0,solved=false;
+  const sl=rangeRow(env.controls,{id:'r',label:'How far from the axle you push',min:0.1,max:2,step:0.05,value:1,show:v=>fmt(v,2)+' m',onInput:v=>{r=v;t=-1;ang=0;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Push',()=>{t=0;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const SHOW=2.4,wEnd=()=>pushW(d.I,d.F,r,d.t),wAtT=s=>pushW(d.I,d.F,r,Math.min(s,d.t));
+  const simT=()=>t<0?0:Math.min(1,t/SHOW)*d.t;
+  function reset(){d=env.ds();r=1;sl.set(1);t=-1;ang=0;solved=false;render();}
+  function render(){statLine(stats,[['push',d.F+' N for '+d.t+' s'],['torque',fmt(d.F*r,2)+' N m'],['wheel',d.I+' kg m²'],['spin after',fmt(wEnd(),2)+' rad/s']]);}
+  function check(){
+    const v=wEnd(),err=Math.abs(v-d.target);render();
+    if(err<=d.target*0.04){solved=true;env.msg(`Pushing ${fmt(r,2)} metres out gives a torque of ${fmt(d.F*r,2)} newton metres. Over ${d.t} seconds that delivers ${fmt(d.F*r*d.t,2)} of angular momentum, and divided by the wheel's ${d.I} it comes to ${fmt(v,2)} radians per second.`,true);}
+    else env.msg(`Pushing ${fmt(r,2)} metres out gives ${fmt(v,2)} radians per second, and you want ${fmt(d.target,2)}. ${v>d.target?'Push nearer the axle':'Push farther from the axle'}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Torque = ${d.F} × ${fmt(r,2)}`,fmt(d.F*r,2)+' N m'],[`Angular momentum gained = torque × ${d.t} s`,fmt(d.F*r*d.t,2)],[`Spin = that ÷ ${d.I}`,fmt(wEnd(),2)+' rad/s'],['Target',fmt(d.target,2)+' rad/s'],['Distance that does it',fmt(d.ans,2)+' m']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<SHOW)t=Math.min(SHOW,t+dt*(reduced?SHOW:1));else if(t>=SHOW)t+=dt;
+      const s=simT(),sp=t<0?0:wAtT(s);ang=turn(ang,sp,dt);
+      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/2.1;
+      label(ctx,d.I+' kg m² wheel',12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'target '+fmt(d.target,2)+' rad/s',12,36,{size:12,mono:true,align:'left',color:TOK.coral});
+      label(ctx,'push '+d.F+' N',12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      discSym(ctx,cx,cy,R,ang,TOK.s1);
+      const px=cx+Math.cos(ang)*r*sc,py=cy+Math.sin(ang)*r*sc;
+      ctx.strokeStyle=TOK.coral;ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);
+      circle(ctx,px,py,6,TOK.coral,TOK.ink,2);
+      if(t<0||s<d.t){const tx=-Math.sin(ang),ty=Math.cos(ang);arrowOut(ctx,px-tx*clamp(10+d.F*3,16,40),py-ty*clamp(10+d.F*3,16,40),px,py,TOK.coral,3);}
+      if(t>=0)label(ctx,fmt(sp,2)+' rad/s',cx,cy+R+14,{size:11,mono:true,color:TOK.coral});
+      env.st.setCaption(t<0?'Set where you push, then push.':s<d.t?'Pushing with a steady force. The spin climbs along a straight line.':`The push is over. It left the wheel turning at ${fmt(wEnd(),2)} radians per second.`);},
+    graph(ctx,w,h){
+      const top=Math.max(d.target,wEnd(),0.5)*1.25;
+      const g=graph(ctx,w,h,{xl:'seconds',yl:'spin rate (rad/s)',xmin:0,xmax:d.t*1.5,ymin:0,ymax:top,xstep:niceStep(d.t*1.5,4),ystep:niceStep(top,4),ml:48});
+      g.clip();g.hline(d.target,TOK.coral);
+      g.line([[0,0],[d.t,wEnd()],[d.t*1.5,wEnd()]],TOK.s1,{width:2.5,dash:t<0?[5,5]:undefined});
+      if(t>=0)g.point(simT(),wAtT(simT()),TOK.s1,6);
+      g.vline(d.t,TOK.muted);g.unclip();
+      g.tag(0,d.target,'target',TOK.coral,6,-10);g.tag(d.t,0,'push ends',TOK.muted,4,-10);}};
+}
+
+// 4. clay: the sticking collision again, on a turn
+function makeClay(env){
+  let d=null,r=0.8,t=-1,ang=0,angLand=0,landed=false,solved=false;
+  const sl=rangeRow(env.controls,{id:'r',label:'Where the clay lands, from the middle',min:0.1,max:1.6,step:0.05,value:0.8,show:v=>fmt(v,2)+' m',onInput:v=>{r=v;t=-1;ang=0;landed=false;render();}});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Drop the clay',()=>{t=0;landed=false;check();},{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const HIT=1.0,END=3.2,I1=()=>d.I0+d.m*r*r,wAfter=()=>clayW(d.I0,d.w0,d.m,r),L=()=>angMom(d.I0,d.w0);
+  function reset(){d=env.ds();r=0.8;sl.set(0.8);t=-1;ang=0;landed=false;solved=false;render();}
+  function render(){statLine(stats,[['angular momentum',fmt(L(),2)+' kg m²/s'],['clay adds',fmt(d.m*r*r,2)+' kg m²'],['spin',fmt(d.w0,2)+' → '+fmt(wAfter(),2)+' rad/s'],['energy kept',fmt(100*KEr(I1(),wAfter())/KEr(d.I0,d.w0),0)+'%']]);}
+  function check(){
+    const v=wAfter(),err=Math.abs(v-d.target);render();
+    if(err<=d.target*0.04){solved=true;env.msg(`Landing ${fmt(r,2)} metres out, the clay adds ${fmt(d.m*r*r,2)} to the moment of inertia, making ${fmt(I1(),2)}. The angular momentum of ${fmt(L(),2)} is shared out again and the spin settles at ${fmt(v,2)} radians per second. Only ${fmt(100*KEr(I1(),v)/KEr(d.I0,d.w0),0)} percent of the energy survived the landing.`,true);}
+    else if(Math.abs(d.I0*d.w0/(d.I0+d.m*r)-d.target)<=d.target*0.04)env.msg(`You added mass × distance, not mass × distance squared. Square the landing distance first: ${fmt(r,2)} × ${fmt(r,2)}.`,false);
+    else env.msg(`Landing at ${fmt(r,2)} metres leaves the pair spinning at ${fmt(v,2)}, and you want ${fmt(d.target,2)}. ${v>d.target?'Drop the clay farther out':'Drop the clay nearer the middle'}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Angular momentum = ${d.I0} × ${d.w0}`,fmt(L(),2)],[`Clay adds ${d.m} × ${fmt(r,2)}²`,fmt(d.m*r*r,2)],[`New moment of inertia = ${d.I0} + ${fmt(d.m*r*r,2)}`,fmt(I1(),2)],[`Spin = ${fmt(L(),2)} ÷ ${fmt(I1(),2)}`,fmt(wAfter(),2)+' rad/s'],['Target',fmt(d.target,2)+' rad/s'],['Landing distance that does it',fmt(d.ans,2)+' m']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.9));
+      const tt=t<0?0:t,sp=t>=0&&tt>=HIT?wAfter():d.w0;
+      if(t>=0&&tt>=HIT&&!landed){landed=true;angLand=ang;}if(t<0)landed=false;
+      ang=turn(ang,sp,dt);
+      const cx=w*0.5,cy=h*0.58,R=Math.min(h*0.3,w*0.28),sc=R/1.7;
+      label(ctx,'turntable '+d.I0+' kg m² at '+d.w0,12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'clay '+d.m+' kg',12,36,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,'target '+fmt(d.target,2)+' rad/s',12,54,{size:12,mono:true,align:'left',color:TOK.coral});
+      discSym(ctx,cx,cy,R,ang,TOK.s1);
+      const cr=wMassR(d.m)*1.2;
+      if(!landed){const fall=t<0?1:Math.max(0,1-tt/HIT);ctx.strokeStyle=TOK.coral;ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(cx,cy,r*sc,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        circle(ctx,cx+r*sc,cy,cr*(1+fall*0.8),TOK.s2,TOK.ink,2.2);}
+      else{const a=ang-angLand;circle(ctx,cx+Math.cos(a)*r*sc,cy+Math.sin(a)*r*sc,cr,TOK.s2,TOK.ink,2.2);}
+      spinArrow(ctx,cx,cy,Math.min(R*0.3,38),sp,TOK.coral);
+      label(ctx,fmt(sp,2)+' rad/s',cx,cy+R+14,{size:11,mono:true,color:TOK.coral});
+      env.st.setCaption(t<0?'Set where the clay will land, then drop it.':tt<HIT?'The clay is coming down.':`Stuck. The pair now spins at ${fmt(wAfter(),2)} radians per second.`);},
+    graph(ctx,w,h){
+      const g=graph(ctx,w,h,{xl:'landing distance (m)',yl:'spin after (rad/s)',xmin:0,xmax:1.6,ymin:0,ymax:d.w0*1.1,xstep:0.4,ystep:niceStep(d.w0*1.1,4),ml:48});
+      g.clip();const pts=[];for(let i=0;i<=80;i++){const x=1.6*i/80;pts.push([x,clayW(d.I0,d.w0,d.m,x)]);}
+      g.hline(d.target,TOK.coral);g.hline(d.w0,TOK.line);g.line(pts,TOK.s1,{width:2.5});g.vline(r,TOK.muted);g.point(r,wAfter(),TOK.s1,6);g.unclip();
+      g.tag(0,d.w0,'before',TOK.muted,6,-10);g.tag(0,d.target,'target',TOK.coral,6,12);}};
+}
+
+// 5. orbit: speed times distance, held fixed
+function makeOrbit(env){
+  let d=null,guess=NaN,run=false,th=0,solved=false,trail=[];
+  const res=numRow(env.controls,{id:'speed',label:'Speed at the second point',unit:'km/s'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Check my answer',check,{primary:true,id:'check'});
+  button(row,'Run the orbit',()=>{run=true;},{id:'run'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const rmax=()=>Math.max(d.r1,d.r2),rmin=()=>Math.min(d.r1,d.r2),ecc=()=>(rmax()-rmin())/(rmax()+rmin());
+  const rOf=a=>rmin()*(1+ecc())/(1+ecc()*Math.cos(a)),vOf=r=>d.v1*d.r1/r;
+  const th0=()=>d.r1<=d.r2?0:Math.PI;
+  function reset(){d=env.ds();guess=NaN;run=false;solved=false;res.value='';trail=[];th=th0();render();}
+  function render(){statLine(stats,[['first point',d.r1+' M km at '+fmt(d.v1,1)+' km/s'],['second point',d.r2+' M km'],['speed × distance',fmt(d.v1*d.r1,0)]]);}
+  function check(){
+    const v=parseFloat(res.value);
+    if(!isFinite(v)){env.msg('Type a speed in kilometres per second first. Speed times distance is the same at both points.',null);return;}
+    const err=Math.abs(v-d.target);
+    if(err<=d.target*0.02){solved=true;env.msg(`${fmt(d.v1,1)} × ${d.r1} = ${fmt(d.v1*d.r1,0)}, and ${fmt(d.v1*d.r1,0)} ÷ ${d.r2} = ${fmt(d.target,2)} kilometres per second. You said ${fmt(v,2)}. Closer in, so faster${d.r2>d.r1?'. Farther out, so slower':''}.`,true);}
+    else if(Math.abs(v-d.v1)<=d.v1*0.02)env.msg(`That is the speed at the first point. The planet is at a different distance now, so the speed cannot be the same.`,false);
+    else if(Math.abs(v-d.v1*d.r2/d.r1)<=d.v1*d.r2/d.r1*0.02)env.msg(`You have it upside down. ${d.r2<d.r1?'It is closer to the sun, so it must be faster, not slower':'It is farther from the sun, so it must be slower, not faster'}. Speed × distance stays fixed, so divide the product by the new distance.`,false);
+    else env.msg(`${fmt(v,2)} does not keep speed × distance fixed. At the first point it is ${d.v1} × ${d.r1} = ${fmt(d.v1*d.r1,0)}. At the second point it has to be the same, so divide by ${d.r2}.`,false);
+  }
+  return{reset,
+    hint:()=>[[`Speed × distance = ${fmt(d.v1,1)} × ${d.r1}`,fmt(d.v1*d.r1,0)],[`Divide by the new distance ${d.r2}`,fmt(d.target,2)+' km/s'],['Closer or farther?',d.r2<d.r1?'closer, so faster':'farther, so slower']],
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      const a=(rmax()+rmin())/2,b=a*Math.sqrt(1-ecc()*ecc()),pad=44;
+      const sc=Math.min((w-2*pad)/(2*a),(h-2*pad-18)/(2*b)),cxE=w/2,cyE=h/2+8,sx=cxE+(a-rmin())*sc,sy=cyE;
+      if(run){const k=2*Math.PI*a*b/9,rr=rOf(th);const steps=4;for(let i=0;i<steps;i++)th+=k/(rr*rr)*(dt*(reduced?0:1)/steps);
+        trail.push([performance.now(),th]);while(trail.length&&performance.now()-trail[0][0]>650)trail.shift();}
+      ctx.strokeStyle=TOK.line;ctx.lineWidth=1.6;ctx.beginPath();
+      for(let i=0;i<=120;i++){const t2=Math.PI*2*i/120,rr=rOf(t2);ctx[i?'lineTo':'moveTo'](sx+rr*Math.cos(t2)*sc,sy-rr*Math.sin(t2)*sc);}ctx.stroke();
+      if(run&&trail.length>1){ctx.fillStyle=TOK.s2+'55';ctx.beginPath();ctx.moveTo(sx,sy);
+        trail.forEach(([,t2])=>{const rr=rOf(t2);ctx.lineTo(sx+rr*Math.cos(t2)*sc,sy-rr*Math.sin(t2)*sc);});ctx.closePath();ctx.fill();}
+      circle(ctx,sx,sy,9,TOK.coral,TOK.ink,2);
+      const rr=rOf(th),px=sx+rr*Math.cos(th)*sc,py=sy-rr*Math.sin(th)*sc;
+      const m1x=sx+(d.r1<=d.r2?rmin():-rmax())*sc,m2x=sx+(d.r1<=d.r2?-rmax():rmin())*sc;
+      label(ctx,'point 1: '+d.r1,m1x,sy+22,{size:11,mono:true,color:TOK.s1});label(ctx,'point 2: '+d.r2,m2x,sy+22,{size:11,mono:true,color:TOK.s2});
+      circle(ctx,m1x,sy,3.5,TOK.s1);circle(ctx,m2x,sy,3.5,TOK.s2);
+      circle(ctx,px,py,7,TOK.s1,TOK.ink,2.2);
+      const sp=clamp(10+vOf(rr)*1.1,10,60),pp=rmin()*(1+ecc()),dr=rr*rr*ecc()*Math.sin(th)/pp;
+      const nx=dr*Math.cos(th)-rr*Math.sin(th),ny=-(dr*Math.sin(th)+rr*Math.cos(th)),nl=Math.hypot(nx,ny)||1;
+      if(run)arrowOut(ctx,px,py,px+nx/nl*sp*0.8,py+ny/nl*sp*0.8,TOK.s1,2.5);
+      label(ctx,'speed × distance '+fmt(d.v1*d.r1,0),12,18,{size:12,mono:true,align:'left',color:TOK.muted});
+      label(ctx,solved&&run?fmt(vOf(rr),1)+' km/s here':'distance now '+fmt(rr,0),12,36,{size:12,mono:true,align:'left',color:TOK.coral});
+      env.st.setCaption(!run?'Work out the speed at the second point, then run the orbit.':'The shaded wedge is what the planet sweeps out in a fixed short time. Near or far, it is the same area.');},
+    graph(ctx,w,h){
+      const lo=rmin()*0.8,hi=rmax()*1.1,vtop=vOf(lo)*1.1;
+      const g=graph(ctx,w,h,{xl:'distance from the sun (million km)',yl:'speed (km/s)',xmin:lo,xmax:hi,ymin:0,ymax:vtop,xstep:niceStep(hi-lo,4),ystep:niceStep(vtop,4),ml:52});
+      g.clip();const pts=[];for(let i=0;i<=80;i++){const x=lo+(hi-lo)*i/80;pts.push([x,vOf(x)]);}
+      g.line(pts,TOK.s1,{width:2.5});g.point(d.r1,d.v1,TOK.s1,6);
+      if(isFinite(guess))g.point(d.r2,guess,TOK.coral,6);
+      if(solved)g.point(d.r2,d.target,TOK.s2,6);g.unclip();
+      g.tag(d.r1,d.v1,'point 1',TOK.s1,8,-10);
+      if(isFinite(guess))g.tag(d.r2,guess,'you said '+fmt(guess,1),TOK.coral,8,-10);}};
+}
+
+// 6. ledger: weigh a disc nobody put on a scale
+function makeSpinLedger(env){
+  let d=null,runs=[],t=-1,ang=0,solved=false,revealed=false,guess=NaN;
+  const res=numRow(env.controls,{id:'hidden',label:'Moment of inertia of the mystery disc',unit:'kg m²'});
+  res.addEventListener('input',()=>{guess=parseFloat(res.value);});
+  const row=el('div',{class:'btnrow'});env.controls.append(row);
+  button(row,'Run it',()=>{if(runs.length>=8){env.msg('Eight runs is plenty. Average what you have.',null);return;}
+    const r=runs.length;runs.push([gateRead(d.seed,r*2+1,d.w0),gateRead(d.seed,r*2+2,d.w1)]);
+    tbl.add([runs.length,fmt(runs[r][0],2),fmt(runs[r][1],2)]);t=0;render();},{id:'run'});
+  button(row,'Check my answer',check,{primary:true,id:'check'});
+  button(row,'Start over',()=>{env.msg('',null);reset();},{id:'clear'});
+  const stats=el('p',{class:'stats',id:'stats'});env.controls.append(stats);
+  const tbl=dataTable(env.controls,['run','spin before','spin after'],{label:'Tachometer readings',empty:'No runs yet. Tap Run it.'});
+  const HIT=1.0,END=2.6;
+  const estAfter=k=>{const r=runs.slice(0,k);const a=mean(r.map(x=>x[0])),b=mean(r.map(x=>x[1]));return d.I1*(a-b)/b;};
+  const est=()=>runs.length?estAfter(runs.length):NaN;
+  function reset(){d=env.ds();runs=[];t=-1;ang=0;solved=false;revealed=false;guess=NaN;res.value='';tbl.clear();render();}
+  function render(){statLine(stats,[['known disc',d.I1+' kg m²'],['runs',String(runs.length)],['your readings imply',runs.length?fmt(est(),2):'—'],['label on the disc',revealed?fmt(d.I2,2):'hidden']]);}
+  function check(){
+    const v=parseFloat(res.value);
+    if(!runs.length){env.msg('Run it at least once first. The tachometer has nothing to tell you yet.',null);return;}
+    if(!isFinite(v)){env.msg('Type a moment of inertia first. Known inertia × (spin before − spin after) ÷ spin after.',null);return;}
+    const E=est(),err=Math.abs(v-E);revealed=true;render();
+    const keep=100*d.I1/(d.I1+d.I2);
+    if(err<=Math.abs(E)*0.08){solved=true;
+      env.msg(`Your ${runs.length} run${runs.length>1?'s':''} imply ${fmt(E,2)} kilogram metres squared and you said ${fmt(v,2)}. The label on the disc says ${fmt(d.I2,2)}, so your reading was ${fmt(100*Math.abs(E-d.I2)/d.I2,1)} percent off, which is tachometer wobble and not an error in the physics. The angular momentum balanced. The energy did not: only ${fmt(keep,0)} percent of it survived.`,true);}
+    else env.msg(`${fmt(v,2)} does not match what your own readings say, which is ${fmt(E,2)}. Average the before readings (${fmt(mean(runs.map(x=>x[0])),2)}) and the after readings (${fmt(mean(runs.map(x=>x[1])),2)}). The spin lost is the difference. Divide it by the spin after, then multiply by ${d.I1}.`,false);
+  }
+  return{reset,
+    hint:()=>{const a=runs.length?mean(runs.map(x=>x[0])):d.w0,b=runs.length?mean(runs.map(x=>x[1])):d.w1;return[['Spin before (average)',fmt(a,2)+' rad/s'],['Spin after (average)',fmt(b,2)+' rad/s'],['Spin lost',fmt(a-b,2)],[`× ${d.I1} ÷ spin after`,fmt(d.I1*(a-b)/b,2)+' kg m²'],['Energy kept',fmt(100*d.I1/(d.I1+d.I2),0)+'%']];},
+    scene(ctx,w,h,dt){
+      ctx.fillStyle=TOK.panel2;ctx.fillRect(0,0,w,h);
+      if(t>=0&&t<END)t=Math.min(END,t+dt*(reduced?END:0.8));
+      const tt=t<0?0:t,joined=t>=0&&tt>=HIT,sp=joined?d.w1:d.w0;ang=turn(ang,sp,dt);
+      const rad=I=>clamp(22*Math.sqrt(I),20,60),cx=w*0.5,cy=h*0.6,R1=rad(d.I1),R2=rad(d.I2);
+      label(ctx,'known disc '+d.I1+' kg m²',12,18,{size:12,mono:true,align:'left',color:TOK.s1});
+      label(ctx,'mystery disc: ?',12,36,{size:12,mono:true,align:'left',color:TOK.s2});
+      label(ctx,'runs '+runs.length,12,54,{size:12,mono:true,align:'left',color:TOK.muted});
+      const R=joined?Math.max(R1,R2):R1;
+      if(joined){discSym(ctx,cx,cy,R2,ang,TOK.s2);discSym(ctx,cx,cy,R1,ang,TOK.s1,{fill:TOK.panel2});}
+      else{discSym(ctx,cx,cy,R1,ang,TOK.s1);
+        const fall=t<0?1:Math.max(0,1-tt/HIT);ctx.globalAlpha=0.85;circle(ctx,cx,cy-(fall*58)-(t<0?0:0),R2*(1+fall*0.25),TOK.panel,TOK.s2,3);ctx.globalAlpha=1;label(ctx,'?',cx,cy-(fall*58),{size:18,color:TOK.s2});}
+      spinArrow(ctx,cx,cy,Math.max(R,30)+12,sp,TOK.coral);
+      if(runs.length){const r=runs[runs.length-1];label(ctx,joined?'tach reads '+fmt(r[1],2):'tach reads '+fmt(r[0],2),w-14,18,{size:11,mono:true,align:'right',color:TOK.coral});}
+      env.st.setCaption(t<0?'A known disc spins. A mystery disc will be lowered onto it. The tachometer reads the spin before and after.':tt<HIT?'The mystery disc is coming down.':'Locked together. The tachometer has read the new, slower spin.');},
+    graph(ctx,w,h){
+      const vals=runs.map((_,i)=>estAfter(i+1)),all=vals.concat(isFinite(guess)?[guess]:[],revealed?[d.I2]:[]);
+      const lo=all.length?Math.min(...all):0,hi=all.length?Math.max(...all):1,pad=Math.max(0.25,(hi-lo)*0.8);
+      const g=graph(ctx,w,h,{xl:'runs averaged',yl:'mystery inertia (kg m²)',xmin:0,xmax:8,ymin:lo-pad,ymax:hi+pad,xstep:2,ystep:niceStep(hi-lo+2*pad,4),ml:52});
+      g.clip();
+      if(isFinite(guess))g.hline(guess,TOK.coral);
+      if(revealed)g.hline(d.I2,TOK.s2);
+      if(vals.length>1)g.line(vals.map((v,i)=>[i+1,v]),TOK.s1,{width:2.5});
+      vals.forEach((v,i)=>g.point(i+1,v,TOK.s1,5));
+      g.unclip();
+      if(isFinite(guess))g.tag(0,guess,'you said '+fmt(guess,2),TOK.coral,6,-10);
+      if(revealed)g.tag(8,d.I2,'the label says '+fmt(d.I2,2),TOK.s2,-6,14,'right');
+      if(vals.length)g.tag(vals.length,vals[vals.length-1],fmt(vals[vals.length-1],2),TOK.s1,8,-10);}};
+}
+// ---- runner ----
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp9-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp9-progress',JSON.stringify(progress));}catch(e){}}
+let current=null,active=null;
+function renderStrip(){
+  const host=$('#lessons');host.innerHTML='';
+  LESSONS.forEach((L,i)=>{const c=el('button',{type:'button',class:'chip'+(progress[L.id]?' done':''),role:'tab','aria-current':String(current===L.id),id:'tab-'+L.id},el('b',{},progress[L.id]?'✓':String(i+1)),L.title);c.addEventListener('click',()=>{location.hash=L.id;});host.append(c);});
+  const n=Object.keys(progress).filter(k=>LESSONS.some(L=>L.id===k)).length;$('#count').textContent=`${n} of ${LESSONS.length} done`;
+  const cur=$('#tab-'+current);if(cur)cur.scrollIntoView({inline:'center',block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+function show(id){
+  const L=LESSONS.find(x=>x.id===id)||LESSONS[0];
+  if(active){active.stop();active=null;}
+  stopNarration();
+  current=L.id;renderStrip();const i=LESSONS.indexOf(L),nSets=L.datasets.length;
+  const ST={gi:0};const dataset=()=>L.datasets[ST.gi];
+  const host=$('#lesson');host.innerHTML='';
+  const stage=el('canvas',{class:'stage',id:'st-'+L.id,'aria-label':L.title+' scene',role:'img'});
+  const gcan=el('canvas',{class:'graph',id:'gr-'+L.id,'aria-label':L.title+' graph',role:'img'});
+  const caption=el('div',{class:'caption',id:'cap-'+L.id});
+  const SAY={hero:L.title+'. '+L.big,try:'Try this. '+L.tryList.join(' '),saw:'What you saw. '+L.saw,rule:'Ideas to use. '+L.say};
+  const goalLab=el('span',{class:'lab',id:'goalcount'}),goalSay=el('span'),goalTxt=el('p',{class:'goaltext',id:'goaltext'});
+  const newBtn=el('button',{type:'button',class:'btn',id:'newgoal'},'New job');
+  const ruleBtn=listenBtn(L.id+'-rule',SAY.rule);
+  const rules=el('div',{class:'rules'},...L.uses.map(u=>el('div',{class:'rule'},el('span',{class:'from'},u.from),el('code',{},u.f))));
+  const hintBtn=el('button',{type:'button',class:'btn',id:'showsteps'},'Show a hint'),stepsOl=el('ol',{class:'steps',id:'steps'});stepsOl.hidden=true;
+  const controls=el('div',{class:'ctrls',id:'ctrls'}),result=el('p',{class:'result',id:'result'});
+  const st={setCaption:t=>{if(caption.textContent!==t)caption.textContent=t;}};
+  const env={ds:dataset,controls,st,
+    msg(text,ok){result.textContent=text;result.dataset.state=ok===true?'right':ok===false?'wrong':'';
+      if(ok===true){progress[L.id]=1;saveProgress();renderStrip();if(narr.auto)narrate('right',SAY_RIGHT);}else if(ok===false&&narr.auto)narrate('nope',SAY_NOPE);}};
+  const hooks=L.make(env);
+  function renderGoal(){goalLab.textContent=`Step 1 · Your job (${ST.gi+1} of ${nSets})`;goalTxt.textContent=dataset().text;goalSay.replaceChildren(listenBtn(L.id+'-goal'+ST.gi,dataset().text));
+    stepsOl.hidden=true;stepsOl.replaceChildren();hintBtn.textContent='Show a hint';result.textContent='';result.dataset.state='';hooks.reset();}
+  newBtn.addEventListener('click',()=>{stopNarration();ST.gi=(ST.gi+1)%nSets;renderGoal();});
+  hintBtn.addEventListener('click',()=>{if(!stepsOl.hidden){stepsOl.hidden=true;hintBtn.textContent='Show a hint';return;}
+    stepsOl.replaceChildren(...hooks.hint().map(([t,v])=>el('li',{},v?t+' = ':t,v?el('b',{class:'v'},v):null)));stepsOl.hidden=false;hintBtn.textContent='Hide the hint';});
+  const bench=el('div',{class:'bench'},
+    el('div',{class:'step'},el('div',{class:'cardhead'},goalLab,goalSay),goalTxt,el('div',{class:'btnrow'},newBtn)),
+    el('div',{class:'step'},el('div',{class:'cardhead'},el('span',{class:'lab'},'Step 2 · Ideas to use'),ruleBtn),rules,el('div',{class:'btnrow'},hintBtn),stepsOl),
+    el('div',{class:'step'},el('span',{class:'lab'},'Step 3 · Your turn'),controls,result));
+  const heroBtn=listenBtn(L.id+'-hero',SAY.hero),tryBtn=listenBtn(L.id+'-try',SAY.try);
+  const autoBtn=el('button',{type:'button',class:'listen',id:'readaloud','aria-pressed':String(narr.auto),title:'Reads each lesson and its job to you when you open it, and speaks the result'},'Read to me: '+(narr.auto?'on':'off'));
+  const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
+  autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
+  host.append(...[
+    i===0?el('div',{class:'card intro'},el('img',{src:'img9/hero.jpg',alt:'A child and a robot beside a big turntable, a skater spinning with arms tucked in, a wheel being pushed at the rim, and a planet swinging fast round a bright sun on a stretched orbit'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
+    el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'What the ledger says'),gcan)),caption,bench),
+    el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
+    el('div',{class:'nav'},i>0?el('button',{type:'button',class:'btn',id:'prev',onclick:()=>{location.hash=LESSONS[i-1].id;}},'← '+LESSONS[i-1].title):el('span'),i<LESSONS.length-1?el('button',{type:'button',class:'btn primary',id:'next',onclick:()=>{location.hash=LESSONS[i+1].id;}},'Next: '+LESSONS[i+1].title+' →'):el('span'))
+  ].filter(Boolean));
+  renderGoal();
+  if(progress[L.id]){result.dataset.state='right';result.textContent='You have passed this one. Try another job to practise.';}
+  active=runSim((ctx,w,h,dt)=>hooks.scene(ctx,w,h,dt),(ctx,w,h)=>hooks.graph(ctx,w,h),stage,gcan);
+  window.scrollTo({top:0,behavior:'auto'});
+  if(narr.auto)autoRead();
+}
+function runSim(drawScene,drawGraph,stage,gcan){
+  const sctx=stage.getContext('2d'),gctx=gcan.getContext('2d');let sw=0,sh=0,gw=0,gh=0,last=0,stopped=false,raf=0;
+  function fit(c,ctx,ratio,minH,maxH){const r=c.getBoundingClientRect();const cw=r.width;const ch=clamp(cw*ratio,minH,maxH);const dpr=Math.min(2,devicePixelRatio||1);c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return[cw,ch];}
+  function fitAll(){[sw,sh]=fit(stage,sctx,0.6,230,400);[gw,gh]=fit(gcan,gctx,0.62,210,340);}
+  fitAll();const ro=new ResizeObserver(()=>fitAll());ro.observe(stage);ro.observe(gcan);
+  function frame(t){if(stopped)return;const dt=last?Math.min(0.033,(t-last)/1000):0.016;last=t;sctx.clearRect(0,0,sw,sh);drawScene(sctx,sw,sh,dt);gctx.clearRect(0,0,gw,gh);drawGraph(gctx,gw,gh);raf=requestAnimationFrame(frame);}
+  raf=requestAnimationFrame(frame);
+  return{stop(){stopped=true;cancelAnimationFrame(raf);ro.disconnect();}};
+}
+
+// ---- boot ----
+function route(){const id=location.hash.replace('#','');show(LESSONS.some(L=>L.id===id)?id:LESSONS[0].id);}
+window.addEventListener('hashchange',route);
+route();
+</script>
