@@ -1,4 +1,4 @@
-# Build tools for Levels 4 to 8
+# Build tools for Levels 4 to 9
 
 Scripts that made and checked the images and narration for Levels 4 through 8, and that test the finished pages. They write to paths you pass in, so nothing here touches the project unless you point it there.
 
@@ -24,6 +24,7 @@ Scripts that made and checked the images and narration for Levels 4 through 8, a
 | `speech.py`, `transcribe.py` | The two Gemini calls the narration builder uses. |
 | `level6/build.py`, `level7/build.py`, `level8/build.py` | Rebuild Levels 6, 7 and 8 from the fragments beside them. Each takes the previous level's page as its shell, so `level8/build.py` needs the Level 7 page on disk. Each rebuild is byte-identical to the published file. |
 | `test_level6.js`, `test_level7.js`, `test_level8.js` | The same learner simulation as `test_level5.js`, for Levels 6, 7 and 8: every job's intended path accepted, the predictable wrong paths refused, narration and all 51 clips checked, and no sideways scroll at 980 or 390 px. |
+| `level9/build.py`, `test_level9.js`, `shots9.js`, `prompts_level9.json` | Level 9 (spin): rebuilds the page from the Level 8 page plus `level9/` fragments, plays the learner over all 24 jobs, screenshots the scenes, and holds the seven image prompts. Rebuild is byte-identical to the published file. |
 | `shots6.js`, `shots7.js`, `shots8.js` | Scene-canvas screenshots after the interaction that matters, in light and dark, at any width: `node shots8.js page_dir out_dir [width]`. |
 | `prompts_level6.json`, `prompts_level7.json`, `prompts_level8.json` | The seven image prompts and the shared style clause for each level, fed to `gen_images.py --prompts`. |
 

@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A curious child and a friendly rounded robot beside a big flat turntable. Behind them a skater spins with arms tucked tight, a heavy wheel is being pushed at its rim, and far off a small planet swings fast round a bright sun on a long stretched orbit. Wide three-quarter view of the whole scene.",
+  "inertia": "A child on a swivel stool holding a heavy weight in each outstretched hand, a friendly robot beside them trying to turn the stool with one finger, soft motion arcs showing how reluctantly it turns. Side-on view.",
+  "skater": "A figure skater in a tight fast spin on ice with arms pulled in close to the body, a faint translucent ghost of the same skater with arms stretched wide behind her, curved motion lines around her. Side-on view.",
+  "push": "A big heavy wheel on a fixed axle seen at a slight angle, a child pushing at the rim and a robot pushing with the same effort right next to the hub, only the rim side beginning to turn, soft motion arcs.",
+  "clay": "A spinning round turntable seen from above at an angle, a lump of orange clay falling toward its edge, curved streaks showing the turntable slowing as the clay lands, a robot watching with a notebook.",
+  "orbit": "A long stretched elliptical orbit around a glowing sun, a small planet blurred and fast near the sun and sharp and slow at the far end, a thin shaded wedge showing equal swept areas, a child and robot looking up at it.",
+  "ledger": "A small spinning disc with a thin tachometer beam on a bench, a second unmarked disc with a question mark being lowered gently onto it, a child writing numbers in a notebook while a robot reads a dial."
+ }
+}
