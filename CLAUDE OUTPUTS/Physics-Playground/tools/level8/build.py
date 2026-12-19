@@ -40,8 +40,7 @@ head = head[:f0] + ('<p><strong>Physics Playground, Level 8</strong> by David Be
                     '<a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, '
                     '<a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, '
                     '<a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a> and '
-                    '<a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a>. '
-                    'Next: <a href="https://claude.ai/artifact/1LZUgEQwXrE71juJczzE7s">Level 9</a>, where momentum becomes an arrow across a flat table.</p>') + head[f1:]
+                    '<a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a>.</p>') + head[f1:]
 
 body = ''.join(io.open(f'{S}/{f}', encoding='utf-8').read() for f in ['data8.js', 'lessons8.js']) \
     + narr \

@@ -1,14 +1,14 @@
-# What I learned building Level 9
+# What I learned building Level 10
 
 *David Berkowitz · research from Anthropic Claude · images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech · 19 December 2026 · v1*
 
-Pull up a chair. Level 9 is the one where momentum stops being a number on a line and becomes an arrow on a table. Eight levels of this ladder lived in one dimension: carts on a straight track, everything either left or right, a single signed number. Level 9 adds a second direction, and that one change rewrites almost every part under the hood. Here is how it actually went — the plan, the roads I didn't take, and the two wiring bugs that would have shipped a broken page if I'd trusted a green checkmark too early.
+Pull up a chair. Level 10 is the one where momentum stops being a number on a line and becomes an arrow on a table. Eight levels of this ladder lived in one dimension: carts on a straight track, everything either left or right, a single signed number. Level 10 adds a second direction, and that one change rewrites almost every part under the hood. Here is how it actually went — the plan, the roads I didn't take, and the two wiring bugs that would have shipped a broken page if I'd trusted a green checkmark too early.
 
 ---
 
 ## Step 1 — The approach, and why
 
-The whole ladder has a spine: a shared HTML "shell" (the strip of lesson chips, the two side-by-side canvases, the three-step bench of job / ideas / your-turn, the narration engine) that every level reuses, plus a handful of per-level fragment files that get stapled into that shell by a `build.py` script. So the starting question for Level 9 was never "how do I build a physics page" — it was **"what is the smallest set of fragments that teaches momentum as a vector, and what in the shell has to bend to carry a second dimension?"**
+The whole ladder has a spine: a shared HTML "shell" (the strip of lesson chips, the two side-by-side canvases, the three-step bench of job / ideas / your-turn, the narration engine) that every level reuses, plus a handful of per-level fragment files that get stapled into that shell by a `build.py` script. So the starting question for Level 10 was never "how do I build a physics page" — it was **"what is the smallest set of fragments that teaches momentum as a vector, and what in the shell has to bend to carry a second dimension?"**
 
 I settled the design before writing a line of lesson code. Six lessons, climbing: (1) a velocity is an arrow with an across-part and an up-part; (2) two pucks stick and glide off along the diagonal; (3) the showpiece — two equal pucks always part at exactly 90°; (4) a burst into three pieces whose arrows close a loop to zero; (5) a bounce off a cushion that flips one component; (6) a capstone that hands you an arrow no gate on the table ever measured. The scene became a **top-down air-hockey table** instead of a side-on track, because the moment the learner looks *down* at the table, the second dimension is obvious without a word of explanation.
 
@@ -46,7 +46,7 @@ The one I'd flag: the layout guard script that earlier levels mention does not e
 
 **Grading against hidden truth** in the capstone bought fairness and determinism; it cost a sliver of realism, since a purist would say "grade what the gates actually read." I chose not to fail a right method on bad luck.
 
-**Lifting the shell from the previous published page** keeps every level provably consistent and means one 76 KB file, not a pile of linked assets. The cost is a hard rule I must never break: *never hand-edit a built page.* Every change goes in a fragment and comes through `build.py`, or the file on disk quietly stops matching its sources. When I added the Level 8 → Level 9 forward link, I did it by editing Level 8's `build.py` footer string and rebuilding, not by touching the HTML — even though hand-editing would have been thirty seconds faster.
+**Lifting the shell from the previous published page** keeps every level provably consistent and means one 76 KB file, not a pile of linked assets. The cost is a hard rule I must never break: *never hand-edit a built page.* Every change goes in a fragment and comes through `build.py`, or the file on disk quietly stops matching its sources. When I added the Level 8 → Level 10 forward link, I did it by editing Level 8's `build.py` footer string and rebuilding, not by touching the HTML — even though hand-editing would have been thirty seconds faster.
 
 ## Step 6 — The mess
 
@@ -58,7 +58,7 @@ The *cushion* dataset defined an incoming angle called `ang` and an outgoing one
 
 **The puck that fell through the floor.** With the field names fixed and all 23 jobs grading correctly, I looked at the cushion screenshot and the scene was *empty* — just the dark cushion bar at the bottom and nothing above it. The physics was backwards. The story is "a puck comes *down* to the bottom rail and bounces *up*," but my dataset gave the incoming arrow a positive (upward) angle and the outgoing one a negative (downward) angle, so the puck exited *through* the floor and off-screen. The grading still passed, because the grader only checks "does your answer match the stored answer" — and a self-consistent wrong model grades itself just fine. The fix was one sign flip: incoming angle negative (heading down to the bottom rail), outgoing positive (heading up away from it), which also finally matched the lesson's own written explanation that you "leave at 35 degrees above." Caught by eye, invisible to the test. This is the same shape of lesson as Level 8, where a caption called an *average* force a *peak* force and the tests I'd written against my own wrong model sailed past it.
 
-**The smaller dents.** The narration probe in my first test draft reached for a `window.NARR` object that doesn't exist — clips are built as `new Audio('audio9/key.mp3')` on the fly, with no manifest on the page — so I rewrote the probe to read the audio folder from disk and load each file. Playwright's `evaluate` takes exactly one argument; I passed two and it threw `Too many arguments`, fixed by wrapping them in an object. And the test tried to click a `#run` button on the ledger, which has no such button — a correct check animates on its own — so it hung for 30 seconds before I removed the stray click.
+**The smaller dents.** The narration probe in my first test draft reached for a `window.NARR` object that doesn't exist — clips are built as `new Audio('audio10/key.mp3')` on the fly, with no manifest on the page — so I rewrote the probe to read the audio folder from disk and load each file. Playwright's `evaluate` takes exactly one argument; I passed two and it threw `Too many arguments`, fixed by wrapping them in an object. And the test tried to click a `#run` button on the ledger, which has no such button — a correct check animates on its own — so it hung for 30 seconds before I removed the stray click.
 
 ## Step 7 — Pitfalls for next time
 
@@ -81,12 +81,15 @@ A beginner ships when the tests go green. An expert asks *what a green test is a
 
 ### Artifacts this produced
 
-- **Level 9 interactive page** — `Physics-Playground-L9_Interactive_v1.html` (76 KB, build-reproducible), published at https://claude.ai/artifact/1LZUgEQwXrE71juJczzE7s
-- **Level 8 page** — republished as Version 3 with a forward link to Level 9
-- **Build fragments** — `tools/level9/{data9.js, lessons9.js, makers9a.js, makers9b.js, runner9.js, build.py}`
-- **Image prompts and the test** — `tools/prompts_level9.json`, `tools/test_level9.js`
-- **Seven images** (`img9/`), **52 narration clips** (`audio9/`, 5.6 MB), and the **narration manifest** — `Physics-Playground-L9_Narration-Manifest_v1.json`
+- **Level 10 interactive page** — `Physics-Playground-L10_Interactive_v1.html` (76 KB, build-reproducible), published at https://claude.ai/artifact/1LZUgEQwXrE71juJczzE7s
+- **Build fragments** — `tools/level10/{data10.js, lessons10.js, makers10a.js, makers10b.js, runner10.js, build.py}`
+- **Image prompts and the test** — `tools/prompts_level10.json`, `tools/test_level10.js`
+- **Seven images** (`img10/`), **52 narration clips** (`audio10/`, 5.6 MB), and the **narration manifest** — `Physics-Playground-L10_Narration-Manifest_v1.json`
+
+### The number on the door changed at the last minute
+
+Here's the part that belongs in Step 6 but happened after the debrief was first written. I built this whole thing as Level 9. When I went to merge, the branch wouldn't — a parallel thread, running at the same time, had already built *its own* Level 9 about **spin** (angular momentum) and merged it to the default branch. Two different lessons, both parked in the Level 9 slot, colliding on every file named `L9`. Nothing was lost — a merge that conflicts just stops, it doesn't overwrite — but it's a sharp reminder that when two people (or two threads) work in parallel toward "the next one," they will both reach for the same number, and git finds out before either of them does. The call was the owner's to make, and he made it: spin keeps Level 9, this momentum lesson becomes **Level 10**. So everything got renumbered — files, folders, the progress key, the title, the footer chain — and the lesson you're reading about now lives one floor up from where it was built. The lesson that travels: in any shared workspace, the *name* of a thing is itself a resource two workers can contend for, and the cheapest fix is to find out whose it is before you pour concrete, not after.
 
 ### What is not done
 
-Nobody has listened to a single Level 9 narration clip by ear — they are verified only by transcribing each one back and matching the script, and four burst clips scored 0.81–0.87 because the transcriber reads coordinates like "(5,0)" as "fifty," which is a transcription artifact, not a known-good listen. No automated layout guard ran in this container; layout rests on the Playwright zero-overflow check at 980 px and 390 px and on my reading of the scene screenshots. The behaviour test proves every job accepts the right answer and refuses wrong ones, but it does not prove the physics is the physics a teacher would want — only that the page is self-consistent, which, as the cushion bug showed, is a weaker claim than it sounds. There is no Level 10.
+Nobody has listened to a single Level 10 narration clip by ear — they are verified only by transcribing each one back and matching the script, and four burst clips scored 0.81–0.87 because the transcriber reads coordinates like "(5,0)" as "fifty," which is a transcription artifact, not a known-good listen. No automated layout guard ran in this container; layout rests on the Playwright zero-overflow check at 980 px and 390 px and on my reading of the scene screenshots. The behaviour test proves every job accepts the right answer and refuses wrong ones, but it does not prove the physics is the physics a teacher would want — only that the page is self-consistent, which, as the cushion bug showed, is a weaker claim than it sounds. The spin Level 9 shipped by the other thread was never published as an artifact that I could find a link to, so Level 10's footer names it but cannot link to it. There is no Level 11.

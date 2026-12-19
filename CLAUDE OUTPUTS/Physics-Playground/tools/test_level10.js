@@ -1,6 +1,6 @@
-// Plays the learner on every Level 9 job: the right arrow/angle must be accepted and wrong ones refused.
+// Plays the learner on every Level 10 job: the right arrow/angle must be accepted and wrong ones refused.
 // Also checks empty/short-reading refusals, the Listen buttons, Read to me, every clip, and sideways scroll at 980 and 390 px.
-// usage: node test_level9.js page_dir shots_dir   (page_dir comes from make_test_page.py ... 9)
+// usage: node test_level10.js page_dir shots_dir   (page_dir comes from make_test_page.py ... 10)
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const OUT=path.resolve(process.argv[3]||require('os').tmpdir());fs.mkdirSync(OUT,{recursive:true});
@@ -82,10 +82,10 @@ await p.click('.hero .listen');await p.waitForTimeout(300);const pressed=await p
 await p.click('#readaloud');await p.waitForTimeout(200);const auto=await p.$eval('#readaloud',e=>e.getAttribute('aria-pressed'));
 await p.click('#readaloud');await p.waitForTimeout(200);
 // every recorded clip the page can name must load, if any mp3s exist on disk
-const AUDIO=require('path').join(require('path').resolve(process.argv[2]),'audio9');
+const AUDIO=require('path').join(require('path').resolve(process.argv[2]),'audio10');
 let clipReport={total:0,okN:0,bad:[]};
 if(fs.existsSync(AUDIO)){const files=fs.readdirSync(AUDIO).filter(f=>f.endsWith('.mp3'));
-  clipReport=await p.evaluate(async({dir,names})=>{let okN=0,bad=[];for(const n of names){const a=new Audio(dir+'/'+n);const ok=await new Promise(r=>{a.addEventListener('canplaythrough',()=>r(true),{once:true});a.addEventListener('error',()=>r(false),{once:true});a.load();setTimeout(()=>r(false),4000);});if(ok)okN++;else bad.push(n);}return{total:names.length,okN,bad:bad.slice(0,8)};},{dir:'audio9',names:files});}
+  clipReport=await p.evaluate(async({dir,names})=>{let okN=0,bad=[];for(const n of names){const a=new Audio(dir+'/'+n);const ok=await new Promise(r=>{a.addEventListener('canplaythrough',()=>r(true),{once:true});a.addEventListener('error',()=>r(false),{once:true});a.load();setTimeout(()=>r(false),4000);});if(ok)okN++;else bad.push(n);}return{total:names.length,okN,bad:bad.slice(0,8)};},{dir:'audio10',names:files});}
 
 // sideways scroll at 980 then 390
 const over980=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

@@ -1,4 +1,4 @@
-<title>Physics Playground Level 9</title>
+<title>Physics Playground Level 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -153,7 +153,7 @@ footer p{max-width:none}
 .setrow input[type=range]{width:min(320px,80vw);accent-color:var(--s2)}
 .goaltext{font-weight:700}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-/* level 5 to 9: messy data, meters, circuits, heat, collisions and momentum in a plane */
+/* level 5 to 10: messy data, meters, circuits, heat, collisions and momentum in a plane */
 .ctrls{display:grid;gap:10px}
 .rrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .rrow .lab{min-width:9.5em}
@@ -175,14 +175,14 @@ footer p{max-width:none}
 <div class="wrap">
   <div class="strip">
     <div class="top">
-      <div class="brand"><i></i>Physics Playground <em>Level 9</em></div>
+      <div class="brand"><i></i>Physics Playground <em>Level 10</em></div>
       <div class="count" id="count"></div>
     </div>
     <div class="lessons" id="lessons" role="tablist" aria-label="Lessons"></div>
   </div>
   <section class="lesson" id="lesson" aria-live="polite"></section>
   <footer>
-    <p><strong>Physics Playground, Level 9</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on momentum as an arrow: how velocities and collisions add up across a flat table. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, <a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, <a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a>, <a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a> and <a href="https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD">Level 8</a>.</p>
+    <p><strong>Physics Playground, Level 10</strong> by David Berkowitz, with research from Anthropic Claude, images from Google Gemini Nano Banana and narration from Google Gemini text-to-speech. Six lessons on momentum as an arrow: how velocities and collisions add up across a flat table. Earlier levels: <a href="https://claude.ai/artifact/PTzxi4b6AHsBdkhferfwpg">Level 1</a>, <a href="https://claude.ai/artifact/5krBuLDXAgTaoudehPhVbV">Level 2</a>, <a href="https://claude.ai/artifact/5GMAYJEVCmdnFDZVP9f3Xp">Level 3</a>, <a href="https://claude.ai/artifact/XXSKoLkbQExYWobE9tpnDH">Level 4</a>, <a href="https://claude.ai/artifact/CPzig3NtRsPXRapHHS8u3Q">Level 5</a>, <a href="https://claude.ai/artifact/BBJHEjocEZ2Tq42VpfxEiF">Level 6</a>, <a href="https://claude.ai/artifact/EWpg1D1f8dg9JyaLadfERM">Level 7</a> and <a href="https://claude.ai/artifact/N463SnozdnDcpWpHPRxChD">Level 8</a>, with Level 9 on spin alongside this one.</p>
     <p>Your progress is saved only on this device.</p>
   </footer>
 </div>
@@ -283,7 +283,7 @@ function gateRead(seed,k,v){const r=rng((seed*769+k*6151)>>>0);return v*(1+0.02*
 // Momentum is an arrow, not a number. It has a size and a direction, the arrows add tip to tail, and the total arrow is the same after a collision as before. The whole level is learning to add arrows.
 const LESSONS=[
 {id:'arrows',title:'Arrows add up',big:'Push a puck east, then push it north, and it ends up heading somewhere between. A velocity is an arrow: it carries a direction as well as a size, and two arrows add tip to tail.',
- img:'img9/arrows.jpg',alt:'A puck on a smooth table being pushed once to the right and once upward, a faint diagonal arrow showing where it actually ends up heading',
+ img:'img10/arrows.jpg',alt:'A puck on a smooth table being pushed once to the right and once upward, a faint diagonal arrow showing where it actually ends up heading',
  uses:[{from:'Idea',f:'an arrow has an across part and an up part, the components'},{from:'Idea',f:'size of the total = square root of (across² + up²)'},{from:'Idea',f:'the two pushes add tip to tail to give one diagonal arrow'}],
  say:'An arrow has an across part and an up part, its components. The size of the total is the square root of the across part squared plus the up part squared. The two pushes add tip to tail to make one diagonal arrow.',
  datasets:[[3,4],[8,6],[5,12],[-9,12]]
@@ -292,7 +292,7 @@ const LESSONS=[
  tryList:['Set the angle dial to point the arrow, and the length dial to size it.','The across part is the first number, the up part is the second. The diagonal joins them.','Size equals the square root of the across part squared plus the up part squared. For 3 and 4 that is 5.','Try the push that goes left and up. The arrow has to lean back past straight up.'],
  saw:'A three-across, four-up push makes an arrow of length five, not seven: you do not add the sizes, you add the arrows. The across and up parts form the two short sides of a right triangle and the arrow is its long side, which is why the square root turns up. Every arrow in this level splits into an across part and an up part the same way, and that is the only trick there is. Direction is now a thing you have to carry, not a thing you can ignore.'},
 {id:'stick2',title:'Coupling on an open floor',big:'Two pucks slide in from different directions, stick on contact, and move off as one. The pair carries the two momentum arrows added tip to tail, divided by the total mass.',
- img:'img9/stick2.jpg',alt:'Two pucks sliding toward the same point from the right and from below, meeting and moving off together along a diagonal',
+ img:'img10/stick2.jpg',alt:'Two pucks sliding toward the same point from the right and from below, meeting and moving off together along a diagonal',
  uses:[{from:'Lesson 1',f:'each puck’s momentum is an arrow: mass times its velocity arrow'},{from:'Level 8',f:'the arrows add tip to tail, and the total is the same before and after'},{from:'Idea',f:'combined velocity = total momentum arrow ÷ total mass'}],
  say:'Each puck’s momentum is an arrow, its mass times its velocity arrow. The arrows add tip to tail, and the total is the same before and after. The combined velocity is the total momentum arrow divided by the total mass.',
  datasets:[[2,[3,0],1,[0,3]],[1,[4,0],1,[0,4]],[2,[2,0],2,[0,-3]],[2,[4,0],2,[0,3]]]
@@ -301,7 +301,7 @@ const LESSONS=[
  tryList:['Work out each puck’s momentum: its mass times its speed, pointed the way it moves.','Add the two momentum arrows tip to tail. The first goes right, the second goes up or down.','Divide the total arrow by the two masses added together. That is the combined velocity.','Set the angle and length dials to match, then run the crash and watch.'],
  saw:'The pair leaves along the diagonal of the two momentum arrows, never along either one alone. A heavy slow puck and a light fast one can carry equal momentum and send the pair off at exactly 45 degrees. The direction is decided before the collision, by the arrows coming in, and the collision only adds them. This is the stick lesson from Level 8 with the second puck turned off its line, and nothing about the rule changed except that you now have to keep the direction.'},
 {id:'right',title:'The right angle',big:'Roll one puck into an identical one sitting still, off-centre so it glances, and the two always leave at exactly ninety degrees to each other. Always. A pool player stakes shots on it.',
- img:'img9/right.jpg',alt:'A moving puck glancing off an identical still puck, the two separating along paths that make a clean right angle',
+ img:'img10/right.jpg',alt:'A moving puck glancing off an identical still puck, the two separating along paths that make a clean right angle',
  uses:[{from:'Level 8',f:'momentum is conserved, as an arrow'},{from:'Idea',f:'for equal masses and a clean bounce, the kinetic energy is conserved too'},{from:'Idea',f:'those two together force the outgoing arrows to meet at 90°'}],
  say:'Momentum is conserved, as an arrow. For equal masses and a clean bounce the kinetic energy is conserved too. Those two facts together force the two outgoing arrows to meet at a right angle.',
  datasets:[[4,40],[3,30],[5,55],[4,60],[6,35]]
@@ -310,7 +310,7 @@ const LESSONS=[
  tryList:['Your puck deflects up by the angle given. The struck puck goes off the other side.','Whatever happens, the two paths must make a right angle. That fixes the struck puck.','If your puck turns up by 40 degrees, the struck puck goes 90 degrees round from that, which is 50 below the flat.','Set the dial and run it. Try a few deflections and watch the right angle hold every time.'],
  saw:'The right angle does not depend on how hard or how square you hit: deflect by 20 degrees or 70, the other puck always squares it up to 90. It comes from two conservation laws at once. Momentum makes the two arrows add back to your original arrow, so they form a triangle with it. Equal-mass energy conservation makes the sum of their squared lengths equal your original squared length, which is Pythagoras, and Pythagoras only closes when the corner is a right angle. A slightly squishy real collision opens the angle a little past 90, which is why a dead-centre pool hit is the one shot that breaks the rule.'},
 {id:'burst',title:'Burst apart',big:'A still puck bursts into three. No arrow in, so the three momentum arrows out must add tip to tail back to nothing. Pin down two of the pieces and the third has no freedom left.',
- img:'img9/burst.jpg',alt:'A single puck bursting into three pieces that fly off in three different directions, their paths spreading out from one point',
+ img:'img10/burst.jpg',alt:'A single puck bursting into three pieces that fly off in three different directions, their paths spreading out from one point',
  uses:[{from:'Level 8',f:'it started at rest, so the total momentum is zero and stays zero'},{from:'Lesson 1',f:'add the two known momentum arrows tip to tail'},{from:'Idea',f:'the third arrow is exactly that sum reversed, so all three close the loop'}],
  say:'It started at rest, so the total momentum is zero and stays zero. Add the two known momentum arrows tip to tail. The third arrow is exactly that sum reversed, so all three close the loop back to nothing.',
  datasets:[[[4,0],[0,3]],[[3,0],[0,4]],[[5,0],[-2,6]],[[0,5],[4,-2]]]
@@ -319,7 +319,7 @@ const LESSONS=[
  tryList:['Add the two known arrows tip to tail: add the across parts, add the up parts.','The three must sum to zero, so the third is that total with both parts flipped in sign.','For a total of (4, 3) the third piece is (−4, −3), which points down and to the left at size 5.','Set the dials to that arrow and fire the burst. The three should spread with no side favoured.'],
  saw:'Two pieces flying up and to the right force the third down and to the left, because the books have to balance in both directions at once. The across parts cancel and the up parts cancel, separately: a single zero in two columns. This is the recoil lesson from Level 8 with more than one way to point, and it is how a rocket steers, how a splitting nucleus kicks back, and how a firework shell throws a symmetric ball of sparks only when its pieces leave evenly spaced.'},
 {id:'cushion',title:'Off the cushion',big:'A puck hits the rail at an angle and comes off at the mirror angle. The rail can only push straight out from itself, so it flips the part of the arrow heading into it and leaves the sliding part alone.',
- img:'img9/cushion.jpg',alt:'A puck bouncing off the straight rail of a table, the incoming and outgoing paths making equal angles with the rail like a mirror',
+ img:'img10/cushion.jpg',alt:'A puck bouncing off the straight rail of a table, the incoming and outgoing paths making equal angles with the rail like a mirror',
  uses:[{from:'Lesson 1',f:'split the arrow into a part into the rail and a part along it'},{from:'Idea',f:'the rail reverses the into-rail part and cannot touch the along part'},{from:'Idea',f:'so the angle coming off equals the angle going in'}],
  say:'Split the arrow into a part heading into the rail and a part sliding along it. The rail reverses the into-rail part and cannot touch the along part. So the angle coming off equals the angle going in.',
  datasets:[[5,35],[4,50],[6,25],[5,60]]
@@ -328,7 +328,7 @@ const LESSONS=[
  tryList:['The rail runs flat, so it can only push the puck straight up, along the into-rail part.','That part is the up-and-down bit of the arrow. The rail flips it from downward to upward.','The sideways part is untouched, so the puck keeps drifting the same way along the rail.','Flip the down to an up and leave the across alone: the outgoing angle is the incoming one mirrored.'],
  saw:'Come in at 35 degrees below the flat and you leave at 35 degrees above it: the rail is a mirror. It works because the rail has no grip sideways, only a push outward, so it can change the component aimed at it and nothing else. Resolve the arrow along and across the surface and only the across-the-surface part survives the bounce unchanged. Every reflection you have ever seen, light in a mirror included, is this one rule about components, and a puck with spin breaks it exactly because spin gives the rail the sideways grip it normally lacks.'},
 {id:'ledger',title:'The vector ledger',big:'Two pucks collide and skate off across the table. Gates catch both arrows coming in and one going out. The other puck slides off the edge unmeasured. Momentum, kept in both columns, hands you the arrow you never saw.',
- img:'img9/ledger.jpg',alt:'Two pucks crossing a table between light gates, one puck gliding off the far edge past the last gate and out of view',
+ img:'img10/ledger.jpg',alt:'Two pucks crossing a table between light gates, one puck gliding off the far edge past the last gate and out of view',
  uses:[{from:'Level 8',f:'the total momentum arrow is the same before and after'},{from:'Idea',f:'so the hidden arrow = (total before − mass1 × measured arrow out) ÷ mass2'},{from:'Level 5',f:'each reading carries a 2 percent wobble, so average several runs'}],
  say:'The total momentum arrow is the same before and after. So the hidden arrow is the total before, minus mass one times the measured arrow out, divided by mass two. Each reading carries a 2 percent wobble, so average several runs before you trust it.',
  datasets:[[2,[3,0],1,[0,0],[1,-1.5],201],[1,[4,1],1,[0,0],[1.5,2],202],[2,[2,0],1,[1,-2],[0.5,1],203],[1,[0,4],2,[1,0],[1.5,2],204]]
@@ -338,12 +338,12 @@ const LESSONS=[
  tryList:['Tap Run a few times. Each run gives fresh arrows with their own small wobble.','Average your readings. Total momentum in is mass one times its arrow plus mass two times its arrow.','Subtract mass one times the arrow the first puck left on, then divide by mass two.','Do it in two columns: across parts together, up parts together. Then set the dials and check.'],
  saw:'Momentum handed you an arrow no gate on the table ever read, in both its size and its direction, from nothing but a law and some averaging. The books balance in the across column and the up column separately, which is why two numbers were enough to pin down a two-number answer. This is the Level 8 ledger grown a second dimension, and it is exactly how a collision in a particle detector is reconstructed when one piece flies down a pipe no sensor lines: you do not measure it, you make the ledger balance.'},
 ];
-const WELCOME_TITLE='Level 9: collisions in a plane';
+const WELCOME_TITLE='Level 10: collisions in a plane';
 const WELCOME='Everything so far happened along a line. Real collisions happen on a table, where a thing can go left, right, up, down, or any slant between, and momentum has to be kept in two directions at once. The trick is that an arrow splits into an across part and an up part, and each part keeps its own books. You will add arrows tip to tail, send two pucks off as one along a diagonal, meet the right angle that two equal pucks always make, balance a three-way burst, mirror a puck off a rail, and finish by measuring an arrow that slid off the table before anything could see it.';
 const SAY_RIGHT='Yes. The arrows added up the way you said they would.';
 const SAY_NOPE='Not yet. Check the across part and the up part on their own, then try again.';
 // ---- narration: recorded clips, with the device's own voice as a fallback ----
-const AUDIO_DIR='audio9';
+const AUDIO_DIR='audio10';
 const ICON_PLAY='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const ICON_STOP='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
 const narr={audio:null,btn:null,queue:[],auto:false};
@@ -711,8 +711,8 @@ function makeLedger2(env){
     }};
 }
 // ---- runner ----
-let progress={};try{progress=JSON.parse(localStorage.getItem('pp9-progress')||'{}')||{};}catch(e){progress={};}
-function saveProgress(){try{localStorage.setItem('pp9-progress',JSON.stringify(progress));}catch(e){}}
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp10-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp10-progress',JSON.stringify(progress));}catch(e){}}
 let current=null,active=null;
 function renderStrip(){
   const host=$('#lessons');host.innerHTML='';
@@ -756,7 +756,7 @@ function show(id){
   const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
   autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
   host.append(...[
-    i===0?el('div',{class:'card intro'},el('img',{src:'img9/hero.jpg',alt:'A child and a robot looking down at a glowing air-hockey table, two pucks gliding toward each other from different sides, bright arrows trailing each puck and a third arrow showing where the pair will head'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    i===0?el('div',{class:'card intro'},el('img',{src:'img10/hero.jpg',alt:'A child and a robot looking down at a glowing air-hockey table, two pucks gliding toward each other from different sides, bright arrows trailing each puck and a third arrow showing where the pair will head'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
     el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
     el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'Adding the arrows'),gcan)),caption,bench),
     el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),

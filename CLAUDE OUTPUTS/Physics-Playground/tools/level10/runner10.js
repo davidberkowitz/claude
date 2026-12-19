@@ -1,6 +1,6 @@
 // ---- runner ----
-let progress={};try{progress=JSON.parse(localStorage.getItem('pp9-progress')||'{}')||{};}catch(e){progress={};}
-function saveProgress(){try{localStorage.setItem('pp9-progress',JSON.stringify(progress));}catch(e){}}
+let progress={};try{progress=JSON.parse(localStorage.getItem('pp10-progress')||'{}')||{};}catch(e){progress={};}
+function saveProgress(){try{localStorage.setItem('pp10-progress',JSON.stringify(progress));}catch(e){}}
 let current=null,active=null;
 function renderStrip(){
   const host=$('#lessons');host.innerHTML='';
@@ -44,7 +44,7 @@ function show(id){
   const autoRead=()=>narrateSeq([[L.id+'-hero',SAY.hero,heroBtn],[L.id+'-goal'+ST.gi,dataset().text,null],[L.id+'-try',SAY.try,tryBtn]]);
   autoBtn.addEventListener('click',()=>{narr.auto=!narr.auto;try{localStorage.setItem('pp-readaloud',narr.auto?'1':'0');}catch(e){}autoBtn.setAttribute('aria-pressed',String(narr.auto));autoBtn.textContent='Read to me: '+(narr.auto?'on':'off');if(narr.auto)autoRead();else stopNarration();});
   host.append(...[
-    i===0?el('div',{class:'card intro'},el('img',{src:'img9/hero.jpg',alt:'A child and a robot looking down at a glowing air-hockey table, two pucks gliding toward each other from different sides, bright arrows trailing each puck and a third arrow showing where the pair will head'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
+    i===0?el('div',{class:'card intro'},el('img',{src:'img10/hero.jpg',alt:'A child and a robot looking down at a glowing air-hockey table, two pucks gliding toward each other from different sides, bright arrows trailing each puck and a third arrow showing where the pair will head'}),el('div',{},el('h1',{},WELCOME_TITLE),el('p',{class:'big'},WELCOME),listenBtn('welcome',WELCOME_TITLE+'. '+WELCOME))):null,
     el('div',{class:'hero'},el('img',{src:L.img,alt:L.alt,loading:'eager'}),el('div',{class:'txt'},el('div',{class:'eyebrow'},`Lesson ${i+1} of ${LESSONS.length}`),el('h2',{},L.title),el('p',{class:'big'},L.big),el('div',{class:'sayrow'},heroBtn,autoBtn))),
     el('div',{class:'sim'},el('div',{class:'panes'},stage,el('div',{class:'gwrap'},el('div',{class:'gtitle'},'Adding the arrows'),gcan)),caption,bench),
     el('div',{class:'two'},el('div',{class:'card'},cardHead('Try this',tryBtn),el('ul',{},...L.tryList.map(t=>el('li',{},t)))),el('div',{class:'card'},cardHead('What you saw',listenBtn(L.id+'-saw',SAY.saw)),el('p',{class:'saw'},L.saw))),
