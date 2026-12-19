@@ -1,0 +1,12 @@
+{
+ "style": "Rendered in a warm flat-vector children's science picture-book style with soft paper texture, bold simple shapes, thick clean outlines, no text, no letters, no numbers, no equations. Soft diffused daylight. Color palette emphasizes deep teal, warm amber, cream and coral. The mood is curious and playful.",
+ "prompts": {
+  "hero": "A curious child and a friendly rounded robot leaning over a large glowing air-hockey table seen from almost directly above, several bright round pucks gliding across the smooth surface along curved trails, two pucks sliding toward each other from different sides and a third puck heading off at an angle. High three-quarter top-down view of the whole table.",
+  "arrows": "A single bright puck resting at the centre of a smooth air-hockey table seen from directly above, with a wide painted chevron pointing to the right and a second painted chevron pointing up the table meeting at the puck, a child looking straight down at it. Flat top-down overhead view.",
+  "stick2": "Two bright round pucks on an air-hockey table seen from above, one gliding in from the left and one gliding in from the bottom, their soft magnetic faces just about to snap them into one double puck that will drift off diagonally, a robot watching from the table edge. Top-down overhead view.",
+  "right": "One bright puck sliding across an air-hockey table from the left and glancing off a second still puck, the two pucks then parting and gliding away from the contact point along two paths that open out like an L, a child watching from directly above. Flat top-down overhead view.",
+  "burst": "A small spring-loaded hub at the centre of an air-hockey table seen from above, bursting open and shoving three bright pucks outward along three different directions that spread evenly around it, a robot leaning back in surprise. Top-down overhead view.",
+  "cushion": "A bright puck gliding down toward the near cushioned rail of an air-hockey table seen from above and rebounding back up the table at a mirrored angle, a faint curved trail marking the bounce off the padded rail, a child crouched at the rail. Top-down overhead view.",
+  "ledger": "Two bright pucks meeting on a long air-hockey table seen from above, framed by a pair of slim light-gate posts with a thin beam across the lane, one puck gliding on past the gate and off the far edge of the table while a robot and a child read the gate. Top-down overhead view down the table."
+ }
+}
